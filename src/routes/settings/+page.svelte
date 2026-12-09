@@ -3,7 +3,9 @@
 	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ACCENTS, HOME_TAB, settings, TABS, type TabHref } from '$lib/stores/settings.svelte.ts';
+	import { update } from '$lib/stores/update.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { APP_VERSION, BUILD_COMMIT, BUILD_TIME, formatBuildTime } from '$lib/version.ts';
 	import { onMount } from 'svelte';
 
 	onMount(() => ui.set({ title: 'Settings', back: '/' }));
@@ -178,6 +180,52 @@
 			{#if !appState.canEdit}
 				<p class="mt-2 text-[12px] mt-muted">A viewer has no Add button.</p>
 			{/if}
+		</div>
+	</section>
+
+	<section>
+		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Updates</p>
+		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="px-4 py-3.5">
+				<div class="flex items-center justify-between gap-3">
+					<p class="text-[14px] font-medium text-black dark:text-white">Check for updates</p>
+					<button
+						class="h-9 shrink-0 rounded-full bg-black/[0.05] px-3.5 text-[13px] font-medium text-black disabled:opacity-50 dark:bg-white/[0.08] dark:text-white"
+						onclick={() => void update.check()}
+						disabled={update.result === 'checking'}
+					>
+						{update.result === 'checking' ? 'Checking…' : 'Check'}
+					</button>
+				</div>
+				<p class="mt-1 text-[12px] mt-muted">
+					On this device: {APP_VERSION} · {BUILD_COMMIT}
+				</p>
+				<p class="text-[12px] mt-muted">Latest found: {update.latestLabel}</p>
+				<p class="text-[12px] mt-muted">{update.resultLabel}</p>
+			</div>
+			<button
+				class="flex w-full items-center justify-between px-4 py-3.5 text-left"
+				onclick={() => location.reload()}
+			>
+				<span>
+					<span class="block text-[14px] font-medium text-black dark:text-white">Reload app</span>
+					<span class="block text-[12px] mt-muted">Opens the app again from the start.</span>
+				</span>
+				<span class="text-black/25 dark:text-white/30"><Icon name="refresh" size={17} /></span>
+			</button>
+		</div>
+	</section>
+
+	<section>
+		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">About</p>
+		<div class="{CARD_CLASS} px-4 py-3.5">
+			<div class="flex items-center justify-between gap-3">
+				<p class="text-[14px] font-medium text-black dark:text-white">Medical Tracker</p>
+				<p class="text-[13px] mt-code mt-muted">{APP_VERSION}</p>
+			</div>
+			<p class="mt-1 text-[12px] mt-muted">
+				Version {APP_VERSION} · build {BUILD_COMMIT} · {formatBuildTime(BUILD_TIME)}
+			</p>
 		</div>
 	</section>
 </div>

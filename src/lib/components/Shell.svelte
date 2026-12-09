@@ -11,7 +11,9 @@
 	import SearchResults from './SearchResults.svelte';
 	import SessionSync from './SessionSync.svelte';
 	import Toast from './Toast.svelte';
+	import UpdateBanner from './UpdateBanner.svelte';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { update } from '$lib/stores/update.svelte.ts';
 	import { HOME_TAB, settings, TABS } from '$lib/stores/settings.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 
@@ -92,6 +94,25 @@
 		forcedBack = true;
 		if (nav?.back) goto(nav.back);
 	}
+
+	/** A form or a sheet in the way holds the update reload until it closes. */
+	function reloadBlocked() {
+		if (addOpen || switcherOpen || ui.joinOpen || ui.nav?.hideTabs) return true;
+		return !!document.querySelector('[role="dialog"][aria-modal="true"]');
+	}
+
+	async function applyUpdate() {
+		await update.apply(reloadBlocked);
+	}
+
+	// A held update runs as soon as the screen that blocked it is gone.
+	$effect(() => {
+		if (!update.pending) return;
+		const timer = setInterval(() => {
+			if (!reloadBlocked()) void update.flush(reloadBlocked);
+		}, 700);
+		return () => clearInterval(timer);
+	});
 
 	function openSwitcher() {
 		switcherView = 'list';
@@ -219,4 +240,5 @@
 	<ProfileSwitcher bind:open={switcherOpen} bind:view={switcherView} />
 	<JoinSheet open={ui.joinOpen} onClose={() => ui.closeJoin()} />
 	<Toast compact={!!nav?.hideTabs} />
+	<UpdateBanner compact={!!nav?.hideTabs} onUpdate={applyUpdate} />
 </App>

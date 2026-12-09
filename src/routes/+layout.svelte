@@ -4,6 +4,7 @@
 	import SignIn from '$lib/components/SignIn.svelte';
 	import { JazzProvider, type JazzClientConfig } from 'jazz-tools/svelte';
 	import { preloadCode } from '$app/navigation';
+	import { update } from '$lib/stores/update.svelte.ts';
 	import { onMount, type Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
@@ -14,11 +15,9 @@
 		client: () => import('jazz-tools/local-first')
 	};
 
-	$effect(() => {
-		if ('serviceWorker' in navigator && import.meta.env.PROD) {
-			void navigator.serviceWorker.register('/sw.js');
-		}
-	});
+	// The worker and the update check start after the first paint, so neither
+	// holds up what the screen shows.
+	onMount(() => update.start());
 
 	// Load every screen's code once, so a later offline open can navigate to a
 	// record that was never visited. The service worker caches the chunks.

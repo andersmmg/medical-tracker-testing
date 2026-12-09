@@ -1,26 +1,43 @@
-// Medical Tracker service worker.
-// Caches the app shell and its hashed assets so a repeat open works offline.
-// Jazz sync (/jazz) and auth (/api/auth) always go to the network.
+// Medical Tracker service worker. Built by scripts/build-sw.mjs: the build id
+// and the file list below are written at build time, so a worker and its cache
+// always belong to one build.
+//
+// A new worker waits until the app asks it to take over. On activate it deletes
+// every cache from another build, so it can never serve an old file.
 
-const CACHE = 'medical-tracker-shell-v2';
+const BUILD = '__BUILD_ID__';
+const VERSION = '__VERSION__';
+const CACHE = 'medical-tracker-' + BUILD;
 const SHELL = '/';
-const PRECACHE = [SHELL, '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png'];
+const PRECACHE = __PRECACHE__;
 
 self.addEventListener('install', (event) => {
 	event.waitUntil(
-		caches
-			.open(CACHE)
-			.then((cache) => cache.addAll(PRECACHE))
-			.catch(() => undefined)
-			.then(() => self.skipWaiting())
+		caches.open(CACHE).then((cache) =>
+			Promise.all(
+				PRECACHE.map((path) =>
+					// One missing file must not fail the whole install.
+					cache.add(new Request(path, { cache: 'reload' })).catch(() => undefined)
+				)
+			)
+		)
 	);
+});
+
+self.addEventListener('message', (event) => {
+	if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+	if (event.data && event.data.type === 'VERSION') {
+		event.source?.postMessage({ type: 'VERSION', version: VERSION, build: BUILD });
+	}
 });
 
 self.addEventListener('activate', (event) => {
 	event.waitUntil(
 		caches
 			.keys()
-			.then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+			.then((keys) =>
+				Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
+			)
 			.then(() => self.clients.claim())
 	);
 });
@@ -31,17 +48,17 @@ self.addEventListener('fetch', (event) => {
 
 	const url = new URL(request.url);
 	if (url.origin !== self.location.origin) return;
-	if (url.pathname.startsWith('/jazz') || url.pathname.startsWith('/api/auth')) return;
+	if (url.pathname.startsWith('/jazz') || url.pathname.startsWith('/api/')) return;
+	if (url.pathname === '/version.json' || url.pathname === '/sw.js') return;
 
-	// Pages: network first, then the cached shell. The app is a client-side shell,
-	// so one cached page serves every route.
+	// Pages: network first, then the cached shell. The app is a client-side
+	// shell, so one cached page can open every route offline.
 	if (request.mode === 'navigate') {
 		event.respondWith(
 			fetch(request)
 				.then((response) => {
 					// Keep only the root page as the shell: its asset paths are absolute,
-					// so one cached page can open any route offline. A deep-link fallback
-					// uses relative paths and would replace it with a broken shell.
+					// so one cached page opens any route offline.
 					const type = response.headers.get('content-type') ?? '';
 					if (response.ok && type.includes('text/html') && url.pathname === '/') {
 						const copy = response.clone();
@@ -57,7 +74,7 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// Build output, icons and the manifest: cache first, then network.
+	// Build output, icons and the manifest: this build's cache first, then network.
 	if (
 		url.pathname.startsWith('/_app/') ||
 		url.pathname.startsWith('/icons/') ||
