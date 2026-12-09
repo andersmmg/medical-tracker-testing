@@ -120,7 +120,7 @@
 		}
 	}
 
-	function openSettings() {
+	function openManage() {
 		close();
 		void goto('/profile');
 	}
@@ -198,65 +198,43 @@
 				{/if}
 			</div>
 
-			<button
-				class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
-				onclick={startNew}
+			<div
+				class="mt-3 overflow-hidden rounded-2xl bg-black/[0.03] divide-y divide-black/[0.05] dark:bg-white/[0.06] dark:divide-white/[0.07]"
 			>
-				<span
-					class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
-				>
-					<Icon name="plus" size={18} />
-				</span>
-				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">{strings.profile.addProfile}</span>
-				<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
-			</button>
-
-			{#if appState.isOwner && appState.activeProfile}
-				<button
-					class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
-					onclick={() => {
-						const id = appState.activeProfileId;
-						close();
-						if (id) ui.editProfile(id);
-					}}
-				>
+				<button class="w-full flex items-center gap-3 px-4 py-3.5 text-left" onclick={startNew}>
 					<span
 						class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
 					>
-						<Icon name="edit" size={17} />
+						<Icon name="plus" size={18} />
 					</span>
-					<span class="flex-1 text-[15px] font-medium text-black dark:text-white">
-						{strings.profile.editTitle}
-					</span>
+					<span class="flex-1 text-[15px] font-medium text-black dark:text-white">{strings.profile.addProfile}</span>
 					<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
 				</button>
-			{/if}
 
-			<button
-				class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
-				onclick={startJoin}
-			>
-				<span
-					class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
-				>
-					<Icon name="users" size={18} />
-				</span>
-				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">{strings.profile.joinAction}</span>
-				<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
-			</button>
+				{#if appState.activeProfile}
+					<button class="w-full flex items-center gap-3 px-4 py-3.5 text-left" onclick={openManage}>
+						<span
+							class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
+						>
+							<Icon name="settings" size={17} />
+						</span>
+						<span class="flex-1 text-[15px] font-medium text-black dark:text-white">
+							{strings.profile.manage}
+						</span>
+						<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
+					</button>
+				{/if}
 
-			{#if appState.activeProfile}
-				<button
-					class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
-					onclick={openSettings}
-				>
-					<span class="text-icon-muted"><Icon name="settings" /></span>
-					<span class="flex-1 text-[15px] font-medium text-black dark:text-white">
-						{strings.profile.settings}
+				<button class="w-full flex items-center gap-3 px-4 py-3.5 text-left" onclick={startJoin}>
+					<span
+						class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
+					>
+						<Icon name="users" size={18} />
 					</span>
+					<span class="flex-1 text-[15px] font-medium text-black dark:text-white">{strings.profile.joinAction}</span>
 					<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
 				</button>
-			{/if}
+			</div>
 
 			<button
 				class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
@@ -269,9 +247,9 @@
 				</span>
 			</button>
 
-							<p class="text-[11px] mt-muted text-center mt-4">
+			<p class="text-[11px] mt-muted text-center mt-4">
 				{strings.profile.signedInAs(accountEmail ?? strings.profile.accountFallback)}
-				</p>
+			</p>
 		</div>
 	{:else}
 		<form class="px-4 pb-4" onsubmit={createNewProfile}>
