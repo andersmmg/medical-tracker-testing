@@ -14,6 +14,7 @@
 	import Toast from './Toast.svelte';
 	import UpdateBanner from './UpdateBanner.svelte';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { update } from '$lib/stores/update.svelte.ts';
 	import { HOME_TAB, settings, TABS } from '$lib/stores/settings.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -277,6 +278,18 @@
 							aria-haspopup="dialog"
 						>
 							<Icon name="plus" size={26} />
+						</button>
+					{:else}
+						<!-- View-only: same spot and tap size, but no fill and no shadow. -->
+						<button
+							type="button"
+							class="absolute -top-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#e5e7e5] text-[#9aa1a0] transition-transform active:scale-95 dark:bg-[#222725] dark:text-[#69726f]"
+							onclick={() =>
+								toast.show('You can only view this chart. Ask the owner for edit access.')}
+							aria-label="Add, not available on this chart"
+							aria-disabled="true"
+						>
+							<Icon name="plus" size={22} />
 						</button>
 					{/if}
 				</div>
