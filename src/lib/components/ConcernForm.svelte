@@ -300,7 +300,7 @@
 						</button>
 					{/each}
 				</div>
-				<p class="mt-2 text-[11px] mt-muted">{strings.concerns.optionalDoctors}</p>
+				<p class="mt-2 text-[11px] mt-muted">{strings.concerns.optional}</p>
 			{/if}
 		</section>
 

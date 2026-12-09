@@ -86,9 +86,6 @@
 					</button>
 				{/each}
 			</div>
-			<p class="mt-3 text-[12px] mt-muted">
-				{strings.settings.accentHint}
-			</p>
 		</Card>
 	</section>
 
@@ -171,9 +168,6 @@
 			<p class="mt-3 text-[12px] mt-muted">
 				{strings.settings.tabBarHint}
 			</p>
-			{#if !appState.canEdit}
-				<p class="mt-2 text-[12px] mt-muted">{strings.settings.viewersNoAdd}</p>
-			{/if}
 		</Card>
 	</section>
 
@@ -182,10 +176,10 @@
 		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<div class="px-4 py-3.5">
 				<div class="flex items-center justify-between gap-3">
-					<p class="text-[14px] font-medium text-black dark:text-white">{strings.settings.checkForUpdates}</p>
+					<p class="whitespace-nowrap text-[14px] font-medium text-black dark:text-white">{strings.settings.checkForUpdates}</p>
 					<AppButton
 						variant="plain"
-						class="h-9! px-3.5! text-[13px]!"
+						class="h-8! w-auto! shrink-0 whitespace-nowrap px-2.5! text-[12px]!"
 						onclick={() => void update.check()}
 						disabled={update.result === 'checking'}
 					>

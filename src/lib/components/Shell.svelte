@@ -93,9 +93,9 @@
 		};
 	});
 
-	// Each screen starts at its top, inside the scrolling panel.
-	$effect(() => {
-		path;
+	// Each screen starts at its top. The reset runs before the new page mounts,
+	// so no layout of the arriving page happens in the slide's first frame.
+	beforeNavigate(() => {
 		if (scroller) scroller.scrollTop = 0;
 	});
 
@@ -184,12 +184,30 @@
 		return () => clearInterval(timer);
 	});
 
-	/** Tells the style sheet that a page is moving, for the length of the slide. */
-	function moving(node: HTMLElement) {
-		document.documentElement.classList.add('mt-moving');
-		const timer = setTimeout(() => document.documentElement.classList.remove('mt-moving'), 260);
+	/**
+	 * Slide the arriving page in. The from-state is painted straight away, so the
+	 * page is laid out and on its own layer before the tween starts; the tween
+	 * then only moves and fades that layer. Starting both in one frame is what
+	 * made Android drop frames. The blur drop is for the iOS header only.
+	 */
+	function slide(node: HTMLElement, dir: 'fwd' | 'back') {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		node.style.opacity = '0.35';
+		node.style.transform = `translate3d(${dir === 'back' ? -12 : 12}px, 0, 0)`;
+		const blurred = document.documentElement.classList.contains('k-ios');
+		let timer = 0;
+		const frame = requestAnimationFrame(() => {
+			node.style.opacity = '';
+			node.style.transform = '';
+			node.classList.add(dir === 'back' ? 'mt-page-back' : 'mt-page-fwd');
+			if (blurred) {
+				document.documentElement.classList.add('mt-moving');
+				timer = window.setTimeout(() => document.documentElement.classList.remove('mt-moving'), 260);
+			}
+		});
 		return {
 			destroy() {
+				cancelAnimationFrame(frame);
 				clearTimeout(timer);
 				document.documentElement.classList.remove('mt-moving');
 			}
@@ -258,7 +276,7 @@
 			<div class="mx-auto w-full max-w-2xl pt-[var(--page-top)] lg:max-w-3xl">
 				<SessionSync />
 				{#key path}
-					<div class={direction === 'back' ? 'mt-page-back' : 'mt-page-fwd'} use:moving>
+					<div use:slide={direction}>
 						{@render children()}
 					</div>
 				{/key}

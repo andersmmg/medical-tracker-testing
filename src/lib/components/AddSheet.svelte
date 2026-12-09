@@ -225,7 +225,6 @@
 						<span class="block text-[16px] font-medium text-black dark:text-white">
 							{strings.app.newProfile}
 						</span>
-						<span class="block text-[12px] mt-muted">{strings.app.newProfileHint}</span>
 					</span>
 					<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
 				</button>

@@ -19,7 +19,6 @@ const app = {
 	newMedication: 'New medication',
 	newMedicationHint: 'Copy the label.',
 	newProfile: 'New profile',
-	newProfileHint: 'A chart for someone you care for.',
 	newVisit: 'New visit',
 	newVisitHint: 'A date with a doctor.',
 	noConcernsYet: 'No concerns yet',
@@ -353,7 +352,6 @@ const concerns = {
 	now: 'now',
 	openCount: (count: number) => `${count} ${count === 1 ? 'concern' : 'concerns'} open`,
 	optional: 'Optional.',
-	optionalDoctors: 'Optional. Choose the doctors involved.',
 	save: 'Save',
 	severityMild: 'Mild',
 	severityModerate: 'Moderate',
@@ -466,7 +464,6 @@ const profile = {
 	nameRequired: 'Give the profile a name.',
 	newCode: 'New code',
 	newCodeHint: 'Replacing the code will stop the old one from working.',
-	newProfileHint: 'New records go to the profile you pick.',
 	noProfile: 'No profile selected',
 	noProfileHint: 'Pick a profile from the top bar.',
 	noProfiles: 'No profiles yet.',
@@ -497,7 +494,6 @@ const settings = {
 	accentAmber: 'Amber',
 	accentBlue: 'Blue',
 	accentGreen: 'Green',
-	accentHint: 'Colours buttons, the active tab, links and highlights.',
 	accentPlum: 'Plum',
 	accentSlate: 'Slate',
 	check: 'Check',
@@ -536,8 +532,7 @@ const settings = {
 	upToDate: 'Up to date',
 	updates: 'Updates',
 	versionLine: (version: string, commit: string, time: string) =>
-		`Version ${version} · build ${commit} · ${time}`,
-	viewersNoAdd: 'Viewers have no Add button.'
+		`Version ${version} · build ${commit} · ${time}`
 } as const;
 
 /** Sign in and sign up screen. */

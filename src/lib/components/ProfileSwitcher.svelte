@@ -154,8 +154,6 @@
 
 	{#if view === 'list'}
 		<div class="px-4 pb-2">
-			<p class="text-[12px] mt-muted px-1 mb-2">{strings.profile.newProfileHint}</p>
-
 			<div
 				class="rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] divide-y divide-black/[0.05] dark:divide-white/[0.07] overflow-hidden"
 			>

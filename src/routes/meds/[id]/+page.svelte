@@ -80,7 +80,7 @@
 		if (!ui.nav) return;
 		ui.nav.title = med?.name ?? strings.medications.title;
 		const canEdit = appState.canEdit;
-		ui.nav.actionLabel = canEdit ? strings.medications.editMedication : undefined;
+		ui.nav.actionLabel = canEdit ? strings.nav.edit : undefined;
 		ui.nav.action = canEdit ? openEdit : undefined;
 	});
 
