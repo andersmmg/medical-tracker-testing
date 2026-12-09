@@ -152,6 +152,12 @@ select,
 	animation: mt-toast-in 140ms ease-out both;
 }
 
+/* Leaving is the entry played backwards: fade out and slide back down, with
+   the same 140 ms and easing. The line unmounts when this ends. */
+.mt-toast-out {
+	animation: mt-toast-out 140ms ease-out both;
+}
+
 @keyframes mt-page-in-right {
 	from {
 		opacity: 0.35;
@@ -185,10 +191,22 @@ select,
 	}
 }
 
+@keyframes mt-toast-out {
+	from {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+	to {
+		opacity: 0;
+		transform: translate3d(0, 6px, 0);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.mt-page-fwd,
 	.mt-page-back,
-	.mt-toast {
+	.mt-toast,
+	.mt-toast-out {
 		animation: none;
 	}
 }
