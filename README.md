@@ -2,7 +2,8 @@
 
 A calm, private health tracker for a family. Phase 0 is the shell: accounts, profiles and the
 five-tab app frame. Phase 1 adds doctors and visits, with role-based access and offline writes.
-Phase 2 adds medications: the prescription as written, and a history of changes.
+Phase 2 adds medications: the prescription as written, and a history of changes. Phase 3 adds
+concerns: symptoms, questions and worries that are followed over time.
 
 One repo, one process. The SvelteKit server serves the app, Better Auth (`/api/auth/*`) and Jazz
 sync (`/jazz/*`). Jazz keeps everything in one SQLite directory. Better Auth stores its own users,
@@ -71,8 +72,22 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   copies it, and a **New code** button replaces it in the database at once. Members and roles
   (owner / editor / viewer) are listed. Only the owner can make a new code.
 - **Five tabs**: Home, Visits, Meds, Concerns, Doctors. Home shows the next visit with the date
-  and days to go, the three most recent active medications, the doctor count, and one big add
-  button that offers a new visit, a new doctor or a new medication.
+  and days to go, the three most recent open concerns, the three most recent active medications,
+  the doctor count, and one big add button that offers a new visit, a new doctor, a new medication
+  or a new concern.
+- **Concerns** (`/concerns`): a symptom, question or worry with a title, a category, a severity of
+  1 to 5 (1 mild, 3 moderate, 5 severe), a status (active, watching, resolved), an optional start
+  date, notes and optional doctor tags. Active concerns are grouped by category, newest activity
+  first; watching and resolved ones sit in a closed section. Each row shows the category colour,
+  the current severity and the days since the last entry. A chip per category filters the list.
+- **Concern detail**: the severity now, the story as a list of entries (newest first), the tagged
+  doctors with links, and a big **Add entry** button that opens one short screen: pick a severity,
+  type a line, save. The status changes with one tap.
+- **Concern entries** are appended, one row per event: date, severity and a short note. No edits,
+  no deletes, so the story stays true.
+- **Categories** (`/concerns/categories`): seeded per profile with pain, sleep, mood, stomach, skin
+  and other. The owner adds, renames, recolours and reorders them. A category that still has
+  concerns cannot be deleted, and the page says why.
 - **Doctors**: add, edit and archive, with specialty, clinic, phone, email, address, portal link and
   practice notes. The list is alphabetical. The detail page has call, email and portal buttons, the
   next visit, past visits and notes. Archived doctors keep their history and are not offered for
@@ -96,13 +111,13 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   discussed or side effect, with new dosage or frequency text, a note and a date. From a visit the
   visit is filled in already, and the change shows on both pages. The database allows no update or
   delete on these rows.
-- **Permissions**: every doctor, visit, medication and change carries its profile id. Reads inherit
-  the profile with
+- **Permissions**: every doctor, visit, medication, change, category, concern and entry carries its
+  profile id. Reads inherit the profile with
   `allowedTo.read(row.profile)`. Writes check the member row: the owner and editors write, viewers
   only read. Viewers see no create, edit or delete controls, and the server rejects their writes.
-- **Offline**: create a doctor, a visit or a medication change with no network. It shows at once
-  and syncs when the network returns. Two devices can add to the same profile without losing
-  either one.
+- **Offline**: create a doctor, a visit, a medication change or a concern entry with no network.
+  It shows at once and syncs when the network returns. Two devices can add to the same profile
+  without losing either one.
 - **One small saved indicator** (`Saved.svelte`). No sync buttons and no conflict dialogs.
 - **Full-screen forms** with Save in the top bar and native date and time pickers.
 - **PWA**: manifest, maskable icons, service worker, full-screen standalone display. Light and dark
@@ -128,6 +143,15 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
 - `medicationChanges`: `profile_id` → profile, `medication_id` → medication, `appointment_id` →
   visit (optional), `kind` (`started` | `stopped` | `dose_changed` | `refilled` | `discussed` |
   `side_effect`), `change_text`, `note`, `occurred_on`. Rows are appended and never edited.
+- `concernCategories`: `profile_id` → profile, `name`, `colour`, `sort_order`.
+- `concerns`: `profile_id` → profile, `title`, `category_id` → category, `severity` (1-5),
+  `status` (`active` | `watching` | `resolved`), `started_on`, `notes`.
+- `concernDoctors`: `profile_id` → profile, `concern_id` → concern, `doctor_id` → doctor. One row
+  per pair, so a concern can name several doctors.
+- `concernEntries`: `profile_id` → profile, `concern_id` → concern, `occurred_on`, `severity`,
+  `note`. Rows are appended and never edited.
+
+The severity shown is the newest entry, or the value saved on the concern when the story is empty.
 
 The shown status is worked out in `src/lib/medications.ts`: a past end date shows as **Ended**
 without an edit, and the medicine is listed under Stopped.
@@ -166,7 +190,8 @@ CLI and is not edited by hand. Regenerate it with `npm run auth:generate`.
   reload with no network still opens the shell and the last synced data.
 - The layout preloads the code of every screen once the app is open, so creating a record offline
   can open its detail page too.
-- Writes are separate rows. Two devices that add a visit to the same profile keep both.
+- Writes are separate rows. Two devices that add a visit, a change or a concern entry to the same
+  profile keep both.
 
 ## Deploy notes
 
@@ -183,5 +208,6 @@ CLI and is not edited by hand. Regenerate it with `npm run auth:generate`.
 
 ## Out of scope (later phases)
 
-Concerns, search, joining by code, passkeys, calendar sync, dose schedules and reminders. The
-share code and the regenerate action are real and persist; the join flow is a later phase.
+Search, joining by code, passkeys, calendar sync, dose schedules and reminders. Which concerns were
+discussed at a visit is phase 4. The share code and the regenerate action are real and persist;
+the join flow is a later phase.

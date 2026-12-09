@@ -3,6 +3,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { formatDate, formatTime, relativeDays } from '$lib/dates.ts';
+	import { currentSeverity, isOpen, lastActivity, severityWord } from '$lib/concerns.ts';
 	import { viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { app } from '$lib/jazz.generated.ts';
@@ -22,6 +23,16 @@
 	const medications = new QuerySubscription(() =>
 		appState.activeProfileId
 			? app.medications.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const concerns = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concerns.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const concernEntries = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernEntries.where({ profile_id: appState.activeProfileId })
 			: undefined
 	);
 
@@ -50,6 +61,27 @@
 			})
 			.slice(0, 3)
 	);
+	// Open concerns (active or watching), newest activity first, at most three.
+	const openConcerns = $derived(
+		(concerns.current ?? [])
+			.filter((concern) => isOpen(concern))
+			.slice()
+			.sort((a, b) => {
+				const at = lastActivity(a, entriesFor(a.id))?.getTime() ?? 0;
+				const bt = lastActivity(b, entriesFor(b.id))?.getTime() ?? 0;
+				return bt - at || a.title.localeCompare(b.title);
+			})
+			.slice(0, 3)
+	);
+
+	function entriesFor(concernId: string) {
+		return (concernEntries.current ?? []).filter((entry) => entry.concern_id === concernId);
+	}
+
+	function severityText(value: number): string {
+		const word = severityWord(value);
+		return word ? `${value} · ${word}` : String(value);
+	}
 </script>
 
 <div class="px-4 pt-4 space-y-4">
@@ -98,6 +130,42 @@
 			<span class="text-black/20 dark:text-white/25"><Icon name="chevron-right" size={17} /></span>
 		</span>
 	</a>
+
+	<div>
+		<div class="flex items-center justify-between px-1 pb-2">
+			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Concerns</p>
+			<a href="/concerns" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">All</a>
+		</div>
+		{#if concerns.current === undefined}
+			<div class="{CARD_CLASS} p-4 text-[14px] mt-muted">Loading concerns…</div>
+		{:else if openConcerns.length === 0}
+			<a href="/concerns" class="{CARD_CLASS} block p-4">
+				<p class="text-[14px] font-medium text-black dark:text-white">No open concerns</p>
+				<p class="text-[12px] mt-muted">Symptoms and worries appear here.</p>
+			</a>
+		{:else}
+			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				{#each openConcerns as concern (concern.id)}
+					<a href="/concerns/{concern.id}" class={ROW_CLASS}>
+						<span class="min-w-0 flex-1">
+							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
+								{concern.title}
+							</span>
+							<span class="block text-[12px] mt-muted truncate">
+								{concern.status === 'watching' ? 'Watching' : 'Active'}
+							</span>
+						</span>
+						<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
+							{severityText(currentSeverity(concern, entriesFor(concern.id)))}
+						</span>
+						<span class="text-black/20 dark:text-white/25 shrink-0">
+							<Icon name="chevron-right" size={17} />
+						</span>
+					</a>
+				{/each}
+			</div>
+		{/if}
+	</div>
 
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">

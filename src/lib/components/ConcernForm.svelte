@@ -1,0 +1,285 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import Field from '$lib/components/Field.svelte';
+	import SeverityPicker from '$lib/components/SeverityPicker.svelte';
+	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import {
+		CONCERN_STATUSES,
+		clampSeverity
+	} from '$lib/concerns.ts';
+	import {
+		createConcern,
+		ensureDefaultCategories,
+		setConcernDoctors,
+		updateConcern,
+		type ConcernFields
+	} from '$lib/data/concerns.ts';
+	import { dateInputValue, dateOnly } from '$lib/dates.ts';
+	import type { Concern } from '$lib/jazz.generated.ts';
+	import { app } from '$lib/jazz.generated.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { onMount } from 'svelte';
+
+	let {
+		concern = null,
+		id = null
+	}: { concern?: Concern | null; id?: string | null } = $props();
+
+	const db = getDb();
+	const editing = $derived(id !== null);
+	const backPath = $derived(editing ? `/concerns/${id}` : '/concerns');
+
+	const categories = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernCategories.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const doctors = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.doctors.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const tags = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernDoctors.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+
+	let form = $state<ConcernFields>({
+		title: '',
+		category_id: '',
+		severity: 3,
+		status: 'active',
+		started_on: null,
+		notes: ''
+	});
+	let started = $state('');
+	let doctorIds = $state<string[]>([]);
+	let loaded = $state(false);
+	let error = $state<string | null>(null);
+	let saving = $state(false);
+	let profileIdAtStart: string | null = appState.activeProfileId;
+
+	const categoryOptions = $derived(
+		(categories.current ?? []).slice().sort((a, b) => a.sort_order - b.sort_order)
+	);
+	const doctorOptions = $derived(
+		(doctors.current ?? [])
+			.filter((doctor) => !doctor.archived || doctorIds.includes(doctor.id))
+			.slice()
+			.sort((a, b) => a.name.localeCompare(b.name))
+	);
+
+	onMount(() =>
+		ui.set({
+			title: editing ? 'Edit concern' : 'New concern',
+			back: backPath,
+			actionLabel: 'Save',
+			action: save,
+			hideTabs: true
+		})
+	);
+
+	$effect(() => {
+		if (loaded) return;
+		if (editing) {
+			if (!concern) return;
+			form.title = concern.title;
+			form.category_id = concern.category_id;
+			form.severity = concern.severity;
+			form.status = concern.status;
+			form.notes = concern.notes ?? '';
+			started = concern.started_on ? dateInputValue(concern.started_on) : '';
+			doctorIds = (tags.current ?? [])
+				.filter((tag) => tag.concern_id === concern.id)
+				.map((tag) => tag.doctor_id);
+			loaded = true;
+			return;
+		}
+		if (categories.current === undefined) return;
+		// New profile with no categories yet: lay down the starting list first.
+		if (categories.current.length === 0) {
+			if (appState.canEdit && appState.activeProfileId) {
+				ensureDefaultCategories(db, appState.activeProfileId);
+			}
+			return;
+		}
+		if (!form.category_id) form.category_id = categoryOptions[0]?.id ?? '';
+		loaded = true;
+	});
+
+	$effect(() => {
+		if (ui.nav) ui.nav.actionBusy = saving;
+	});
+
+	$effect(() => {
+		if (!appState.loading && appState.role && !appState.canEdit) void goto(backPath);
+	});
+
+	$effect(() => {
+		const current = appState.activeProfileId;
+		if (!profileIdAtStart) {
+			profileIdAtStart = current;
+			return;
+		}
+		if (current && current !== profileIdAtStart) void goto(backPath);
+	});
+
+	function save() {
+		if (saving || !loaded) return;
+		if (!form.title.trim()) {
+			error = 'Add a title.';
+			return;
+		}
+		if (!form.category_id) {
+			error = 'Choose a category.';
+			return;
+		}
+		if (!profileIdAtStart) {
+			error = 'Choose a profile first.';
+			return;
+		}
+		const fields: ConcernFields = {
+			...form,
+			severity: clampSeverity(form.severity),
+			started_on: started ? dateOnly(started) : null
+		};
+		error = null;
+		saving = true;
+		try {
+			if (editing && id) {
+				updateConcern(db, id, fields);
+				const current = (tags.current ?? []).filter((tag) => tag.concern_id === id);
+				setConcernDoctors(db, profileIdAtStart, id, doctorIds, current);
+				void goto(`/concerns/${id}`);
+			} else {
+				const row = createConcern(db, profileIdAtStart, fields);
+				if (doctorIds.length > 0) {
+					setConcernDoctors(db, profileIdAtStart, row.id, doctorIds, []);
+				}
+				void goto(`/concerns/${row.id}`);
+			}
+		} catch (cause) {
+			console.error('Could not save the concern', cause);
+			error = 'Could not save. Try again.';
+			saving = false;
+		}
+	}
+
+	function onSubmit(event: SubmitEvent) {
+		event.preventDefault();
+		save();
+	}
+
+	function toggleDoctor(doctorId: string) {
+		doctorIds = doctorIds.includes(doctorId)
+			? doctorIds.filter((value) => value !== doctorId)
+			: [...doctorIds, doctorId];
+	}
+
+	function segmentClass(active: boolean): string {
+		return `h-9 rounded-lg text-[13px] font-medium transition-colors ${
+			active
+				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
+				: 'text-black/55 dark:text-white/60'
+		}`;
+	}
+</script>
+
+{#if !loaded}
+	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading concern…</p>
+{:else}
+	<form class="px-4 pt-3 pb-8 space-y-4" onsubmit={onSubmit}>
+		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Field label="Title" bind:value={form.title} placeholder="Knee pain" required />
+			<label class="block px-4 py-3">
+				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Category
+				</span>
+				<select
+					class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
+					bind:value={form.category_id}
+				>
+					{#each categoryOptions as category (category.id)}
+						<option value={category.id} class="bg-white dark:bg-[#1c1f1e]">
+							{category.name}
+						</option>
+					{/each}
+				</select>
+			</label>
+		</section>
+
+		<section class="{CARD_CLASS} px-4 py-3">
+			<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+				Severity now
+			</span>
+			<div class="mt-2">
+				<SeverityPicker bind:value={form.severity} />
+			</div>
+		</section>
+
+		{#if editing}
+			<section class="{CARD_CLASS} px-4 py-3">
+				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Status
+				</span>
+				<div class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]">
+					{#each CONCERN_STATUSES as option (option.value)}
+						<button
+							type="button"
+							class={segmentClass(form.status === option.value)}
+							aria-pressed={form.status === option.value}
+							onclick={() => (form.status = option.value)}
+						>
+							{option.label}
+						</button>
+					{/each}
+				</div>
+			</section>
+		{/if}
+
+		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Field label="Started" type="date" bind:value={started} hint="Optional." />
+			<Field
+				label="Notes"
+				multiline
+				rows={4}
+				bind:value={form.notes}
+				placeholder="When it started, what makes it worse."
+			/>
+		</section>
+
+		<section class="{CARD_CLASS} px-4 py-3">
+			<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+				Doctors
+			</span>
+			{#if doctorOptions.length === 0}
+				<p class="mt-2 text-[13px] mt-muted">No doctors in this chart yet.</p>
+			{:else}
+				<div class="mt-2 flex flex-wrap gap-2">
+					{#each doctorOptions as doctor (doctor.id)}
+						<button
+							type="button"
+							class="h-9 px-3 rounded-full text-[13px] font-medium border transition-colors {doctorIds.includes(
+							doctor.id
+						)
+								? 'bg-[#2f7d75] border-[#2f7d75] text-white'
+								: 'border-black/[0.1] dark:border-white/[0.14] text-black/70 dark:text-white/75'}"
+							aria-pressed={doctorIds.includes(doctor.id)}
+							onclick={() => toggleDoctor(doctor.id)}
+						>
+							{doctor.name}
+						</button>
+					{/each}
+				</div>
+				<p class="mt-2 text-[11px] mt-muted">Optional. Tag the doctors involved.</p>
+			{/if}
+		</section>
+
+		{#if error}
+			<p class="px-1 text-[13px] text-[#c2564b]" role="alert">{error}</p>
+		{/if}
+	</form>
+{/if}

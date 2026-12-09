@@ -5,6 +5,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import { CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
+	import { CONCERN_STATUS_LABELS, currentSeverity, isOpen, severityWord } from '$lib/concerns.ts';
 	import { normaliseUrl, setDoctorArchived } from '$lib/data/doctors.ts';
 	import {
 		formatDate,
@@ -33,7 +34,44 @@
 			: undefined
 	);
 
+	const concernTags = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernDoctors.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const concerns = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concerns.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const concernEntries = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernEntries.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+
 	const doctor = $derived(doctors.current?.find((row) => row.id === id) ?? null);
+	/** Concerns tagged to this doctor: open ones first, then the rest. */
+	const taggedConcerns = $derived.by(() => {
+		const ids = new Set(
+			(concernTags.current ?? [])
+				.filter((tag) => tag.doctor_id === id)
+				.map((tag) => tag.concern_id)
+		);
+		const rows = (concerns.current ?? []).filter((concern) => ids.has(concern.id));
+		const open = rows.filter((concern) => isOpen(concern));
+		const rest = rows.filter((concern) => !isOpen(concern));
+		return [...open, ...rest];
+	});
+
+	function entriesFor(concernId: string) {
+		return (concernEntries.current ?? []).filter((entry) => entry.concern_id === concernId);
+	}
+
+	function severityText(value: number): string {
+		const word = severityWord(value);
+		return word ? `${value} · ${word}` : String(value);
+	}
 	const visits = $derived((appointments.current ?? []).filter((v) => v.doctor_id === id));
 	const upcoming = $derived(
 		visits
@@ -227,6 +265,34 @@
 				</div>
 			{/if}
 		</div>
+
+		{#if taggedConcerns.length > 0}
+			<div>
+				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Concerns
+				</p>
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					{#each taggedConcerns as concern (concern.id)}
+						<a href="/concerns/{concern.id}" class={ROW_CLASS}>
+							<span class="min-w-0 flex-1">
+								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
+									{concern.title}
+								</span>
+								<span class="block text-[12px] mt-muted">
+									{CONCERN_STATUS_LABELS[concern.status]}
+								</span>
+							</span>
+							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
+								{severityText(currentSeverity(concern, entriesFor(concern.id)))}
+							</span>
+							<span class="text-black/20 dark:text-white/25 shrink-0">
+								<Icon name="chevron-right" size={18} />
+							</span>
+						</a>
+					{/each}
+				</div>
+			</div>
+		{/if}
 
 		{#if doctor.notes}
 			<div>

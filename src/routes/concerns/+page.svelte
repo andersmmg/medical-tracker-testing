@@ -1,9 +1,281 @@
 <script lang="ts">
 	import EmptyState from '$lib/components/EmptyState.svelte';
+	import Icon from '$lib/components/Icon.svelte';
+	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import {
+		currentSeverity,
+		lastActivity,
+		lastEntryText,
+		severityWord
+	} from '$lib/concerns.ts';
+	import { ensureDefaultCategories } from '$lib/data/concerns.ts';
+	import { daysFromToday } from '$lib/dates.ts';
+	import { app } from '$lib/jazz.generated.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+
+	const db = getDb();
+
+	const categories = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernCategories.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const concerns = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concerns.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const entries = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernEntries.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+
+	let filter = $state<string>('all');
+	let showClosed = $state(false);
+
+	// A new profile gets the starting list once, the first time this tab opens.
+	$effect(() => {
+		if (!appState.canEdit || !appState.activeProfileId) return;
+		if (categories.current === undefined) return;
+		if (categories.current.length === 0) ensureDefaultCategories(db, appState.activeProfileId);
+	});
+
+	const categoryRows = $derived(
+		(categories.current ?? []).slice().sort((a, b) => a.sort_order - b.sort_order)
+	);
+	const categoryById = $derived(new Map(categoryRows.map((category) => [category.id, category])));
+
+	const allConcerns = $derived(concerns.current ?? []);
+	const entriesFor = $derived((concernId: string) =>
+		(entries.current ?? []).filter((entry) => entry.concern_id === concernId)
+	);
+
+	const visible = $derived(
+		allConcerns.filter((concern) => filter === 'all' || concern.category_id === filter)
+	);
+
+	function byNewest(
+		a: (typeof allConcerns)[number],
+		b: (typeof allConcerns)[number]
+	): number {
+		const at = lastActivity(a, entriesFor(a.id))?.getTime() ?? 0;
+		const bt = lastActivity(b, entriesFor(b.id))?.getTime() ?? 0;
+		return bt - at || a.title.localeCompare(b.title);
+	}
+
+	const active = $derived(
+		visible
+			.filter((concern) => concern.status === 'active')
+			.slice()
+			.sort(byNewest)
+	);
+	const closed = $derived(
+		visible
+			.filter((concern) => concern.status !== 'active')
+			.slice()
+			.sort(byNewest)
+	);
+
+	/** Active concerns grouped by category, in the owner's order. Empty groups are dropped. */
+	const groups = $derived(
+		categoryRows
+			.map((category) => ({
+				category,
+				rows: active.filter((concern) => concern.category_id === category.id)
+			}))
+			.filter((group) => group.rows.length > 0)
+	);
+
+	const orphanRows = $derived(
+		active.filter((concern) => !categoryById.has(concern.category_id))
+	);
+
+	function severityText(severity: number): string {
+		const word = severityWord(severity);
+		return word ? `${severity} · ${word}` : String(severity);
+	}
+
+	function daysText(concernId: string): string {
+		const entryList = entriesFor(concernId);
+		if (entryList.length > 0) return lastEntryText(entryList);
+		return 'No entries';
+	}
+
+	function ageColour(concernId: string): string {
+		const latest = lastActivity(
+			allConcerns.find((row) => row.id === concernId) ?? { started_on: null },
+			entriesFor(concernId)
+		);
+		if (!latest) return 'text-black/40 dark:text-white/45';
+		const days = -daysFromToday(latest);
+		if (days <= 2) return 'text-[#2f7d75] dark:text-[#7fbdb4]';
+		return 'text-black/45 dark:text-white/50';
+	}
 </script>
 
-<EmptyState
-	icon="concerns"
-	title="Nothing here yet"
-	text="Symptoms and concerns will be listed here."
-/>
+<div class="flex items-end justify-between gap-3 px-4 pt-4 pb-2">
+	<p class="text-[13px] mt-muted">
+		{#if concerns.current === undefined}Loading…{:else}{active.length}
+			{active.length === 1 ? 'concern' : 'concerns'} open{/if}
+	</p>
+	{#if appState.canEdit}
+		<a
+			href="/concerns/new"
+			class="inline-flex items-center gap-1 h-9 px-3.5 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
+		>
+			<Icon name="plus" size={16} /> New concern
+		</a>
+	{/if}
+</div>
+
+{#if categoryRows.length > 0}
+	<div class="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
+		<button
+			class="shrink-0 h-8 px-3 rounded-full text-[13px] font-medium {filter === 'all'
+				? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white'
+				: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60'}"
+			onclick={() => (filter = 'all')}
+		>
+			All
+		</button>
+		{#each categoryRows as category (category.id)}
+			<button
+				class="shrink-0 h-8 pl-2.5 pr-3 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 {filter ===
+				category.id
+					? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white'
+					: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60'}"
+				onclick={() => (filter = category.id)}
+			>
+				<span class="w-2 h-2 rounded-full" style="background-color: {category.colour}"></span>
+				{category.name}
+			</button>
+		{/each}
+		{#if appState.canEdit}
+			<a
+				href="/concerns/categories"
+				class="shrink-0 h-8 px-3 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
+			>
+				Categories
+			</a>
+		{:else}
+			<a
+				href="/concerns/categories"
+				class="shrink-0 h-8 px-3 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
+			>
+				Categories
+			</a>
+		{/if}
+	</div>
+{/if}
+
+{#if concerns.current === undefined}
+	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading concerns…</p>
+{:else if allConcerns.length === 0}
+	<EmptyState
+		icon="concerns"
+		title="Nothing here yet"
+		text={appState.canEdit
+			? 'Add a symptom, a question or a worry and follow it over time.'
+			: 'No concerns have been added to this profile.'}
+	/>
+{:else if active.length === 0 && closed.length === 0}
+	<p class="px-4 py-8 text-center text-[14px] mt-muted">Nothing in this category.</p>
+{:else}
+	<div class="px-4 space-y-4">
+		{#each groups as group (group.category.id)}
+			<div>
+				<div class="flex items-center gap-2 px-1 pb-2">
+					<span class="w-2 h-2 rounded-full" style="background-color: {group.category.colour}"></span>
+					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+						{group.category.name}
+					</p>
+				</div>
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					{#each group.rows as concern (concern.id)}
+						<a href="/concerns/{concern.id}" class={ROW_CLASS}>
+							<span
+								class="w-2.5 h-2.5 rounded-full shrink-0"
+								style="background-color: {group.category.colour}"
+							></span>
+							<span class="min-w-0 flex-1">
+								<span class="block text-[15px] font-medium text-black dark:text-white truncate">
+									{concern.title}
+								</span>
+								<span class="block text-[12px] {ageColour(concern.id)}">
+									{daysText(concern.id)}
+								</span>
+							</span>
+							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
+								{severityText(currentSeverity(concern, entriesFor(concern.id)))}
+							</span>
+							<span class="text-black/20 dark:text-white/25 shrink-0">
+								<Icon name="chevron-right" size={17} />
+							</span>
+						</a>
+					{/each}
+				</div>
+			</div>
+		{/each}
+
+		{#if orphanRows.length > 0}
+			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				{#each orphanRows as concern (concern.id)}
+					<a href="/concerns/{concern.id}" class={ROW_CLASS}>
+						<span class="min-w-0 flex-1">
+							<span class="block text-[15px] font-medium text-black dark:text-white truncate">
+								{concern.title}
+							</span>
+							<span class="block text-[12px] mt-muted">{daysText(concern.id)}</span>
+						</span>
+						<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
+							{severityText(currentSeverity(concern, entriesFor(concern.id)))}
+						</span>
+					</a>
+				{/each}
+			</div>
+		{/if}
+
+		{#if closed.length > 0}
+			<button
+				class="w-full flex items-center justify-between px-1 py-2 text-[13px] mt-muted"
+				onclick={() => (showClosed = !showClosed)}
+			>
+				<span>Watching and resolved ({closed.length})</span>
+				<span class="flex items-center gap-1">
+					{showClosed ? 'Hide' : 'Show'}
+					<span class="transition-transform {showClosed ? 'rotate-180' : ''} inline-flex">
+						<Icon name="chevron-down" size={15} />
+					</span>
+				</span>
+			</button>
+
+			{#if showClosed}
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07] opacity-85">
+					{#each closed as concern (concern.id)}
+						<a href="/concerns/{concern.id}" class={ROW_CLASS}>
+							<span
+								class="w-2.5 h-2.5 rounded-full shrink-0"
+								style="background-color: {categoryById.get(concern.category_id)?.colour ?? '#9a9f9d'}"
+							></span>
+							<span class="min-w-0 flex-1">
+								<span class="block text-[15px] font-medium text-black dark:text-white truncate">
+									{concern.title}
+								</span>
+								<span class="block text-[12px] mt-muted">
+									{concern.status === 'watching' ? 'Watching' : 'Resolved'} · {daysText(
+										concern.id
+									)}
+								</span>
+							</span>
+							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
+								{severityText(currentSeverity(concern, entriesFor(concern.id)))}
+							</span>
+						</a>
+					{/each}
+				</div>
+			{/if}
+		{/if}
+	</div>
+{/if}

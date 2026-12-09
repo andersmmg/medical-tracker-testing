@@ -130,6 +130,81 @@ export const schema = s.defineSchema({
 		)
 		.compositeIndex(['profile_id', 'occurred_on']),
 
+	/** A short list per profile. The owner names them, colours them and sets the order. */
+	concernCategories: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				name: s.string(),
+				/** Hex colour, for the dot on a row and the chips. */
+				colour: s.string(),
+				/** Low to high. The list is shown in this order. */
+				sort_order: s.int()
+			},
+			{
+				profile: s.rel('profiles', 'profile_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'sort_order']),
+
+	/** A symptom, question or worry that is tracked over time. */
+	concerns: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				title: s.string(),
+				category_id: s.uuid(),
+				/** 1 to 5. The starting value; entries carry the later ones. */
+				severity: s.int(),
+				status: s.enum('active', 'watching', 'resolved'),
+				/** Date only, at local midnight. */
+				started_on: s.timestamp().optional(),
+				notes: s.string().optional()
+			},
+			{
+				profile: s.rel('profiles', 'profile_id'),
+				category: s.rel('concernCategories', 'category_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'status']),
+
+	/** Tags a concern to a doctor. One row per pair, so a concern can name several. */
+	concernDoctors: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				concern_id: s.uuid(),
+				doctor_id: s.uuid()
+			},
+			{
+				profile: s.rel('profiles', 'profile_id'),
+				concern: s.rel('concerns', 'concern_id'),
+				doctor: s.rel('doctors', 'doctor_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'doctor_id']),
+
+	/**
+	 * One row in the story of a concern. Appended only: no edits, no deletes,
+	 * so the history stays true.
+	 */
+	concernEntries: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				concern_id: s.uuid(),
+				/** Date only, at local midnight. */
+				occurred_on: s.timestamp(),
+				severity: s.int(),
+				note: s.string().optional()
+			},
+			{
+				profile: s.rel('profiles', 'profile_id'),
+				concern: s.rel('concerns', 'concern_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'occurred_on']),
+
 	/** A visit, past or future. */
 	appointments: s
 		.table(
@@ -232,6 +307,45 @@ export const permissions = definePermissions({
 		delete: (change) =>
 			exists.profileMembers({
 				profile_id: change.profile_id,
+				member_account_id: session.user,
+				role: []
+			})
+	},
+
+	concernCategories: {
+		read: (category) => allowedTo.read(category.profile),
+		insert: (category) => canWriteChart(category.profile_id),
+		update: (category) => canWriteChart(category.profile_id),
+		delete: (category) => canWriteChart(category.profile_id)
+	},
+
+	concerns: {
+		read: (concern) => allowedTo.read(concern.profile),
+		insert: (concern) => canWriteChart(concern.profile_id),
+		update: (concern) => canWriteChart(concern.profile_id),
+		delete: (concern) => canWriteChart(concern.profile_id)
+	},
+
+	concernDoctors: {
+		read: (tag) => allowedTo.read(tag.profile),
+		insert: (tag) => canWriteChart(tag.profile_id),
+		update: (tag) => canWriteChart(tag.profile_id),
+		delete: (tag) => canWriteChart(tag.profile_id)
+	},
+
+	concernEntries: {
+		read: (entry) => allowedTo.read(entry.profile),
+		insert: (entry) => canWriteChart(entry.profile_id),
+		// Append only: no role can edit or delete an entry row.
+		update: (entry) =>
+			exists.profileMembers({
+				profile_id: entry.profile_id,
+				member_account_id: session.user,
+				role: []
+			}),
+		delete: (entry) =>
+			exists.profileMembers({
+				profile_id: entry.profile_id,
 				member_account_id: session.user,
 				role: []
 			})

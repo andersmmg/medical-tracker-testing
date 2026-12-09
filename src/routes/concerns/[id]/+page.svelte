@@ -1,0 +1,262 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
+	import EmptyState from '$lib/components/EmptyState.svelte';
+	import Icon from '$lib/components/Icon.svelte';
+	import Saved from '$lib/components/Saved.svelte';
+	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import {
+		CONCERN_STATUSES,
+		currentSeverity,
+		latestEntry,
+		severityWord
+	} from '$lib/concerns.ts';
+	import { ensureDefaultCategories, setConcernStatus } from '$lib/data/concerns.ts';
+	import { formatDate } from '$lib/dates.ts';
+	import type { ConcernStatus } from '$lib/jazz.generated.ts';
+	import { app } from '$lib/jazz.generated.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { onMount } from 'svelte';
+
+	const db = getDb();
+	const id = $derived($page.params.id);
+	let profileIdAtStart: string | null = appState.activeProfileId;
+
+	const concerns = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concerns.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const categories = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernCategories.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const entries = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernEntries.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const doctors = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.doctors.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const tags = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernDoctors.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+
+	const concern = $derived(concerns.current?.find((row) => row.id === id) ?? null);
+	const category = $derived(
+		(categories.current ?? []).find((row) => row.id === concern?.category_id) ?? null
+	);
+	const story = $derived(
+		(entries.current ?? [])
+			.filter((row) => row.concern_id === id)
+			.slice()
+			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
+	);
+	const severity = $derived(concern ? currentSeverity(concern, story) : 0);
+	const taggedDoctors = $derived(
+		(tags.current ?? [])
+			.filter((tag) => tag.concern_id === id)
+			.map((tag) => (doctors.current ?? []).find((doctor) => doctor.id === tag.doctor_id))
+			.filter((doctor) => doctor !== undefined)
+	);
+	const firstEntry = $derived(story.length > 0 ? story[story.length - 1] : null);
+
+	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+	$effect(() => {
+		if (!appState.canEdit || !appState.activeProfileId) return;
+		if (categories.current === undefined) return;
+		if (categories.current.length === 0) ensureDefaultCategories(db, appState.activeProfileId);
+	});
+
+	function openEdit() {
+		void goto(`/concerns/${id}/edit`);
+	}
+
+	onMount(() => ui.set({ title: 'Concern', back: '/concerns' }));
+
+	$effect(() => {
+		if (!ui.nav) return;
+		ui.nav.title = concern?.title ?? 'Concern';
+		const canEdit = appState.canEdit;
+		ui.nav.actionLabel = canEdit ? 'Edit' : undefined;
+		ui.nav.action = canEdit ? openEdit : undefined;
+	});
+
+	$effect(() => {
+		const current = appState.activeProfileId;
+		if (!profileIdAtStart) {
+			profileIdAtStart = current;
+			return;
+		}
+		if (current && current !== profileIdAtStart) void goto('/concerns');
+	});
+
+	function changeStatus(status: ConcernStatus) {
+		if (!concern || concern.status === status) return;
+		setConcernStatus(db, concern.id, status);
+		saved = 'saved';
+	}
+
+	function severityText(value: number): string {
+		const word = severityWord(value);
+		return word ? `${value} · ${word}` : String(value);
+	}
+</script>
+
+{#if concerns.current === undefined}
+	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading concern…</p>
+{:else if !concern}
+	<EmptyState
+		icon="concerns"
+		title="Concern not found"
+		text="It may belong to a different profile."
+	/>
+{:else}
+	<div class="px-4 pt-4 space-y-4">
+		<section class="{CARD_CLASS} p-5">
+			<div class="flex items-start justify-between gap-3">
+				<div class="min-w-0">
+					<h1 class="text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white">
+						{concern.title}
+					</h1>
+					{#if category}
+						<p class="mt-1 inline-flex items-center gap-1.5 text-[13px] mt-muted">
+							<span class="w-2 h-2 rounded-full" style="background-color: {category.colour}"></span>
+							{category.name}
+						</p>
+					{/if}
+				</div>
+				<Saved state={saved} />
+			</div>
+
+			<div class="mt-4 flex items-end gap-2">
+				<span class="text-[34px] leading-none font-semibold text-black dark:text-white">{severity}</span>
+				<span class="pb-1 text-[14px] mt-muted">{severityWord(severity)}</span>
+				<span class="pb-1 text-[12px] mt-muted">now</span>
+			</div>
+
+			{#if concern.notes}
+				<p class="mt-3 text-[14px] leading-relaxed text-black/75 dark:text-white/80 whitespace-pre-line">
+					{concern.notes}
+				</p>
+			{/if}
+
+			{#if concern.started_on}
+				<p class="mt-3 text-[12px] mt-muted">
+					Started {formatDate(concern.started_on)}{firstEntry
+						? ` · first entry ${formatDate(firstEntry.occurred_on)}`
+						: ''}
+				</p>
+			{/if}
+		</section>
+
+		{#if appState.canEdit}
+			<section class="{CARD_CLASS} px-4 py-3">
+				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Status
+				</span>
+				<div class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]">
+					{#each CONCERN_STATUSES as option (option.value)}
+						<button
+							class="h-9 rounded-lg text-[13px] font-medium transition-colors {concern.status ===
+							option.value
+								? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
+								: 'text-black/55 dark:text-white/60'}"
+							aria-pressed={concern.status === option.value}
+							onclick={() => changeStatus(option.value)}
+						>
+							{option.label}
+						</button>
+					{/each}
+				</div>
+			</section>
+		{:else}
+			<p class="px-1 text-[13px] mt-muted">
+				Status: {CONCERN_STATUSES.find((option) => option.value === concern.status)?.label}
+			</p>
+		{/if}
+
+		{#if taggedDoctors.length > 0}
+			<div>
+				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Doctors
+				</p>
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					{#each taggedDoctors as doctor (doctor.id)}
+						<a href="/doctors/{doctor.id}" class={ROW_CLASS}>
+							<span
+								class="w-8 h-8 rounded-full shrink-0 bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center text-[13px] font-semibold"
+							>
+								{doctor.name.charAt(0).toUpperCase()}
+							</span>
+							<span class="min-w-0 flex-1">
+								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
+									{doctor.name}
+								</span>
+								{#if doctor.specialty}
+									<span class="block text-[12px] mt-muted truncate">{doctor.specialty}</span>
+								{/if}
+							</span>
+							<span class="text-black/20 dark:text-white/25"><Icon name="chevron-right" size={17} /></span>
+						</a>
+					{/each}
+				</div>
+			</div>
+		{/if}
+
+		<div>
+			<div class="flex items-center justify-between px-1 pb-2">
+				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Story</p>
+				<p class="text-[12px] mt-muted">
+					{story.length} {story.length === 1 ? 'entry' : 'entries'}
+				</p>
+			</div>
+
+			{#if story.length === 0}
+				<p class="px-1 pb-2 text-[13px] mt-muted">No entries yet. The first one starts the story.</p>
+			{:else}
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					{#each story as entry (entry.id)}
+						<div class="px-4 py-3.5 flex gap-3">
+							<div class="shrink-0 w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] flex items-center justify-center">
+								<span class="text-[14px] font-semibold text-black dark:text-white">{entry.severity}</span>
+							</div>
+							<div class="min-w-0 flex-1">
+								<div class="flex items-baseline justify-between gap-2">
+									<p class="text-[14px] font-medium text-black dark:text-white">
+										{severityWord(entry.severity) || `Level ${entry.severity}`}
+									</p>
+									<p class="text-[12px] mt-muted shrink-0">{formatDate(entry.occurred_on)}</p>
+								</div>
+								{#if entry.note}
+									<p class="text-[13px] mt-muted whitespace-pre-line">{entry.note}</p>
+								{/if}
+								{#if latestEntry(story)?.id === entry.id}
+									<p class="text-[11px] text-[#2f7d75] dark:text-[#7fbdb4]">Latest</p>
+								{/if}
+							</div>
+						</div>
+					{/each}
+				</div>
+			{/if}
+		</div>
+
+		{#if appState.canEdit}
+			<a
+				href="/concerns/{concern.id}/entries/new"
+				class="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-[#2f7d75] text-white text-[16px] font-medium"
+			>
+				<Icon name="plus" size={20} /> Add entry
+			</a>
+		{/if}
+	</div>
+{/if}

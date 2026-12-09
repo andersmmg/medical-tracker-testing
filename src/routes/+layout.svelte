@@ -36,6 +36,13 @@
 				'/meds/1/edit',
 				'/meds/1/changes/new',
 				'/visits/1/changes/new',
+				'/concerns/new',
+				'/concerns/1',
+				'/concerns/1/edit',
+				'/concerns/1/entries/new',
+				'/concerns/categories',
+				'/concerns/categories/new',
+				'/concerns/categories/1',
 				'/profile'
 			]) {
 				void preloadCode(path).catch(() => undefined);
