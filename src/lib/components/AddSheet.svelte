@@ -6,6 +6,7 @@
 	import { Sheet } from 'konsta/svelte';
 	import Icon from './Icon.svelte';
 	import Skeleton from './Skeleton.svelte';
+	import { sheetDrag } from '$lib/sheet-drag.ts';
 
 	let {
 		open = $bindable(false),
@@ -59,7 +60,10 @@
 </script>
 
 <Sheet opened={open} onBackdropClick={close} class="pb-safe">
-	<div class="mx-auto flex max-h-[76vh] w-full max-w-2xl flex-col">
+	<div
+		class="mx-auto flex max-h-[76vh] w-full max-w-2xl flex-col"
+		use:sheetDrag={{ onClose: close }}
+	>
 		<div class="mx-auto h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
 
 		<div class="flex items-center justify-between px-5 pt-3 pb-1">

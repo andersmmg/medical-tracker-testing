@@ -5,6 +5,7 @@
 	import { createProfile, PROFILE_COLOURS } from '$lib/profiles.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { forgetIdentity, readIdentity, saveIdentity } from '$lib/stores/identity.ts';
+	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, getJazzSession } from 'jazz-tools/svelte';
 	import { Button, Sheet } from 'konsta/svelte';
@@ -125,6 +126,7 @@
 </script>
 
 <Sheet opened={open} onBackdropClick={close} class="pb-safe">
+	<div class="contents" use:sheetDrag={{ onClose: close }}>
 	<div class="pt-2.5 pb-1 flex justify-center">
 		<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
 	</div>
@@ -314,4 +316,5 @@
 			</p>
 		</form>
 	{/if}
+	</div>
 </Sheet>

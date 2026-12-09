@@ -8,6 +8,7 @@
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, getJazzSession, QuerySubscription } from 'jazz-tools/svelte';
 	import { Sheet } from 'konsta/svelte';
+	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { onMount } from 'svelte';
 
 	const db = getDb();
@@ -301,6 +302,12 @@
 		class="pb-safe"
 	>
 		{#if removing}
+			<div
+				class="contents"
+				use:sheetDrag={{ onClose: () => {
+					if (!removeBusy) removing = null;
+				} }}
+			>
 			<div class="pt-2.5 pb-1 flex justify-center">
 				<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
 			</div>
@@ -329,6 +336,7 @@
 				>
 					Keep {removing.name}
 				</button>
+			</div>
 			</div>
 		{/if}
 	</Sheet>

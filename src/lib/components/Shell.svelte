@@ -48,7 +48,7 @@
 			barTabs.find((tab) => tab.href === path)?.label ??
 			'Medical Tracker'
 	);
-	const barTextColour = $derived(contrastText(appState.activeProfile?.colour ?? '#2f7d75'));
+	const barTextColour = $derived(contrastText(appState.activeProfile?.colour ?? '#4b5a66'));
 	const searchable = $derived(!nav?.hideTabs && !nav?.back);
 	const panelOpen = $derived(addOpen || switcherOpen || ui.joinOpen || ui.editProfileId !== null);
 	/** A sheet holds one history entry, so back closes it instead of leaving the screen. */
@@ -181,6 +181,18 @@
 		return () => clearInterval(timer);
 	});
 
+	/** Tells the style sheet that a page is moving, for the length of the slide. */
+	function moving(node: HTMLElement) {
+		document.documentElement.classList.add('mt-moving');
+		const timer = setTimeout(() => document.documentElement.classList.remove('mt-moving'), 260);
+		return {
+			destroy() {
+				clearTimeout(timer);
+				document.documentElement.classList.remove('mt-moving');
+			}
+		};
+	}
+
 	function openSwitcher() {
 		switcherView = 'list';
 		switcherOpen = true;
@@ -243,7 +255,7 @@
 			<div class="mx-auto w-full max-w-2xl pt-[var(--page-top)] lg:max-w-3xl">
 				<SessionSync />
 				{#key path}
-					<div class={direction === 'back' ? 'mt-page-back' : 'mt-page-fwd'}>
+					<div class={direction === 'back' ? 'mt-page-back' : 'mt-page-fwd'} use:moving>
 						{@render children()}
 					</div>
 				{/key}

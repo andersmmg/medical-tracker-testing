@@ -12,8 +12,10 @@
 }
 
 :root {
-	/* The accent is set on the device and written to --accent-base before first paint. */
-	--accent-base: #2f7d75;
+	/* The accent is set on the device and written to --accent-base before first
+	   paint. This fallback is neutral: it shows only when that script has not run,
+	   and no colour of its own should appear in the meantime. */
+	--accent-base: #4b5a66;
 	--accent: var(--accent-base);
 	--accent-fill: var(--accent-base);
 	--toast-h: 44px;
@@ -151,7 +153,8 @@ select,
 /* A page slides in the way it was opened, in 220 ms. No out phase, so nothing
    moves under the finger and nothing flashes. The fill mode is backwards: the
    transform is gone when the animation ends, so it never becomes a containing
-   block and never widens the document. */
+   block and never widens the document. Only transform and opacity move, so the
+   work stays on the compositor. */
 .mt-page-fwd {
 	animation: mt-page-in-right 220ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
@@ -221,6 +224,27 @@ select,
 	.mt-toast-out {
 		animation: none;
 	}
+}
+
+/* The shell marks the 220 ms a page is moving. The header drops its blur for
+   that time: blurring a full moving page again on every frame is the work that
+   makes the slide stutter on a phone. The page gets its own layer meanwhile. */
+html.mt-moving .mt-page-fwd,
+html.mt-moving .mt-page-back {
+	will-change: transform, opacity;
+}
+
+html.mt-moving .mt-navbar {
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+html.k-ios.mt-moving .mt-navbar {
+	background-color: #f7f7f5;
+}
+
+html.k-ios.dark.mt-moving .mt-navbar {
+	background-color: #121413;
 }
 
 /* The system bars take the page colour, so no white strip shows in dark mode.

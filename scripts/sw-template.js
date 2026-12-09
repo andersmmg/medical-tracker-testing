@@ -7,9 +7,17 @@
 
 const BUILD = '__BUILD_ID__';
 const VERSION = '__VERSION__';
-const CACHE = 'medical-tracker-' + BUILD;
+// A generation in the name retires caches made before the scoped lookups
+// below, so no older page or style sheet can answer a request.
+const CACHE = 'medical-tracker-v2-' + BUILD;
 const SHELL = '/';
 const PRECACHE = __PRECACHE__;
+
+/** Look only in this build's cache, never in a cache of another build. */
+async function cached(path) {
+	const cache = await caches.open(CACHE);
+	return (await cache.match(path)) ?? null;
+}
 
 self.addEventListener('install', (event) => {
 	event.waitUntil(
@@ -67,14 +75,14 @@ self.addEventListener('fetch', (event) => {
 					// A 5xx can be a proxy or a deploying server, not a missing page.
 					// The cached shell still opens the app, so use it.
 					if (!response.ok && response.status >= 500) {
-						const cached = await caches.match(SHELL);
-						if (cached) return cached;
+						const shell = await cached(SHELL);
+						if (shell) return shell;
 					}
 					return response;
 				})
 				.catch(async () => {
-					const cached = (await caches.match(SHELL)) ?? (await caches.match(request));
-					return cached ?? Response.error();
+					const shell = (await cached(SHELL)) ?? (await cached(request));
+					return shell ?? Response.error();
 				})
 		);
 		return;
@@ -87,8 +95,8 @@ self.addEventListener('fetch', (event) => {
 		url.pathname === '/manifest.webmanifest'
 	) {
 		event.respondWith(
-			caches.match(request).then((cached) => {
-				if (cached) return cached;
+			cached(request).then((hit) => {
+				if (hit) return hit;
 				return fetch(request).then((response) => {
 					if (response.ok) {
 						const copy = response.clone();
