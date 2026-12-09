@@ -33,8 +33,9 @@
 	let addOpen = $state(false);
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
-	/** A pushed screen slides in one way, a step back the other. */
-	let direction = $state<'fwd' | 'back'>('fwd');
+	/** A pushed screen slides in one way, our back button the other, the system
+	 *  back gesture not at all: the browser has already moved that page. */
+	let direction = $state<'fwd' | 'back' | 'none'>('fwd');
 	let forcedBack = false;
 	/** The only element that scrolls. */
 	let scroller = $state<HTMLElement | null>(null);
@@ -148,7 +149,9 @@
 	});
 
 	beforeNavigate(({ type }) => {
-		direction = type === 'popstate' || forcedBack ? 'back' : 'fwd';
+		// A popstate page was already animated by the browser (or swapped with
+		// none). Sliding it again is the jump. Our own back button still slides.
+		direction = forcedBack ? 'back' : type === 'popstate' ? 'none' : 'fwd';
 		forcedBack = false;
 	});
 
@@ -190,8 +193,8 @@
 	 * then only moves and fades that layer. Starting both in one frame is what
 	 * made Android drop frames. The blur drop is for the iOS header only.
 	 */
-	function slide(node: HTMLElement, dir: 'fwd' | 'back') {
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+	function slide(node: HTMLElement, dir: 'fwd' | 'back' | 'none') {
+		if (dir === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		node.style.opacity = '0.35';
 		node.style.transform = `translate3d(${dir === 'back' ? -12 : 12}px, 0, 0)`;
 		const blurred = document.documentElement.classList.contains('k-ios');

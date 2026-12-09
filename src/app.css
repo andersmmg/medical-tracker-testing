@@ -110,6 +110,20 @@ html.dark {
 	width: 100%;
 }
 
+/* An installed iOS web app reports a viewport about one safe area short of the
+   screen, which leaves a strip of page colour under the tab bar. Add that strip
+   back only there. The document stays put, and the inner panel still scrolls. */
+html.mt-standalone .mt-shell {
+	height: calc(100vh + env(safe-area-inset-bottom, 0px));
+	height: calc(100dvh + env(safe-area-inset-bottom, 0px));
+}
+
+html.mt-standalone,
+html.mt-standalone body {
+	overflow: hidden;
+	ooverscroll-behavior: none;
+}
+
 /* No pull-to-refresh and no rubber band on the shell; lists still scroll. */
 html,
 body {

@@ -27,6 +27,14 @@
 		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 		<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
 		<script>
+			/* An installed iOS web app reports a viewport one safe area short of the
+			   screen. The class gives that strip back, before the first paint. Safari
+			   in a tab, Android and desktop never set it. */
+			if (navigator.standalone === true) {
+				document.documentElement.classList.add('mt-standalone');
+			}
+		</script>
+		<script>
 			/* Theme, accent and component style go on before the first paint, so the
 			   page never shows light for a dark choice. The settings page writes the
 			   same key and applies the same classes. */
