@@ -4,7 +4,8 @@ build
 .env
 .env.*
 !.env.example
-data
+# Runtime data only. Without the leading slash this also ignored src/lib/data.
+/data
 .DS_Store
 *.log
 

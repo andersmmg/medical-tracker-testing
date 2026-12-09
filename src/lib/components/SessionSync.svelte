@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { authClient } from '$lib/auth-client';
-	import { createProfile } from '$lib/profiles';
-	import { appState } from '$lib/stores/app.svelte';
-	import { app } from '$lib/jazz.generated';
+	import { authClient } from '$lib/auth-client.ts';
+	import { createProfile } from '$lib/profiles.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { app } from '$lib/jazz.generated.ts';
 	import { getDb, getJazzSession, QuerySubscription } from 'jazz-tools/svelte';
 
 	const db = getDb();

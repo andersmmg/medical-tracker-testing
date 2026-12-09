@@ -1,4 +1,4 @@
-import type { Profile, ProfileMemberRole } from '$lib/jazz.generated';
+import type { Profile, ProfileMemberRole } from '$lib/jazz.generated.ts';
 
 const ACTIVE_KEY = 'mt.active-profile';
 

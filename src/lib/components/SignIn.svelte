@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { authClient } from '$lib/auth-client';
+	import { authClient } from '$lib/auth-client.ts';
 	import { getJazzSession } from 'jazz-tools/svelte';
 	import { Button } from 'konsta/svelte';
 

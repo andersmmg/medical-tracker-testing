@@ -6,8 +6,8 @@
 	import Icon from './Icon.svelte';
 	import ProfileSwitcher from './ProfileSwitcher.svelte';
 	import SessionSync from './SessionSync.svelte';
-	import { appState } from '$lib/stores/app.svelte';
-	import { ui } from '$lib/stores/ui.svelte';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
 

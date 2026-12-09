@@ -1,5 +1,5 @@
 import type { Db } from 'jazz-tools';
-import { app, type Profile } from '$lib/jazz.generated';
+import { app, type Profile } from '$lib/jazz.generated.ts';
 
 /** A calm, readable palette. Each profile picks one. */
 export const PROFILE_COLOURS = [

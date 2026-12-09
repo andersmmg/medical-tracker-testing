@@ -4,20 +4,20 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui';
-	import { deleteAppointment, setAppointmentStatus } from '$lib/data/appointments';
+	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { deleteAppointment, setAppointmentStatus } from '$lib/data/appointments.ts';
 	import {
 		formatDate,
 		formatDateLong,
 		formatTime,
 		VISIT_KIND_LABELS,
 		VISIT_STATUS_LABELS
-	} from '$lib/dates';
-	import type { AppointmentStatus } from '$lib/jazz.generated';
-	import { app } from '$lib/jazz.generated';
-	import { appState } from '$lib/stores/app.svelte';
-	import { CHANGE_KIND_LABELS } from '$lib/medications';
-	import { ui } from '$lib/stores/ui.svelte';
+	} from '$lib/dates.ts';
+	import type { AppointmentStatus } from '$lib/jazz.generated.ts';
+	import { app } from '$lib/jazz.generated.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { CHANGE_KIND_LABELS } from '$lib/medications.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 

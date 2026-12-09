@@ -1,10 +1,10 @@
 <script lang="ts">
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui';
-	import { app } from '$lib/jazz.generated';
-	import { isCurrent, viewLabel, viewStatus } from '$lib/medications';
-	import { appState } from '$lib/stores/app.svelte';
+	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { app } from '$lib/jazz.generated.ts';
+	import { isCurrent, viewLabel, viewStatus } from '$lib/medications.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
 
 	const medications = new QuerySubscription(() =>

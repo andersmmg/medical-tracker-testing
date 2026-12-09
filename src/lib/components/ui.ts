@@ -1,4 +1,4 @@
-import type { Doctor } from '$lib/jazz.generated';
+import type { Doctor } from '$lib/jazz.generated.ts';
 
 export const CARD_CLASS =
 	'rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden';

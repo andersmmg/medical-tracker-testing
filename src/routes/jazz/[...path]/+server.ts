@@ -1,4 +1,4 @@
-import { jazz } from '$lib/server/jazz';
+import { jazz } from '$lib/server/jazz.ts';
 import type { RequestHandler } from './$types';
 
 // Jazz sync and sign-in live under /jazz in this same process.

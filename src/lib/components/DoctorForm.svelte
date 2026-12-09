@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import Field from '$lib/components/Field.svelte';
-	import { CARD_CLASS } from '$lib/components/ui';
-	import { createDoctor, updateDoctor, type DoctorFields } from '$lib/data/doctors';
-	import type { Doctor } from '$lib/jazz.generated';
-	import { appState } from '$lib/stores/app.svelte';
-	import { ui } from '$lib/stores/ui.svelte';
+	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import { createDoctor, updateDoctor, type DoctorFields } from '$lib/data/doctors.ts';
+	import type { Doctor } from '$lib/jazz.generated.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 

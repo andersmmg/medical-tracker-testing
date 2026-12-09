@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import Field from '$lib/components/Field.svelte';
-	import { byName, CARD_CLASS } from '$lib/components/ui';
+	import { byName, CARD_CLASS } from '$lib/components/ui.ts';
 	import {
 		createMedication,
 		updateMedication,
 		type MedicationFields
-	} from '$lib/data/medications';
-	import { dateInputValue, dateOnly } from '$lib/dates';
-	import type { Medication } from '$lib/jazz.generated';
-	import { app } from '$lib/jazz.generated';
-	import { MED_FORMS, MED_STATUSES } from '$lib/medications';
-	import { appState } from '$lib/stores/app.svelte';
-	import { ui } from '$lib/stores/ui.svelte';
+	} from '$lib/data/medications.ts';
+	import { dateInputValue, dateOnly } from '$lib/dates.ts';
+	import type { Medication } from '$lib/jazz.generated.ts';
+	import { app } from '$lib/jazz.generated.ts';
+	import { MED_FORMS, MED_STATUSES } from '$lib/medications.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 

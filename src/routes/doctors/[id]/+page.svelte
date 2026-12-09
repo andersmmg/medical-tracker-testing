@@ -4,17 +4,17 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
-	import { CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui';
-	import { normaliseUrl, setDoctorArchived } from '$lib/data/doctors';
+	import { CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
+	import { normaliseUrl, setDoctorArchived } from '$lib/data/doctors.ts';
 	import {
 		formatDate,
 		formatDateTime,
 		relativeDays,
 		VISIT_STATUS_LABELS
-	} from '$lib/dates';
-	import { appState } from '$lib/stores/app.svelte';
-	import { ui } from '$lib/stores/ui.svelte';
-	import { app } from '$lib/jazz.generated';
+	} from '$lib/dates.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { app } from '$lib/jazz.generated.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 

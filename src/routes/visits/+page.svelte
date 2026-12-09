@@ -1,10 +1,10 @@
 <script lang="ts">
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { byName, CARD_CLASS, ROW_CLASS } from '$lib/components/ui';
-	import { formatTime, relativeDays, VISIT_STATUS_LABELS } from '$lib/dates';
-	import { appState } from '$lib/stores/app.svelte';
-	import { app } from '$lib/jazz.generated';
+	import { byName, CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { formatTime, relativeDays, VISIT_STATUS_LABELS } from '$lib/dates.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { app } from '$lib/jazz.generated.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
 
 	const appointments = new QuerySubscription(() =>

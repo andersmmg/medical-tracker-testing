@@ -1,5 +1,5 @@
-import type { Medication, MedicationChangeKind, MedicationForm } from '$lib/jazz.generated';
-import { daysFromToday } from '$lib/dates';
+import type { Medication, MedicationChangeKind, MedicationForm } from '$lib/jazz.generated.ts';
+import { daysFromToday } from '$lib/dates.ts';
 
 export const MED_FORM_LABELS: Record<MedicationForm, string> = {
 	tablet: 'Tablet',

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import MedicationForm from '$lib/components/MedicationForm.svelte';
-	import { app } from '$lib/jazz.generated';
-	import { appState } from '$lib/stores/app.svelte';
+	import { app } from '$lib/jazz.generated.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
 
 	const id = $derived($page.params.id);

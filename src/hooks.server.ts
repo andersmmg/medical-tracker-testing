@@ -1,5 +1,5 @@
 import { building } from '$app/environment';
-import { auth } from '$lib/server/jazz';
+import { auth } from '$lib/server/jazz.ts';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import type { Handle } from '@sveltejs/kit';
 

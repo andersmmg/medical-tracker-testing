@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
-	import { app } from '$lib/jazz.generated';
-	import { formatShareCode, newShareCode } from '$lib/profiles';
-	import { appState } from '$lib/stores/app.svelte';
+	import { app } from '$lib/jazz.generated.ts';
+	import { formatShareCode, newShareCode } from '$lib/profiles.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
 	import { getDb, getJazzSession, QuerySubscription } from 'jazz-tools/svelte';
 
 	const db = getDb();

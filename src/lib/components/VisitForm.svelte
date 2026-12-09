@@ -3,12 +3,12 @@
 	import { page } from '$app/stores';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { byName, CARD_CLASS } from '$lib/components/ui';
+	import { byName, CARD_CLASS } from '$lib/components/ui.ts';
 	import {
 		createAppointment,
 		updateAppointment,
 		type AppointmentFields
-	} from '$lib/data/appointments';
+	} from '$lib/data/appointments.ts';
 	import {
 		combineDateTime,
 		dateInputValue,
@@ -16,11 +16,11 @@
 		timeInputValue,
 		VISIT_KIND_LABELS,
 		VISIT_STATUS_LABELS
-	} from '$lib/dates';
-	import type { Appointment, AppointmentStatus } from '$lib/jazz.generated';
-	import { app } from '$lib/jazz.generated';
-	import { appState } from '$lib/stores/app.svelte';
-	import { ui } from '$lib/stores/ui.svelte';
+	} from '$lib/dates.ts';
+	import type { Appointment, AppointmentStatus } from '$lib/jazz.generated.ts';
+	import { app } from '$lib/jazz.generated.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 

@@ -2,9 +2,9 @@
 	import { goto } from '$app/navigation';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { byName, CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui';
-	import { appState } from '$lib/stores/app.svelte';
-	import { app } from '$lib/jazz.generated';
+	import { byName, CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { app } from '$lib/jazz.generated.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
 
 	const doctors = new QuerySubscription(() =>

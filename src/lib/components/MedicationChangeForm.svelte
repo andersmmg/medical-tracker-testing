@@ -2,14 +2,14 @@
 	import { goto } from '$app/navigation';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { CARD_CLASS } from '$lib/components/ui';
-	import { addMedicationChange, type ChangeFields } from '$lib/data/medications';
-	import { dateInputValue, dateOnly, formatDate } from '$lib/dates';
-	import type { MedicationChangeKind } from '$lib/jazz.generated';
-	import { app } from '$lib/jazz.generated';
-	import { CHANGE_KINDS, CHANGE_KIND_LABELS } from '$lib/medications';
-	import { appState } from '$lib/stores/app.svelte';
-	import { ui } from '$lib/stores/ui.svelte';
+	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import { addMedicationChange, type ChangeFields } from '$lib/data/medications.ts';
+	import { dateInputValue, dateOnly, formatDate } from '$lib/dates.ts';
+	import type { MedicationChangeKind } from '$lib/jazz.generated.ts';
+	import { app } from '$lib/jazz.generated.ts';
+	import { CHANGE_KINDS, CHANGE_KIND_LABELS } from '$lib/medications.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 

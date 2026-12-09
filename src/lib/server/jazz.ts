@@ -2,7 +2,7 @@ import { env } from '$env/dynamic/private';
 import { betterAuth } from 'better-auth';
 import { createJazz, files, sqlite } from 'jazz-tools/backend';
 import { jazzAdapter } from 'jazz-tools/better-auth-adapter';
-import { app } from '$lib/jazz.generated';
+import { app } from '$lib/jazz.generated.ts';
 import permissions from '$lib/jazz.permissions.json' with { type: 'json' };
 
 const dataDir = env.JAZZ_DATA_DIR ?? './data/jazz';

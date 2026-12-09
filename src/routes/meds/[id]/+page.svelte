@@ -4,18 +4,18 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui';
-	import { stopMedication } from '$lib/data/medications';
-	import { formatDate } from '$lib/dates';
-	import { app } from '$lib/jazz.generated';
+	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { stopMedication } from '$lib/data/medications.ts';
+	import { formatDate } from '$lib/dates.ts';
+	import { app } from '$lib/jazz.generated.ts';
 	import {
 		CHANGE_KIND_LABELS,
 		MED_FORM_LABELS,
 		viewLabel,
 		viewStatus
-	} from '$lib/medications';
-	import { appState } from '$lib/stores/app.svelte';
-	import { ui } from '$lib/stores/ui.svelte';
+	} from '$lib/medications.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 

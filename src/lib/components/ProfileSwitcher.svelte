@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { authClient } from '$lib/auth-client';
+	import { authClient } from '$lib/auth-client.ts';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
-	import { createProfile, PROFILE_COLOURS } from '$lib/profiles';
-	import { appState } from '$lib/stores/app.svelte';
+	import { createProfile, PROFILE_COLOURS } from '$lib/profiles.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
 	import { getDb, getJazzSession } from 'jazz-tools/svelte';
 	import { Button, Sheet } from 'konsta/svelte';
 	import { onMount } from 'svelte';

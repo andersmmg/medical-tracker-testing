@@ -1,11 +1,11 @@
 <script lang="ts">
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui';
-	import { formatDate, formatTime, relativeDays } from '$lib/dates';
-	import { viewStatus } from '$lib/medications';
-	import { appState } from '$lib/stores/app.svelte';
-	import { app } from '$lib/jazz.generated';
+	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { formatDate, formatTime, relativeDays } from '$lib/dates.ts';
+	import { viewStatus } from '$lib/medications.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { app } from '$lib/jazz.generated.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
 	import { Sheet } from 'konsta/svelte';
 
