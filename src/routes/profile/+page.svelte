@@ -133,10 +133,10 @@
 	});
 
 	async function confirmDelete() {
-		if (!active || !canDelete || countdown > 0 || deleting) return;
+		if (!deleteFor || countdown > 0 || deleting) return;
 		deleting = true;
 		try {
-			await deleteProfileRecords(db, active.id);
+			await deleteProfileRecords(db, deleteFor);
 			// Leave the sheet's history entry alone: this screen is going away.
 			deleteHeld = false;
 			closeDelete();
