@@ -90,7 +90,7 @@
 </script>
 
 {#if !profileData.loaded}
-	<div class="space-y-2 px-4" role="status" aria-label={strings.medications.loadingAria}>
+	<div class="space-y-2 px-3" role="status" aria-label={strings.medications.loadingAria}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -102,8 +102,8 @@
 		text={strings.medications.medicationNotFoundText}
 	/>
 {:else}
-	<div class="px-4 space-y-4">
-		<section class="{CARD_CLASS} p-5">
+	<div class="px-3 space-y-3">
+		<section class="{CARD_CLASS} p-4">
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">
 					<h1 class="text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white">
@@ -140,13 +140,13 @@
 				{strings.medications.asWritten}
 			</p>
 			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-				<div class="px-4 py-3">
+				<div class="px-3.5 py-3">
 					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 						{strings.medications.dosageLabel}
 					</p>
 					<p class="mt-0.5 text-[16px] text-black dark:text-white">{med.dosage}</p>
 				</div>
-				<div class="px-4 py-3">
+				<div class="px-3.5 py-3">
 					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 						{strings.medications.frequencyLabel}
 					</p>
@@ -156,7 +156,7 @@
 		</div>
 
 		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<div class="flex items-center justify-between px-4 py-3.5">
+			<div class="flex items-center justify-between px-3.5 py-3">
 				<span class="text-[14px] text-black/55 dark:text-white/60">
 					{strings.medications.startLabel}
 				</span>
@@ -164,7 +164,7 @@
 					{med.start_date ? formatDate(med.start_date) : strings.medications.notSet}
 				</span>
 			</div>
-			<div class="flex items-center justify-between px-4 py-3.5">
+			<div class="flex items-center justify-between px-3.5 py-3">
 				<span class="text-[14px] text-black/55 dark:text-white/60">
 					{strings.medications.endLabel}
 				</span>
@@ -173,7 +173,7 @@
 				</span>
 			</div>
 			{#if med.pharmacy}
-				<div class="flex items-center justify-between gap-3 px-4 py-3.5">
+				<div class="flex items-center justify-between gap-3 px-3.5 py-3">
 					<span class="text-[14px] text-black/55 dark:text-white/60">
 						{strings.medications.pharmacyLabel}
 					</span>
@@ -181,7 +181,7 @@
 				</div>
 			{/if}
 			{#if med.refills_left != null}
-				<div class="flex items-center justify-between px-4 py-3.5">
+				<div class="flex items-center justify-between px-3.5 py-3">
 					<span class="text-[14px] text-black/55 dark:text-white/60">
 						{strings.medications.refillsLabel}
 					</span>
@@ -221,7 +221,7 @@
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each history as change (change.id)}
-						<div class="px-4 py-3.5">
+						<div class="px-3.5 py-3">
 							<div class="flex items-center justify-between gap-2">
 								<p class="text-[14px] font-medium text-black dark:text-white">
 									{CHANGE_KIND_LABELS[change.kind]}

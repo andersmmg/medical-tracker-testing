@@ -117,7 +117,7 @@
 </script>
 
 {#if !profileData.loaded}
-	<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
+	<div class="space-y-2 px-3" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -129,8 +129,8 @@
 		text={strings.concerns.concernNotFoundText}
 	/>
 {:else}
-	<div class="px-4 space-y-4">
-		<section class="{CARD_CLASS} p-5">
+	<div class="px-3 space-y-3">
+		<section class="{CARD_CLASS} p-4">
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">
 					<h1 class="text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white">
@@ -169,7 +169,7 @@
 		</section>
 
 		{#if appState.canEdit}
-			<section class="{CARD_CLASS} px-4 py-3">
+			<section class="{CARD_CLASS} px-3.5 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.concerns.status}
 				</span>
@@ -237,7 +237,7 @@
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each story as entry (entry.id)}
-						<div class="px-4 py-3.5 flex gap-3">
+						<div class="px-3.5 py-3 flex gap-3">
 							<div class="shrink-0 w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] flex items-center justify-center">
 								<span class="text-[14px] font-semibold text-black dark:text-white">{entry.severity}</span>
 							</div>

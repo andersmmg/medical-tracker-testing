@@ -3,6 +3,7 @@
 	import { createProfile } from '$lib/profiles.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
+import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { settings } from '$lib/stores/settings.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -17,6 +18,8 @@
 
 	// One live query set for the whole app, opened before any screen reads it.
 	profileData.start();
+	// The account's own list of other profiles, loaded with the rest.
+	sharedVisits.start();
 
 	let bootstrapped = false;
 

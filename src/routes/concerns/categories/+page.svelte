@@ -52,11 +52,11 @@
 	}
 </script>
 
-<div class="px-4 space-y-3">
+<div class="px-3 space-y-3">
 	<p class="px-1 text-[13px] mt-muted">{strings.concerns.categoriesHelp}</p>
 
 	{#if !profileData.loaded}
-		<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
+		<div class="space-y-2 px-3" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -70,7 +70,7 @@
 	{:else}
 		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			{#each rows as category, index (category.id)}
-				<div class="flex items-center gap-2 px-4 py-3">
+				<div class="flex items-center gap-2 px-3.5 py-3">
 					<button type="button" onclick={() => goto(`/concerns/categories/${category.id}`)} class="flex items-center gap-3 min-w-0 flex-1 py-1">
 						<span class="w-3 h-3 rounded-full shrink-0" style="background-color: {category.colour}"></span>
 						<span class="min-w-0 flex-1">

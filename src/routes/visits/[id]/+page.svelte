@@ -223,7 +223,7 @@
 </script>
 
 {#if !profileData.loaded}
-	<div class="space-y-2 px-4" role="status" aria-label={strings.visits.loadingLabel}>
+	<div class="space-y-2 px-3" role="status" aria-label={strings.visits.loadingLabel}>
 		<div class="mt-skel h-16 rounded-2xl"></div>
 		<div class="mt-skel h-16 rounded-2xl"></div>
 		<div class="mt-skel h-16 rounded-2xl"></div>
@@ -235,7 +235,7 @@
 		text={strings.visits.emptyVisitMissing}
 	/>
 {:else}
-	<div class="px-4 space-y-4">
+	<div class="px-3 space-y-3">
 		{#if visit.status === 'upcoming' || bringUps.length > 0}
 			<section>
 				<div class="flex items-center justify-between px-1 pb-2">
@@ -251,7 +251,7 @@
 
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#if bringUps.length === 0}
-						<p class="px-4 py-3.5 text-[13px] mt-muted">
+						<p class="px-3.5 py-3 text-[13px] mt-muted">
 							{strings.visits.emptyNotMarked}
 						</p>
 					{:else}
@@ -344,7 +344,7 @@
 			</section>
 		{/if}
 
-		<section class="{CARD_CLASS} p-5">
+		<section class="{CARD_CLASS} p-4">
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">
 					<span
@@ -395,7 +395,7 @@
 			<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 				{strings.visits.reason}
 			</p>
-			<div class="{CARD_CLASS} p-4">
+			<div class="{CARD_CLASS} p-3.5">
 				<p class="text-[15px] leading-relaxed text-black dark:text-white">{visit.reason}</p>
 			</div>
 		</div>
@@ -405,7 +405,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.visits.notes}
 				</p>
-				<div class="{CARD_CLASS} p-4">
+				<div class="{CARD_CLASS} p-3.5">
 					<p class="text-[14px] leading-relaxed text-black dark:text-white whitespace-pre-line">
 						{visit.notes}
 					</p>
@@ -414,7 +414,7 @@
 		{/if}
 
 		{#if visit.follow_up_on}
-			<div class="{CARD_CLASS} flex items-center justify-between px-4 py-3.5">
+			<div class="{CARD_CLASS} flex items-center justify-between px-3.5 py-3">
 				<span class="flex items-center gap-2 text-[14px] text-black dark:text-white">
 					<span class="text-icon-muted"><Icon name="calendar" size={17} /></span>
 					{strings.visits.followUp}

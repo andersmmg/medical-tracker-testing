@@ -102,7 +102,7 @@
 	}
 </script>
 
-<div class="flex h-[52px] items-center justify-between gap-3 px-4 pb-2">
+<div class="flex h-[52px] items-center justify-between gap-3 px-3 pb-2">
 	<p class="text-[13px] mt-muted">
 		{#if !profileData.loaded}{strings.concerns.loadingText}{:else}{strings.concerns.openCount(
 				active.length
@@ -136,7 +136,7 @@
 <!-- The pill row keeps its 52px from the first frame: the pills fill it in
      place, and a waiting profile shows pill-shaped placeholders. -->
 <div
-	class="flex h-[52px] items-start gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]"
+	class="flex h-[52px] items-start gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none]"
 	data-pill-row
 >
 	<button
@@ -163,7 +163,7 @@
 </div>
 
 {#if !profileData.loaded}
-	<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
+	<div class="space-y-2 px-3" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -175,9 +175,9 @@
 		text={appState.canEdit ? strings.concerns.emptyText : strings.concerns.emptyTextReadOnly}
 	/>
 {:else if active.length === 0 && closed.length === 0}
-	<p class="px-4 py-8 text-center text-[14px] mt-muted">{strings.concerns.noneInCategory}</p>
+	<p class="px-3 py-8 text-center text-[14px] mt-muted">{strings.concerns.noneInCategory}</p>
 {:else}
-	<div class="px-4 space-y-4" data-concerns-list>
+	<div class="px-3 space-y-3" data-concerns-list>
 		{#each groups as group (group.category.id)}
 			<div>
 				<div class="flex items-center gap-2 px-1 pb-2">

@@ -4,6 +4,7 @@
 	import AppButton from '$lib/components/AppButton.svelte';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 	import { ACCENTS, HOME_TAB, settings, TABS, type TabHref } from '$lib/stores/settings.svelte.ts';
 	import { update } from '$lib/stores/update.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -73,6 +74,12 @@ import { onMount } from 'svelte';
 	}
 
 	onMount(() => void loadReminder());
+
+	// The primary profile is never in the list: it shows the others.
+	const others = $derived(
+		appState.profiles.filter((profile) => profile.id !== appState.selfProfile?.id)
+	);
+	const picking = $derived(sharedVisits.enabled);
 
 	async function saveReminder(subscription: PushSubscription, time: string) {
 		const response = await fetch('/api/reminders', {
@@ -300,6 +307,61 @@ import { onMount } from 'svelte';
 			<p class="mt-3 text-[12px] mt-muted">
 				{strings.settings.tabBarHint}
 			</p>
+		</Card>
+	</section>
+
+	<section>
+		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.otherProfiles}</p>
+		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="flex items-center justify-between gap-3 px-4 py-3.5">
+				<div class="min-w-0">
+					<p class="text-[14px] font-medium text-black dark:text-white">{strings.settings.otherProfilesSwitch}</p>
+					<p class="mt-1 text-[12px] mt-muted">{strings.settings.otherProfilesHint}</p>
+				</div>
+				<button
+					type="button"
+					role="switch"
+					aria-checked={sharedVisits.enabled}
+					aria-label={strings.settings.otherProfilesSwitch}
+					class="relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none {sharedVisits.enabled
+						? 'bg-accent-fill'
+						: 'bg-black/15 dark:bg-white/20'}"
+					onclick={() => void sharedVisits.setEnabled(!sharedVisits.enabled)}
+				>
+					<span
+						class="absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)] transition-transform duration-200 motion-reduce:transition-none {sharedVisits.enabled
+							? 'translate-x-[20px]'
+							: 'translate-x-0'}"
+					></span>
+				</button>
+			</div>
+
+			{#if picking}
+				{#each others as profile (profile.id)}
+					<button
+						type="button"
+						role="checkbox"
+						aria-checked={sharedVisits.ids.includes(profile.id)}
+						class="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+						onclick={() =>
+							void sharedVisits.setPicked(profile.id, !sharedVisits.ids.includes(profile.id))}
+					>
+						<span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {profile.colour}"></span>
+						<span class="min-w-0 flex-1 truncate text-[14px] text-black dark:text-white">{profile.name}</span>
+						<span
+							class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md {sharedVisits.ids.includes(
+								profile.id
+							)
+								? 'bg-accent-fill text-white'
+								: 'border border-black/20 dark:border-white/25'}"
+						>
+							{#if sharedVisits.ids.includes(profile.id)}<Icon name="check" size={13} />{/if}
+						</span>
+					</button>
+				{:else}
+					<p class="px-4 py-3 text-[12px] mt-muted">{strings.settings.otherProfilesEmpty}</p>
+				{/each}
+			{/if}
 		</Card>
 	</section>
 

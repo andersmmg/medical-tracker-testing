@@ -9,10 +9,19 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
+	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 
-	const appointments = $derived(profileData.appointments);
+	// Visits may also come from picked profiles, on the primary profile only.
+	const appointments = $derived(
+		sharedVisits.usable ? [...profileData.appointments, ...sharedVisits.visits] : profileData.appointments
+	);
+	// Only the next visit may name another profile's doctor; the list stays ours.
 	const doctors = $derived(profileData.doctors);
+	const visitDoctors = $derived(
+		sharedVisits.usable ? [...profileData.doctors, ...sharedVisits.doctors] : profileData.doctors
+	);
+	const ready = $derived(profileData.loaded && (sharedVisits.usable ? sharedVisits.ready : true));
 	const medications = $derived(profileData.medications);
 	const concerns = $derived(profileData.concerns);
 	const concernEntries = $derived(profileData.concernEntries);
@@ -26,7 +35,13 @@
 	);
 	const next = $derived(upcoming[0] ?? null);
 	const nextDoctor = $derived(
-		next ? (doctors.find((row) => row.id === next.doctor_id)?.name ?? '') : ''
+		next ? (visitDoctors.find((row) => row.id === next.doctor_id)?.name ?? '') : ''
+	);
+	/** The profile a visit comes from, when it is not the active one. */
+	const nextFrom = $derived(
+		next && next.profile_id !== appState.activeProfileId
+			? (appState.profiles.find((row) => row.id === next.profile_id) ?? null)
+			: null
 	);
 	const nextBringUps = $derived(
 		next ? visitItems.filter((item) => item.appointment_id === next.id).length : 0
@@ -73,30 +88,35 @@
 		return concernEntries.filter((entry) => entry.concern_id === concernId);
 	}
 
+	function openNext(visit: { id: string; profile_id: string }) {
+		if (visit.profile_id !== appState.activeProfileId) appState.setActive(visit.profile_id);
+		void goto(`/visits/${visit.id}`);
+	}
+
 	function severityText(value: number): string {
 		return strings.home.severityText(value, severityWord(value));
 	}
 </script>
 
-<div class="space-y-4 px-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+<div class="space-y-3 px-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
 	<div>
 	<div class="flex items-center justify-between px-1 pb-2">
 		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionNextVisit}</p>
 		<button type="button" onclick={() => goto('/visits')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 	</div>
-	{#if !profileData.loaded}
-		<Card class="min-h-[148px] p-4" role="status" aria-label={strings.home.loadingNextVisit}>
+	{#if !ready}
+		<Card class="min-h-[148px] p-3.5" role="status" aria-label={strings.home.loadingNextVisit}>
 			<div class="mt-skel h-3 w-20"></div>
 			<div class="mt-skel mt-4 h-[22px] w-48"></div>
 			<div class="mt-skel mt-3 h-3.5 w-28"></div>
 			<div class="mt-skel mt-2 h-3 w-24"></div>
 		</Card>
 	{:else if next}
-		<Card class="p-4">
+		<Card class="p-3.5">
 			<button
 				type="button"
-				onclick={() => goto(`/visits/${next.id}`)}
-				class="-m-4 flex w-[calc(100%+2rem)] items-center gap-3 p-4 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+				onclick={() => openNext(next)}
+				class="-m-3.5 flex w-[calc(100%+1.75rem)] items-center gap-3 p-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 			>
 				<span class="min-w-0 flex-1">
 					<span class="flex items-center gap-3">
@@ -116,6 +136,12 @@
 							? ` · ${next.reason}`
 							: ''}
 					</span>
+					{#if nextFrom}
+						<span class="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] px-2 py-0.5">
+							<span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background-color: {nextFrom.colour}"></span>
+							<span class="truncate text-[11px] font-medium text-black/60 dark:text-white/65">{nextFrom.name}</span>
+						</span>
+					{/if}
 					<span class="mt-2 block text-[12px] mt-muted">
 						{#if nextBringUps > 0}
 							{strings.home.toBringUp(nextBringUps)}
@@ -130,7 +156,7 @@
 			</button>
 		</Card>
 	{:else}
-		<Card class="min-h-[148px] p-4">
+		<Card class="min-h-[148px] p-3.5">
 			<p class="text-[15px] font-medium mt-muted">{strings.home.visitsEmpty}</p>
 			<p class="text-[13px] mt-muted">{strings.home.visitsEmptyHint}</p>
 		</Card>
@@ -142,8 +168,8 @@
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionMedications}</p>
 			<button type="button" onclick={() => goto('/meds')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 		</div>
-		{#if !profileData.loaded}
-			<Card class="px-4 py-3.5" role="status" aria-label={strings.home.loadingMedications}>
+		{#if !ready}
+			<Card class="px-3.5 py-3" role="status" aria-label={strings.home.loadingMedications}>
 				<div class="mt-skel h-3.5 w-40"></div>
 				<div class="mt-skel mt-2 h-3 w-24"></div>
 			</Card>
@@ -185,8 +211,8 @@
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionConcerns}</p>
 			<button type="button" onclick={() => goto('/concerns')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 		</div>
-		{#if !profileData.loaded}
-			<Card class="px-4 py-3.5" role="status" aria-label={strings.home.loadingConcerns}>
+		{#if !ready}
+			<Card class="px-3.5 py-3" role="status" aria-label={strings.home.loadingConcerns}>
 				<div class="mt-skel h-3.5 w-36"></div>
 				<div class="mt-skel mt-2 h-3 w-20"></div>
 			</Card>
@@ -231,8 +257,8 @@
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionDoctors}</p>
 			<button type="button" onclick={() => goto('/doctors')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 		</div>
-		{#if !profileData.loaded}
-			<Card class="px-4 py-3.5" role="status" aria-label={strings.home.loadingDoctors}>
+		{#if !ready}
+			<Card class="px-3.5 py-3" role="status" aria-label={strings.home.loadingDoctors}>
 				<div class="mt-skel h-3.5 w-32"></div>
 				<div class="mt-skel mt-2 h-3 w-20"></div>
 			</Card>
@@ -291,7 +317,7 @@
 	{/if}
 
 	{#if !appState.canEdit && profileData.loaded && (appointments.length > 0 || activeDoctors.length > 0)}
-		<p class="px-4 text-center text-[12px] mt-muted lg:col-span-2">
+		<p class="px-3 text-center text-[12px] mt-muted lg:col-span-2">
 			{strings.errors.readOnlyChart}
 		</p>
 	{/if}

@@ -107,7 +107,7 @@
 </script>
 
 {#if !profileData.loaded}
-	<div class="space-y-2 px-4" role="status" aria-label={strings.doctors.loading}>
+	<div class="space-y-2 px-3" role="status" aria-label={strings.doctors.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -119,9 +119,9 @@
 		text={strings.doctors.emptyNotFoundText}
 	/>
 {:else}
-	<div class="px-4 space-y-4">
+	<div class="px-3 space-y-3">
 		<section class={CARD_CLASS}>
-			<div class="p-5">
+			<div class="p-4">
 				<div class="flex items-start gap-3">
 					<span
 						class="w-11 h-11 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center text-[18px] font-semibold"
@@ -205,7 +205,7 @@
 				</div>
 				<button type="button"
 					onclick={() => goto(`/visits/${next.id}`)}
-					class="{CARD_CLASS} block w-full text-left p-4 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
+					class="{CARD_CLASS} block w-full text-left p-3.5 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
 				>
 					<div class="flex items-center justify-between gap-3">
 						<div class="min-w-0">
@@ -316,7 +316,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.doctors.notesSection}
 				</p>
-				<div class="{CARD_CLASS} p-4">
+				<div class="{CARD_CLASS} p-3.5">
 					<p class="text-[14px] leading-relaxed text-black dark:text-white whitespace-pre-line">
 						{doctor.notes}
 					</p>

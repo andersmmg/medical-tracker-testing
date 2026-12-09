@@ -1,6 +1,45 @@
 import type { Db } from 'jazz-tools';
 import { app, type Profile } from '$lib/jazz.generated.ts';
 
+/** Every record of a profile, then the memberships, then the profile itself. */
+export async function deleteProfileRecords(db: Db, profileId: string): Promise<void> {
+	const global = { tier: 'global' as const };
+	for (const row of await db.all(app.visitItems.where({ profile_id: profileId }))) {
+		await db.delete(app.visitItems, row.id).wait(global);
+	}
+	for (const row of await db.all(app.visitConcerns.where({ profile_id: profileId }))) {
+		await db.delete(app.visitConcerns, row.id).wait(global);
+	}
+	for (const row of await db.all(app.medicationChanges.where({ profile_id: profileId }))) {
+		await db.delete(app.medicationChanges, row.id).wait(global);
+	}
+	for (const row of await db.all(app.appointments.where({ profile_id: profileId }))) {
+		await db.delete(app.appointments, row.id).wait(global);
+	}
+	for (const row of await db.all(app.medications.where({ profile_id: profileId }))) {
+		await db.delete(app.medications, row.id).wait(global);
+	}
+	for (const row of await db.all(app.concernEntries.where({ profile_id: profileId }))) {
+		await db.delete(app.concernEntries, row.id).wait(global);
+	}
+	for (const row of await db.all(app.concernDoctors.where({ profile_id: profileId }))) {
+		await db.delete(app.concernDoctors, row.id).wait(global);
+	}
+	for (const row of await db.all(app.concerns.where({ profile_id: profileId }))) {
+		await db.delete(app.concerns, row.id).wait(global);
+	}
+	for (const row of await db.all(app.concernCategories.where({ profile_id: profileId }))) {
+		await db.delete(app.concernCategories, row.id).wait(global);
+	}
+	for (const row of await db.all(app.doctors.where({ profile_id: profileId }))) {
+		await db.delete(app.doctors, row.id).wait(global);
+	}
+	for (const row of await db.all(app.profileMembers.where({ profile_id: profileId }))) {
+		await db.delete(app.profileMembers, row.id).wait(global);
+	}
+	await db.delete(app.profiles, profileId).wait(global);
+}
+
 /** A calm, readable palette. Each profile picks one. */
 export const PROFILE_COLOURS = [
 	'#2f7d75',

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client.ts';
 	import Icon from '$lib/components/Icon.svelte';
+	import { initial } from '$lib/components/ui.ts';
 	import Saved from '$lib/components/Saved.svelte';
 	import { createProfile, PROFILE_COLOURS } from '$lib/profiles.ts';
 	import { strings } from '$lib/strings.ts';
@@ -163,16 +164,20 @@
 						onclick={() => choose(profile.id)}
 					>
 						<span
-							class="w-8 h-8 rounded-full shrink-0"
+							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold text-white"
 							style="background-color: {profile.colour}"
-						></span>
+						>
+							{initial(profile.name)}
+						</span>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[16px] font-medium text-black dark:text-white truncate">
 								{profile.name}
 							</span>
 													<span class="block text-[12px] mt-muted">
 							{profile.owner_account_id === accountId
-								? strings.profile.yourChart
+								? profile.is_self
+									? strings.profile.primaryChart
+									: strings.profile.secondaryChart
 								: strings.profile.sharedWithYou}
 						</span>
 					</span>

@@ -19,7 +19,7 @@
 	const archived = $derived(rows.filter((d) => d.archived).sort(byName));
 </script>
 
-<div class="flex items-center justify-between gap-3 px-4 pb-2">
+<div class="flex items-center justify-between gap-3 px-3 pb-2">
 	<p class="text-[13px] mt-muted">
 		{profileData.loaded ? strings.doctors.doctorCount(active.length) : strings.doctors.loadingText}
 	</p>
@@ -34,7 +34,7 @@
 </div>
 
 {#if !profileData.loaded}
-	<div class="space-y-2 px-4" role="status" aria-label={strings.doctors.loading}>
+	<div class="space-y-2 px-3" role="status" aria-label={strings.doctors.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -48,7 +48,7 @@
 			: strings.doctors.emptyNoDoctorsViewer}
 	/>
 {:else}
-	<div class="px-4">
+	<div class="px-3">
 		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			{#each active as doctor (doctor.id)}
 				<button type="button" onclick={() => goto(`/doctors/${doctor.id}`)} class={ROW_CLASS}>
@@ -73,7 +73,7 @@
 				</button>
 			{/each}
 			{#if active.length === 0}
-				<p class="px-4 py-5 text-[14px] mt-muted">{strings.doctors.emptyNoActive}</p>
+				<p class="px-3.5 py-4 text-[14px] mt-muted">{strings.doctors.emptyNoActive}</p>
 			{/if}
 		</div>
 

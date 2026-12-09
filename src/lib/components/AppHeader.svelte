@@ -3,6 +3,7 @@
 	import type { NavConfig } from '$lib/stores/ui.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import Icon from './Icon.svelte';
+	import { initial } from './ui.ts';
 
 	let {
 		title,
@@ -93,9 +94,11 @@
 							class="flex min-w-0 items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.035] p-2 dark:border-white/[0.12] dark:bg-white/[0.06]"
 						>
 							<span
-								class="h-5 w-5 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/20"
+								class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white ring-1 ring-black/10 dark:ring-white/20"
 								style="background-color: {profile.colour}"
-							></span>
+							>
+								{initial(profile.name)}
+							</span>
 							<span class="truncate text-[13px] font-medium text-black dark:text-white">
 								{profile.name}
 							</span>

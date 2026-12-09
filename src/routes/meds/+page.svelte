@@ -25,7 +25,7 @@
 	);
 </script>
 
-<div class="flex items-center justify-between gap-3 px-4 pb-2">
+<div class="flex items-center justify-between gap-3 px-3 pb-2">
 	<p class="text-[13px] mt-muted">
 		{#if !profileData.loaded}{strings.medications.loadingCount}{:else}{strings.medications.medicineCount(
 				current.length
@@ -42,7 +42,7 @@
 </div>
 
 {#if !profileData.loaded}
-	<div class="space-y-2 px-4" role="status" aria-label={strings.medications.loadingAria}>
+	<div class="space-y-2 px-3" role="status" aria-label={strings.medications.loadingAria}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -56,7 +56,7 @@
 			: strings.medications.emptyNoMeds}
 	/>
 {:else}
-	<div class="px-4">
+	<div class="px-3">
 		{#if current.length > 0}
 			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each current as med (med.id)}

@@ -10,6 +10,10 @@ export function byName(a: Doctor, b: Doctor): number {
 	return a.name.localeCompare(b.name);
 }
 
+/** One word: its first letter. Two or more: the first and the last word's. */
 export function initial(name: string): string {
-	return name.trim().charAt(0).toUpperCase() || '?';
+	const words = name.trim().split(/\s+/).filter(Boolean);
+	if (words.length === 0) return '?';
+	if (words.length === 1) return words[0].charAt(0).toUpperCase();
+	return (words[0].charAt(0) + words[words.length - 1].charAt(0)).toUpperCase();
 }

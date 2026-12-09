@@ -1,18 +1,22 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client.ts';
 	import Icon from '$lib/components/Icon.svelte';
+	import { initial } from '$lib/components/ui.ts';
 	import Saved from '$lib/components/Saved.svelte';
 	import { app } from '$lib/jazz.generated.ts';
-	import { formatShareCode, newShareCode } from '$lib/profiles.ts';
+	import { deleteProfileRecords, formatShareCode, newShareCode } from '$lib/profiles.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
+	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
+	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { getDb, getJazzSession } from 'jazz-tools/svelte';
 	import { Sheet } from 'konsta/svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 
 	const db = getDb();
 	const session = getJazzSession();
@@ -21,6 +25,10 @@
 
 	const active = $derived(appState.activeProfile);
 	const isOwner = $derived(appState.isOwner);
+	const isPrimary = $derived(!!active && active.id === appState.selfProfile?.id);
+	// The primary profile always stays, so an account always has one.
+	const canDelete = $derived(isOwner && !!active && !isPrimary);
+	const picked = $derived(!!active && sharedVisits.ids.includes(active.id));
 	const accountId = $derived($session.user?.accountId ?? null);
 
 	// The device's copy shows at once; the session call below only refreshes it.
@@ -35,6 +43,14 @@
 	let removing = $state<{ id: string; name: string } | null>(null);
 	let removeBusy = $state(false);
 	let actionError = $state('');
+	let deleteOpen = $state(false);
+	let countdown = $state(5);
+	let deleting = $state(false);
+	let countdownTimer: ReturnType<typeof setInterval> | undefined;
+	let deleteHeld = $state(false);
+	let deleteHref = '';
+	/** The profile the open dialog belongs to, so it never acts on another. */
+	let deleteFor: string | null = null;
 	// The remove sheet holds one history entry, so back closes it.
 	let heldBySheet = $state(false);
 	let heldHref = '';
@@ -55,13 +71,82 @@
 
 	onMount(() => {
 		const onPop = () => {
-			if (!removing) return;
-			heldBySheet = false;
-			removing = null;
+			if (removing) {
+				heldBySheet = false;
+				removing = null;
+			}
+			if (deleteOpen) {
+				deleteHeld = false;
+				closeDelete();
+			}
 		};
 		window.addEventListener('popstate', onPop);
 		return () => window.removeEventListener('popstate', onPop);
 	});
+
+	// The delete sheet holds one history entry too, so back closes it.
+	$effect(() => {
+		if (deleteOpen && !deleteHeld) {
+			deleteHeld = true;
+			deleteHref = location.href;
+			history.pushState({ ...history.state, mtSheet: true }, '');
+		}
+	});
+
+	$effect(() => {
+		if (deleteOpen || !deleteHeld) return;
+		deleteHeld = false;
+		if (history.state?.mtSheet && location.href === deleteHref) history.back();
+	});
+
+	onDestroy(() => {
+		if (countdownTimer) clearInterval(countdownTimer);
+	});
+
+	function openDelete() {
+		deleteFor = active?.id ?? null;
+		deleteOpen = true;
+		countdown = 5;
+		if (countdownTimer) clearInterval(countdownTimer);
+		countdownTimer = setInterval(() => {
+			countdown -= 1;
+			if (countdown <= 0 && countdownTimer) {
+				clearInterval(countdownTimer);
+				countdownTimer = undefined;
+			}
+		}, 1000);
+	}
+
+	function closeDelete() {
+		if (countdownTimer) clearInterval(countdownTimer);
+		countdownTimer = undefined;
+		deleteOpen = false;
+		deleteFor = null;
+		countdown = 5;
+	}
+
+	// The profile can vanish under the open dialog; it must never delete another.
+	$effect(() => {
+		if (!deleteOpen || !deleteFor) return;
+		const stillThere = appState.profiles.some((profile) => profile.id === deleteFor);
+		if (!stillThere || appState.activeProfileId !== deleteFor) closeDelete();
+	});
+
+	async function confirmDelete() {
+		if (!active || !canDelete || countdown > 0 || deleting) return;
+		deleting = true;
+		try {
+			await deleteProfileRecords(db, active.id);
+			// Leave the sheet's history entry alone: this screen is going away.
+			deleteHeld = false;
+			closeDelete();
+			await goto('/');
+		} catch {
+			toast.show(strings.errors.save);
+		} finally {
+			deleting = false;
+		}
+	}
 
 	onMount(async () => {
 		try {
@@ -157,7 +242,12 @@
 			class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
 		>
 							<div class="flex items-center gap-3">
-				<span class="w-10 h-10 rounded-full shrink-0" style="background-color: {active.colour}"></span>
+				<span
+					class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[16px] font-semibold text-white"
+					style="background-color: {active.colour}"
+				>
+					{initial(active.name)}
+				</span>
 				<div class="min-w-0 flex-1">
 					<h1 class="text-[19px] font-semibold tracking-tight text-black dark:text-white truncate">
 						{active.name}
@@ -177,6 +267,36 @@
 				{/if}
 			</div>
 		</section>
+
+		{#if !isPrimary}
+			<section
+				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
+			>
+				<div class="flex items-start justify-between gap-3">
+					<div class="min-w-0">
+						<h2 class="text-[13px] font-medium text-black/50 dark:text-white/60">{strings.profile.visitsSection}</h2>
+						<p class="mt-2 text-[14px] text-black dark:text-white">{strings.profile.shareVisits}</p>
+						<p class="mt-1 text-[12px] mt-muted">{strings.profile.shareVisitsHint}</p>
+					</div>
+					<button
+						type="button"
+						role="switch"
+						aria-checked={picked}
+						aria-label={strings.profile.shareVisits}
+						class="relative mt-1 h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none {picked
+							? 'bg-accent-fill'
+							: 'bg-black/15 dark:bg-white/20'}"
+						onclick={() => active && void sharedVisits.setPicked(active.id, !picked)}
+					>
+						<span
+							class="absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)] transition-transform duration-200 motion-reduce:transition-none {picked
+								? 'translate-x-[20px]'
+								: 'translate-x-0'}"
+						></span>
+					</button>
+				</div>
+			</section>
+		{/if}
 
 		{#if isOwner}
 			<section
@@ -297,6 +417,20 @@
 				<p class="mt-2 text-[13px] mt-muted">{strings.profile.sharingHint}</p>
 			</section>
 		{/if}
+		{#if canDelete}
+			<section
+				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden"
+			>
+				<button
+					type="button"
+					class="flex w-full items-center justify-between px-5 py-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+					onclick={openDelete}
+				>
+					<span class="text-[14px] font-medium text-[#c2564b]">{strings.profile.deleteProfile}</span>
+					<span class="text-[#c2564b]/70"><Icon name="chevron-right" size={17} /></span>
+				</button>
+			</section>
+		{/if}
 	{:else}
 		<div class="px-2 py-10 text-center">
 			<p class="text-[15px] font-medium text-black dark:text-white">{strings.profile.noProfile}</p>
@@ -304,6 +438,55 @@
 		</div>
 	{/if}
 </div>
+
+<Sheet
+	opened={deleteOpen}
+	onBackdropClick={() => {
+		if (!deleting) closeDelete();
+	}}
+	class="pb-safe"
+>
+	{#if active}
+		<div
+			class="contents"
+			use:sheetDrag={{ onClose: () => {
+				if (!deleting) closeDelete();
+			} }}
+		>
+			<div class="pt-2.5 pb-1 flex justify-center">
+				<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
+			</div>
+
+			<div class="px-5 pt-2 pb-1">
+				<h2 class="text-[17px] font-semibold text-black dark:text-white">
+					{strings.profile.deleteTitle(active.name)}
+				</h2>
+				<p class="mt-2 text-[13px] mt-muted">{strings.profile.deleteBody}</p>
+			</div>
+
+			<div class="px-4 pb-6 pt-4">
+				<button
+					class="w-full h-12 rounded-xl bg-[#c2564b] text-white text-[15px] font-semibold disabled:opacity-60"
+					onclick={confirmDelete}
+					disabled={countdown > 0 || deleting}
+				>
+					{deleting
+						? strings.profile.deleting
+						: countdown > 0
+							? strings.profile.deleteWaiting(countdown)
+							: strings.profile.deleteConfirm}
+				</button>
+				<button
+					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white"
+					onclick={closeDelete}
+					disabled={deleting}
+				>
+					{strings.profile.keepProfile}
+				</button>
+			</div>
+		</div>
+	{/if}
+</Sheet>
 
 {#if isOwner}
 	<Sheet

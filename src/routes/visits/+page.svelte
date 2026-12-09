@@ -7,11 +7,19 @@
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
+	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
+	import type { Appointment } from '$lib/jazz.generated.ts';
 
 	let doctorFilter = $state<string | null>(null);
 
-	const all = $derived(profileData.appointments);
-	const doctorRows = $derived(profileData.doctors);
+	// On the primary profile only, and only with the switch on and picks made.
+	const all = $derived(
+		sharedVisits.usable ? [...profileData.appointments, ...sharedVisits.visits] : profileData.appointments
+	);
+	const doctorRows = $derived(
+		sharedVisits.usable ? [...profileData.doctors, ...sharedVisits.doctors] : profileData.doctors
+	);
+	const ready = $derived(profileData.loaded && (sharedVisits.usable ? sharedVisits.ready : true));
 	const visible = $derived(
 		doctorFilter ? all.filter((visit) => visit.doctor_id === doctorFilter) : all
 	);
@@ -33,14 +41,26 @@
 		return doctorRows.find((doctor) => doctor.id === id)?.name ?? strings.visits.doctor;
 	}
 
+	/** The profile a visit comes from, when it is not the active one. */
+	function from(visit: Appointment) {
+		if (visit.profile_id === appState.activeProfileId) return null;
+		const profile = appState.profiles.find((row) => row.id === visit.profile_id);
+		return profile ?? null;
+	}
+
+	function openVisit(visit: Appointment) {
+		if (visit.profile_id !== appState.activeProfileId) appState.setActive(visit.profile_id);
+		void goto(`/visits/${visit.id}`);
+	}
+
 	function month(date: Date): string {
 		return new Intl.DateTimeFormat(undefined, { month: 'short' }).format(date);
 	}
 </script>
 
-<div class="flex items-center justify-between gap-3 px-4 pb-2">
+<div class="flex items-center justify-between gap-3 px-3 pb-2">
 	<p class="text-[13px] mt-muted">
-		{#if !profileData.loaded}{strings.visits.loading}{:else}{strings.visits.upcomingCount(
+		{#if !ready}{strings.visits.loading}{:else}{strings.visits.upcomingCount(
 				upcoming.length
 			)}{/if}
 	</p>
@@ -56,7 +76,7 @@
 </div>
 
 {#if chips.length > 0}
-	<div class="chips flex gap-2 overflow-x-auto px-4 pb-3">
+	<div class="chips flex gap-2 overflow-x-auto px-3 pb-3">
 		<button
 			class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
 			null
@@ -82,8 +102,8 @@
 	<div class="pb-1"></div>
 {/if}
 
-{#if !profileData.loaded}
-	<div class="space-y-2 px-4" role="status" aria-label={strings.visits.loadingLabel}>
+{#if !ready}
+	<div class="space-y-2 px-3" role="status" aria-label={strings.visits.loadingLabel}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -101,7 +121,7 @@
 		text={strings.visits.emptyNoVisitsDoctorHint}
 	/>
 {:else}
-	<div class="px-4 space-y-5">
+	<div class="px-3 space-y-4">
 		{#if upcoming.length > 0}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
@@ -109,7 +129,7 @@
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each upcoming as visit (visit.id)}
-						<button type="button" onclick={() => goto(`/visits/${visit.id}`)} class={ROW_CLASS}>
+						<button type="button" onclick={() => openVisit(visit)} class={ROW_CLASS}>
 							<span class="w-9 shrink-0 text-center">
 								<span class="block text-[10px] uppercase tracking-wide mt-muted">
 									{month(visit.starts_at)}
@@ -123,6 +143,13 @@
 									{doctorName(visit.doctor_id)}
 								</span>
 								<span class="block text-[13px] mt-muted truncate">{visit.reason}</span>
+								{#if from(visit)}
+									{@const owner = from(visit)!}
+									<span class="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] px-2 py-0.5 align-middle">
+										<span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background-color: {owner.colour}"></span>
+										<span class="truncate text-[11px] font-medium text-black/60 dark:text-white/65">{owner.name}</span>
+									</span>
+								{/if}
 							</span>
 							<span class="text-right shrink-0">
 								<span class="block text-[12px] mt-muted">{formatTime(visit.starts_at)}</span>
@@ -143,7 +170,7 @@
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each past as visit (visit.id)}
-						<button type="button" onclick={() => goto(`/visits/${visit.id}`)} class={ROW_CLASS}>
+						<button type="button" onclick={() => openVisit(visit)} class={ROW_CLASS}>
 							<span class="w-9 shrink-0 text-center">
 								<span class="block text-[10px] uppercase tracking-wide mt-muted">
 									{month(visit.starts_at)}
@@ -157,6 +184,13 @@
 									{doctorName(visit.doctor_id)}
 								</span>
 								<span class="block text-[13px] mt-muted truncate">{visit.reason}</span>
+								{#if from(visit)}
+									{@const owner = from(visit)!}
+									<span class="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] px-2 py-0.5 align-middle">
+										<span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background-color: {owner.colour}"></span>
+										<span class="truncate text-[11px] font-medium text-black/60 dark:text-white/65">{owner.name}</span>
+									</span>
+								{/if}
 							</span>
 							<span class="text-right shrink-0">
 								<span class="block text-[11px] text-black/45 dark:text-white/50">
