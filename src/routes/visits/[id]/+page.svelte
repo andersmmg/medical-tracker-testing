@@ -395,8 +395,8 @@
 			</div>
 
 			{#if doctor}
-				<a
-					href="/doctors/{doctor.id}"
+				<button type="button"
+					onclick={() => goto(`/doctors/${doctor.id}`)}
 					class="mt-4 flex items-center gap-2.5 rounded-xl bg-black/[0.035] px-3 py-2.5 dark:bg-white/[0.06]"
 				>
 					<span
@@ -413,7 +413,7 @@
 						{/if}
 					</span>
 					<span class="text-black/20 dark:text-white/25"><Icon name="chevron-right" size={17} /></span>
-				</a>
+				</button>
 			{/if}
 		</section>
 
@@ -528,12 +528,12 @@
 					Medication changes
 				</p>
 				{#if appState.canEdit}
-					<a
-						href="/visits/{visit.id}/changes/new"
+					<button type="button"
+						onclick={() => goto(`/visits/${visit.id}/changes/new`)}
 						class="text-[13px] text-accent"
 					>
 						Add change
-					</a>
+					</button>
 				{/if}
 			</div>
 			{#if visitChanges.length === 0}
@@ -541,7 +541,7 @@
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each visitChanges as change (change.id)}
-						<a href="/meds/{change.medication_id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/meds/${change.medication_id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 									{medName(change.medication_id)}
@@ -555,7 +555,7 @@
 							<span class="text-black/20 dark:text-white/25 shrink-0">
 								<Icon name="chevron-right" size={17} />
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			{/if}

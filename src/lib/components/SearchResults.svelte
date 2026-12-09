@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { formatDate } from '$lib/dates.ts';
 	import { buildIndex, searchChart } from '$lib/search.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
@@ -81,7 +82,14 @@
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each group.hits as hit (hit.kind + hit.id)}
-						<a href={hit.href} class={ROW_CLASS} onclick={onPick}>
+						<button
+							type="button"
+							class="{ROW_CLASS} w-full text-left"
+							onclick={() => {
+								onPick?.();
+								goto(hit.href);
+							}}
+						>
 							<span class="min-w-0 flex-1">
 								<span class="block truncate text-[15px] text-black dark:text-white">{hit.title}</span>
 								<span class="block truncate text-[12px] mt-muted">{hit.snippet || hit.meta}</span>
@@ -89,7 +97,7 @@
 							<span class="shrink-0 text-black/20 dark:text-white/25">
 								<Icon name="chevron-right" size={17} />
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			{/each}

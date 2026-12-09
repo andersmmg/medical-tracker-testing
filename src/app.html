@@ -6,8 +6,9 @@
 			name="viewport"
 			content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
 		/>
-		<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#121413" media="(prefers-color-scheme: dark)" />
+		<!-- One theme colour, kept in step with the app theme below and in settings. -->
+		<meta name="theme-color" content="#f7f7f5" />
+		<meta name="color-scheme" content="light dark" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -38,7 +39,11 @@
 				var media = window.matchMedia('(prefers-color-scheme: dark)');
 				var theme = stored.theme || 'system';
 				var applyTheme = function () {
-					root.classList.toggle('dark', theme === 'dark' || (theme === 'system' && media.matches));
+					var dark = theme === 'dark' || (theme === 'system' && media.matches);
+					root.classList.toggle('dark', dark);
+					root.style.colorScheme = dark ? 'dark' : 'light';
+					var meta = document.querySelector('meta[name="theme-color"]');
+					if (meta) meta.setAttribute('content', dark ? '#121413' : '#f7f7f5');
 				};
 				applyTheme();
 				media.addEventListener('change', applyTheme);

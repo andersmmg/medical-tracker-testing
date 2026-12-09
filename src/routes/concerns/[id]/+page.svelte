@@ -230,7 +230,7 @@
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each taggedDoctors as doctor (doctor.id)}
-						<a href="/doctors/{doctor.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/doctors/${doctor.id}`)} class={ROW_CLASS}>
 							<span
 								class="w-8 h-8 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center text-[13px] font-semibold"
 							>
@@ -245,7 +245,7 @@
 								{/if}
 							</span>
 							<span class="text-black/20 dark:text-white/25"><Icon name="chevron-right" size={17} /></span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			</div>
@@ -295,7 +295,7 @@
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each discussedVisits as visit (visit.id)}
-						<a href="/visits/{visit.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/visits/${visit.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 									{formatDate(visit.starts_at)} · {visit.reason}
@@ -307,19 +307,19 @@
 							<span class="text-black/20 dark:text-white/25 shrink-0">
 								<Icon name="chevron-right" size={17} />
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			</div>
 		{/if}
 
 		{#if appState.canEdit}
-			<a
-				href="/concerns/{concern.id}/entries/new"
+			<button type="button"
+				onclick={() => goto(`/concerns/${concern.id}/entries/new`)}
 				class="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-accent-fill text-white text-[16px] font-medium"
 			>
 				<Icon name="plus" size={20} /> Add entry
-			</a>
+			</button>
 		{/if}
 	</div>
 {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import Icon from '$lib/components/Icon.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { formatDate, formatTime, relativeDays } from '$lib/dates.ts';
@@ -98,7 +99,7 @@
 	<div>
 	<div class="flex items-center justify-between px-1 pb-2">
 		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
-		<a href="/visits" class="text-[13px] text-accent">See all</a>
+		<button type="button" onclick={() => goto('/visits')} class="text-[13px] text-accent">See all</button>
 	</div>
 	{#if appointments.current === undefined}
 		<div
@@ -112,22 +113,26 @@
 			<div class="mt-skel mt-2 h-3 w-24"></div>
 		</div>
 	{:else if next}
-		<a
-			href="/visits/{next.id}"
-			class="block min-h-[148px] {CARD_CLASS} p-5 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
+		<button type="button"
+			onclick={() => goto(`/visits/${next.id}`)}
+			class="block min-h-[148px] w-full text-left {CARD_CLASS} p-5 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
 		>
-			<div class="flex items-center justify-end gap-3">
+			<div class="flex items-center gap-3">
+				<p
+					class="min-w-0 flex-1 truncate text-[19px] leading-tight font-semibold text-black dark:text-white"
+				>
+					{nextDoctor || next.reason}
+				</p>
 				<span
-					class="text-[12px] font-medium text-accent bg-accent/10 dark:bg-accent/[0.14] rounded-full px-2.5 py-1"
+					class="shrink-0 text-[12px] font-medium text-accent bg-accent/10 dark:bg-accent/[0.14] rounded-full px-2.5 py-1"
 				>
 					{relativeDays(next.starts_at)}
 				</span>
 			</div>
-			<p class="mt-3 text-[19px] leading-tight font-semibold text-black dark:text-white">
-				{formatDate(next.starts_at)} · {formatTime(next.starts_at)}
-			</p>
-			<p class="mt-1 text-[14px] text-black/70 dark:text-white/75">
-				{nextDoctor || 'Doctor'} · {next.reason}
+			<p class="mt-2 truncate text-[14px] text-black/70 dark:text-white/75">
+				{formatDate(next.starts_at)} · {formatTime(next.starts_at)}{nextDoctor
+					? ` · ${next.reason}`
+					: ''}
 			</p>
 			<p class="mt-2 text-[12px] mt-muted">
 				{#if nextBringUps > 0}
@@ -136,7 +141,7 @@
 					Nothing to bring up yet
 				{/if}
 			</p>
-		</a>
+		</button>
 	{:else}
 		<div class="min-h-[148px] {CARD_CLASS} p-5">
 			<p class="text-[15px] font-medium text-black dark:text-white">No upcoming visits</p>
@@ -148,7 +153,7 @@
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Medications</p>
-			<a href="/meds" class="text-[13px] text-accent">See all</a>
+			<button type="button" onclick={() => goto('/meds')} class="text-[13px] text-accent">See all</button>
 		</div>
 		{#if medications.current === undefined}
 			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading medications">
@@ -156,14 +161,14 @@
 				<div class="mt-skel mt-2 h-3 w-24"></div>
 			</div>
 		{:else if activeMeds.length === 0}
-			<a href="/meds" class="{CARD_CLASS} block p-4">
+			<button type="button" onclick={() => goto('/meds')} class="{CARD_CLASS} block w-full text-left p-4">
 				<p class="text-[14px] font-medium text-black dark:text-white">No active medications</p>
 				<p class="text-[12px] mt-muted">Medicines appear here as they are added.</p>
-			</a>
+			</button>
 		{:else}
 			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each activeMeds as med (med.id)}
-					<a href="/meds/{med.id}" class={ROW_CLASS}>
+					<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 								{med.name}{med.strength ? ` ${med.strength}` : ''}
@@ -175,7 +180,7 @@
 						<span class="text-black/20 dark:text-white/25 shrink-0">
 							<Icon name="chevron-right" size={17} />
 						</span>
-					</a>
+					</button>
 				{/each}
 			</div>
 		{/if}
@@ -184,7 +189,7 @@
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Concerns</p>
-			<a href="/concerns" class="text-[13px] text-accent">See all</a>
+			<button type="button" onclick={() => goto('/concerns')} class="text-[13px] text-accent">See all</button>
 		</div>
 		{#if concerns.current === undefined}
 			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading concerns">
@@ -192,14 +197,14 @@
 				<div class="mt-skel mt-2 h-3 w-20"></div>
 			</div>
 		{:else if openConcerns.length === 0}
-			<a href="/concerns" class="{CARD_CLASS} block p-4">
+			<button type="button" onclick={() => goto('/concerns')} class="{CARD_CLASS} block w-full text-left p-4">
 				<p class="text-[14px] font-medium text-black dark:text-white">No open concerns</p>
 				<p class="text-[12px] mt-muted">Symptoms and worries appear here.</p>
-			</a>
+			</button>
 		{:else}
 			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each openConcerns as concern (concern.id)}
-					<a href="/concerns/{concern.id}" class={ROW_CLASS}>
+					<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 								{concern.title}
@@ -214,7 +219,7 @@
 						<span class="text-black/20 dark:text-white/25 shrink-0">
 							<Icon name="chevron-right" size={17} />
 						</span>
-					</a>
+					</button>
 				{/each}
 			</div>
 		{/if}
@@ -223,7 +228,7 @@
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Doctors</p>
-			<a href="/doctors" class="text-[13px] text-accent">See all</a>
+			<button type="button" onclick={() => goto('/doctors')} class="text-[13px] text-accent">See all</button>
 		</div>
 		{#if doctors.current === undefined}
 			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading doctors">
@@ -231,14 +236,14 @@
 				<div class="mt-skel mt-2 h-3 w-20"></div>
 			</div>
 		{:else if activeDoctors.length === 0}
-			<a href="/doctors" class="{CARD_CLASS} block p-4">
+			<button type="button" onclick={() => goto('/doctors')} class="{CARD_CLASS} block w-full text-left p-4">
 				<p class="text-[14px] font-medium text-black dark:text-white">No doctors yet</p>
 				<p class="text-[12px] mt-muted">The people and clinics in this chart.</p>
-			</a>
+			</button>
 		{:else}
 			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each activeDoctors.slice(0, 3) as doctor (doctor.id)}
-					<a href="/doctors/{doctor.id}" class={ROW_CLASS}>
+					<button type="button" onclick={() => goto(`/doctors/${doctor.id}`)} class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 								{doctor.name}
@@ -252,7 +257,7 @@
 						<span class="text-black/20 dark:text-white/25 shrink-0">
 							<Icon name="chevron-right" size={17} />
 						</span>
-					</a>
+					</button>
 				{/each}
 			</div>
 		{/if}

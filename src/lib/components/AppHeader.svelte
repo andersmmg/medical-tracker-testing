@@ -39,7 +39,7 @@
 </script>
 
 <header
-	class="sticky top-0 z-20 border-b border-black/[0.06] bg-[#f7f7f5]/90 backdrop-blur-md dark:border-white/[0.07] dark:bg-[#121413]/90"
+	class="z-20 shrink-0 border-b border-black/[0.06] bg-[#f7f7f5] dark:border-white/[0.07] dark:bg-[#121413]"
 >
 	{#if searching}
 		<div class="mx-auto flex h-[var(--header-h)] w-full max-w-2xl items-center gap-1 px-4 lg:max-w-3xl">

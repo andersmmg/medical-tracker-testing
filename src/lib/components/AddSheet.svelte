@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
@@ -87,10 +88,13 @@
 				</p>
 				<div class="space-y-2">
 					{#each actions as action (action.href)}
-						<a
-							href={action.href}
-							onclick={close}
-							class="flex items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 dark:bg-white/[0.06]"
+						<button
+							type="button"
+							onclick={() => {
+								close();
+								goto(action.href);
+							}}
+							class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"
 						>
 							<span
 								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
@@ -104,7 +108,7 @@
 								<span class="block text-[12px] mt-muted">{action.hint}</span>
 							</span>
 							<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
-						</a>
+						</button>
 					{/each}
 				</div>
 
@@ -132,10 +136,13 @@
 				</p>
 				<div class="space-y-2">
 					{#each laterActions as action (action.href)}
-						<a
-							href={action.href}
-							onclick={close}
-							class="flex items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 dark:bg-white/[0.06]"
+						<button
+							type="button"
+							onclick={() => {
+								close();
+								goto(action.href);
+							}}
+							class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"
 						>
 							<span
 								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
@@ -149,7 +156,7 @@
 								<span class="block text-[12px] mt-muted">{action.hint}</span>
 							</span>
 							<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
-						</a>
+						</button>
 					{/each}
 					<button
 						class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"
@@ -197,29 +204,34 @@
 				{:else if medList.length === 0}
 					<div class="rounded-2xl bg-black/[0.035] px-4 py-4 dark:bg-white/[0.06]">
 						<p class="text-[14px] font-medium text-black dark:text-white">No medications yet</p>
-						<a
-							href="/meds/new"
-							onclick={close}
+						<button
+							type="button"
+							onclick={() => {
+								close();
+								goto('/meds/new');
+							}}
 							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent"
 						>
 							<Icon name="plus" size={16} /> Add the first one
-						</a>
+						</button>
 					</div>
 				{:else}
 					<div
 						class="divide-y divide-black/[0.05] overflow-hidden rounded-2xl bg-black/[0.035] dark:divide-white/[0.07] dark:bg-white/[0.06]"
 					>
 						{#each medList as med (med.id)}
-							<a
-								href="/meds/{med.id}/changes/new"
-								onclick={close}
+							<button type="button"
+								onclick={() => {
+									close();
+									goto(`/meds/${med.id}/changes/new`);
+								}}
 								class="flex min-h-14 items-center gap-2 px-4 py-3 active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 							>
 								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
 									{med.name}{med.strength ? ` ${med.strength}` : ''}
 								</span>
 								<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={17} /></span>
-							</a>
+							</button>
 						{/each}
 					</div>
 				{/if}
@@ -234,29 +246,33 @@
 				{:else if concernList.length === 0}
 					<div class="rounded-2xl bg-black/[0.035] px-4 py-4 dark:bg-white/[0.06]">
 						<p class="text-[14px] font-medium text-black dark:text-white">No concerns yet</p>
-						<a
-							href="/concerns/new"
-							onclick={close}
+						<button type="button"
+							onclick={() => {
+								close();
+								goto('/concerns/new');
+							}}
 							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent"
 						>
 							<Icon name="plus" size={16} /> Add the first one
-						</a>
+						</button>
 					</div>
 				{:else}
 					<div
 						class="divide-y divide-black/[0.05] overflow-hidden rounded-2xl bg-black/[0.035] dark:divide-white/[0.07] dark:bg-white/[0.06]"
 					>
 						{#each concernList as concern (concern.id)}
-							<a
-								href="/concerns/{concern.id}/entries/new"
-								onclick={close}
+							<button type="button"
+								onclick={() => {
+									close();
+									goto(`/concerns/${concern.id}/entries/new`);
+								}}
 								class="flex min-h-14 items-center gap-2 px-4 py-3 active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 							>
 								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
 									{concern.title}
 								</span>
 								<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={17} /></span>
-							</a>
+							</button>
 						{/each}
 					</div>
 				{/if}

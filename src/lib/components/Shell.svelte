@@ -30,6 +30,8 @@
 	/** A pushed screen slides in one way, a step back the other. */
 	let direction = $state<'fwd' | 'back'>('fwd');
 	let forcedBack = false;
+	/** The only element that scrolls. */
+	let scroller = $state<HTMLElement | null>(null);
 
 	const path = $derived($page.url.pathname);
 	const nav = $derived(ui.nav);
@@ -47,12 +49,34 @@
 	const searchable = $derived(!nav?.hideTabs && !nav?.back);
 
 	onMount(() => {
+		// The shell owns the viewport; the document itself never scrolls.
+		document.documentElement.classList.add('mt-app');
+
 		// The back gesture closes search, so the page stays where it is.
 		const onPop = () => {
 			if (searchOpen) closeSearch(true);
 		};
+
+		// No "Copy link address", no long-press lookup. Fields keep their own menu.
+		const onMenu = (event: MouseEvent) => {
+			const target = event.target as HTMLElement | null;
+			if (target?.closest('input, textarea, .mt-select, [contenteditable="true"]')) return;
+			event.preventDefault();
+		};
+
 		window.addEventListener('popstate', onPop);
-		return () => window.removeEventListener('popstate', onPop);
+		document.addEventListener('contextmenu', onMenu);
+		return () => {
+			window.removeEventListener('popstate', onPop);
+			document.removeEventListener('contextmenu', onMenu);
+			document.documentElement.classList.remove('mt-app');
+		};
+	});
+
+	// Each screen starts at its top, inside the scrolling panel.
+	$effect(() => {
+		path;
+		if (scroller) scroller.scrollTop = 0;
 	});
 
 	function openSearch() {
@@ -90,9 +114,13 @@
 		return href === '/' ? path === '/' : path.startsWith(href);
 	}
 
+	function go(where: string) {
+		void goto(where);
+	}
+
 	function goBack() {
 		forcedBack = true;
-		if (nav?.back) goto(nav.back);
+		if (nav?.back) go(nav.back);
 	}
 
 	/** A form or a sheet in the way holds the update reload until it closes. */
@@ -134,7 +162,7 @@
 </script>
 
 <App theme={settings.theme_style} class="bg-[#f7f7f5] dark:bg-[#121413]">
-	<div class="min-h-dvh">
+	<div class="mt-shell flex flex-col overflow-hidden">
 		<AppHeader
 			{title}
 			{nav}
@@ -145,7 +173,7 @@
 			bind:query={searchQuery}
 			onBack={goBack}
 			onSwitchProfile={openSwitcher}
-			onSettings={() => goto('/settings')}
+			onSettings={() => go('/settings')}
 			onOpenSearch={openSearch}
 			onCloseSearch={() => closeSearch()}
 			onEscape={() => closeSearch()}
@@ -153,7 +181,7 @@
 
 		{#if appState.showProfileBar && appState.activeProfile}
 			<div
-				class="flex h-[22px] items-center justify-center px-4"
+				class="flex h-[22px] shrink-0 items-center justify-center px-4"
 				style="background-color: {appState.activeProfile.colour}"
 				role="status"
 			>
@@ -166,7 +194,13 @@
 			</div>
 		{/if}
 
-		<main class={nav?.hideTabs ? '' : 'pb-[calc(var(--tabbar-h)+var(--safe-b)+var(--page-bottom))]'}>
+		<main
+			bind:this={scroller}
+			class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain {nav?.hideTabs
+				? ''
+				: 'pb-[calc(var(--tabbar-h)+var(--safe-b)+var(--page-bottom))]'}"
+			id="mt-content"
+		>
 			<div class="mx-auto w-full max-w-2xl pt-[var(--page-top)] lg:max-w-3xl">
 				<SessionSync />
 				{#key path}
@@ -185,8 +219,9 @@
 		>
 			<div class="mx-auto grid h-[var(--tabbar-h)] w-full max-w-2xl grid-cols-5 lg:max-w-3xl">
 				{#each [barTabs[0], barTabs[1]] as tab (tab.href)}
-					<a
-						href={tab.href}
+					<button
+						type="button"
+						onclick={() => go(tab.href)}
 						class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium {isActive(
 							tab.href
 						)
@@ -196,7 +231,7 @@
 					>
 						<Icon name={tab.icon} size={22} />
 						<span>{tab.label}</span>
-					</a>
+					</button>
 				{/each}
 
 				<div class="relative flex justify-center">
@@ -213,8 +248,9 @@
 				</div>
 
 				{#each [barTabs[2], barTabs[3]] as tab (tab.href)}
-					<a
-						href={tab.href}
+					<button
+						type="button"
+						onclick={() => go(tab.href)}
 						class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium {isActive(
 							tab.href
 						)
@@ -224,7 +260,7 @@
 					>
 						<Icon name={tab.icon} size={22} />
 						<span>{tab.label}</span>
-					</a>
+					</button>
 				{/each}
 			</div>
 		</nav>

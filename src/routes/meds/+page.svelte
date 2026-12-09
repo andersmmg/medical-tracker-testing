@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
@@ -36,12 +37,12 @@
 			{current.length === 1 ? 'medicine' : 'medicines'}{/if}
 	</p>
 	{#if appState.canEdit}
-		<a
-			href="/meds/new"
+		<button type="button"
+			onclick={() => goto('/meds/new')}
 			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New medication
-		</a>
+		</button>
 	{/if}
 </div>
 
@@ -64,7 +65,7 @@
 		{#if current.length > 0}
 			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each current as med (med.id)}
-					<a href="/meds/{med.id}" class={ROW_CLASS}>
+					<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[15px] font-medium text-black dark:text-white truncate">
 								{med.name}{med.strength ? ` ${med.strength}` : ''}
@@ -83,7 +84,7 @@
 						<span class="text-black/20 dark:text-white/25 shrink-0">
 							<Icon name="chevron-right" size={18} />
 						</span>
-					</a>
+					</button>
 				{/each}
 			</div>
 		{:else}
@@ -111,7 +112,7 @@
 					class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07] opacity-80"
 				>
 					{#each stopped as med (med.id)}
-						<a href="/meds/{med.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[15px] font-medium text-black dark:text-white truncate">
 									{med.name}{med.strength ? ` ${med.strength}` : ''}
@@ -124,7 +125,7 @@
 							<span class="text-black/20 dark:text-white/25 shrink-0">
 								<Icon name="chevron-right" size={18} />
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			{/if}

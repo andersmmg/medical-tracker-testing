@@ -228,12 +228,12 @@
 		</div>
 		<p class="mt-4 text-[15px] font-medium text-black dark:text-white">Add a doctor first</p>
 		<p class="mt-1 text-[13px] mt-muted">A visit links to the person or clinic you see.</p>
-		<a
-			href="/doctors/new"
+		<button type="button"
+			onclick={() => goto('/doctors/new')}
 			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-accent-fill text-white text-[15px] font-medium"
 		>
 			<Icon name="plus" size={17} /> New doctor
-		</a>
+		</button>
 	</div>
 {:else}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>

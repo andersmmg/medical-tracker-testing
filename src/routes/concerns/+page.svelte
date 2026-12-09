@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
@@ -121,12 +122,12 @@
 			{active.length === 1 ? 'concern' : 'concerns'} open{/if}
 	</p>
 	{#if appState.canEdit}
-		<a
-			href="/concerns/new"
+		<button type="button"
+			onclick={() => goto('/concerns/new')}
 			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New concern
-		</a>
+		</button>
 	{/if}
 </div>
 
@@ -166,12 +167,12 @@
 	{:else}
 		{@render categoryPills()}
 	{/if}
-	<a
-		href="/concerns/categories"
+	<button type="button"
+		onclick={() => goto('/concerns/categories')}
 		class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
 	>
 		Categories
-	</a>
+	</button>
 </div>
 
 {#if concerns.current === undefined}
@@ -202,7 +203,7 @@
 				</div>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each group.rows as concern (concern.id)}
-						<a href="/concerns/{concern.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 							<span
 								class="w-2.5 h-2.5 rounded-full shrink-0"
 								style="background-color: {group.category.colour}"
@@ -221,7 +222,7 @@
 							<span class="text-black/20 dark:text-white/25 shrink-0">
 								<Icon name="chevron-right" size={17} />
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			</div>
@@ -230,7 +231,7 @@
 		{#if orphanRows.length > 0}
 			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each orphanRows as concern (concern.id)}
-					<a href="/concerns/{concern.id}" class={ROW_CLASS}>
+					<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[15px] font-medium text-black dark:text-white truncate">
 								{concern.title}
@@ -240,7 +241,7 @@
 						<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
 							{severityText(currentSeverity(concern, entriesFor(concern.id)))}
 						</span>
-					</a>
+					</button>
 				{/each}
 			</div>
 		{/if}
@@ -262,7 +263,7 @@
 			{#if showClosed}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07] opacity-85">
 					{#each closed as concern (concern.id)}
-						<a href="/concerns/{concern.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 							<span
 								class="w-2.5 h-2.5 rounded-full shrink-0"
 								style="background-color: {categoryById.get(concern.category_id)?.colour ?? '#9a9f9d'}"
@@ -280,7 +281,7 @@
 							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
 								{severityText(currentSeverity(concern, entriesFor(concern.id)))}
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			{/if}

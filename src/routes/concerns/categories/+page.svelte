@@ -78,7 +78,7 @@
 		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			{#each rows as category, index (category.id)}
 				<div class="flex items-center gap-2 px-4 py-3">
-					<a href="/concerns/categories/{category.id}" class="flex items-center gap-3 min-w-0 flex-1 py-1">
+					<button type="button" onclick={() => goto(`/concerns/categories/${category.id}`)} class="flex items-center gap-3 min-w-0 flex-1 py-1">
 						<span class="w-3 h-3 rounded-full shrink-0" style="background-color: {category.colour}"></span>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[15px] font-medium text-black dark:text-white truncate">
@@ -89,7 +89,7 @@
 								{countFor(category.id) === 1 ? 'concern' : 'concerns'}
 							</span>
 						</span>
-					</a>
+					</button>
 					{#if appState.canEdit}
 						<div class="flex items-center gap-1 shrink-0">
 							<button

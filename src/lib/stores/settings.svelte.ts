@@ -123,6 +123,12 @@ class Settings {
 			this.theme === 'dark' ||
 			(this.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 		document.documentElement.classList.toggle('dark', dark);
+		// Android and iOS read these for the status bar and gesture area. They
+		// follow the page, so no light strip shows in dark mode.
+		document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+		document
+			.querySelector('meta[name="theme-color"]')
+			?.setAttribute('content', dark ? '#121413' : '#f7f7f5');
 	}
 
 	private persist() {

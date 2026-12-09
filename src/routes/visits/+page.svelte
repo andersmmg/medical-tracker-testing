@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { byName, CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
@@ -54,12 +55,13 @@
 			{upcoming.length === 1 ? 'visit' : 'visits'}{/if}
 	</p>
 	{#if appState.canEdit}
-		<a
-			href={doctorFilter ? `/visits/new?doctor=${doctorFilter}` : '/visits/new'}
+		<button
+			type="button"
+			onclick={() => goto(doctorFilter ? `/visits/new?doctor=${doctorFilter}` : '/visits/new')}
 			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New visit
-		</a>
+		</button>
 	{/if}
 </div>
 
@@ -115,7 +117,7 @@
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each upcoming as visit (visit.id)}
-						<a href="/visits/{visit.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/visits/${visit.id}`)} class={ROW_CLASS}>
 							<span class="w-9 shrink-0 text-center">
 								<span class="block text-[10px] uppercase tracking-wide mt-muted">
 									{month(visit.starts_at)}
@@ -136,7 +138,7 @@
 									{relativeDays(visit.starts_at)}
 								</span>
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			</div>
@@ -149,7 +151,7 @@
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each past as visit (visit.id)}
-						<a href="/visits/{visit.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/visits/${visit.id}`)} class={ROW_CLASS}>
 							<span class="w-9 shrink-0 text-center">
 								<span class="block text-[10px] uppercase tracking-wide mt-muted">
 									{month(visit.starts_at)}
@@ -169,7 +171,7 @@
 									{VISIT_STATUS_LABELS[visit.status]}
 								</span>
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			</div>

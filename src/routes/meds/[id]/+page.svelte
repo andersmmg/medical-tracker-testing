@@ -193,13 +193,13 @@
 				</div>
 			{/if}
 			{#if prescriber}
-				<a href="/doctors/{prescriber.id}" class={ROW_CLASS}>
+				<button type="button" onclick={() => goto(`/doctors/${prescriber.id}`)} class={ROW_CLASS}>
 					<span class="text-[14px] text-black/55 dark:text-white/60">Prescriber</span>
 					<span class="min-w-0 flex-1 text-right text-[14px] font-medium text-black dark:text-white truncate">
 						{prescriber.name}
 					</span>
 					<span class="text-black/20 dark:text-white/25"><Icon name="chevron-right" size={17} /></span>
-				</a>
+				</button>
 			{/if}
 		</div>
 
@@ -207,12 +207,12 @@
 			<div class="flex items-center justify-between px-1 pb-2">
 				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">History</p>
 				{#if appState.canEdit}
-					<a
-						href="/meds/{med.id}/changes/new"
+					<button type="button"
+						onclick={() => goto(`/meds/${med.id}/changes/new`)}
 						class="text-[13px] text-accent"
 					>
 						Add change
-					</a>
+					</button>
 				{/if}
 			</div>
 
@@ -235,13 +235,13 @@
 								<p class="text-[13px] mt-muted">{change.note}</p>
 							{/if}
 							{#if change.appointment_id}
-								<a
-									href="/visits/{change.appointment_id}"
+								<button type="button"
+									onclick={() => goto(`/visits/${change.appointment_id}`)}
 									class="mt-1.5 inline-flex items-center gap-1 text-[12px] text-accent"
 								>
 									<Icon name="visits" size={13} />
 									{visitLabel(change.appointment_id)}
-								</a>
+								</button>
 							{/if}
 						</div>
 					{/each}

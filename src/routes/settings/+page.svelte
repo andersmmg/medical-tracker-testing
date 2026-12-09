@@ -133,7 +133,7 @@
 					<Icon name={HOME_TAB.icon} size={20} />
 					<span>Home</span>
 				</div>
-				<div class="flex flex-col items-center justify-center gap-0.5 text-[10px] text-black/45 dark:text-white/50">
+				<div class="flex flex-col items-center justify-center gap-0.5 text-[10px] text-[#7c8488] dark:text-[#8f989c]">
 					<Icon name={chosen[0].icon} size={20} />
 					<span class="truncate px-1">{chosen[0].label}</span>
 				</div>
@@ -142,11 +142,11 @@
 						<Icon name="plus" size={17} />
 					</span>
 				</div>
-				<div class="flex flex-col items-center justify-center gap-0.5 text-[10px] text-black/45 dark:text-white/50">
+				<div class="flex flex-col items-center justify-center gap-0.5 text-[10px] text-[#7c8488] dark:text-[#8f989c]">
 					<Icon name={chosen[1].icon} size={20} />
 					<span class="truncate px-1">{chosen[1].label}</span>
 				</div>
-				<div class="flex flex-col items-center justify-center gap-0.5 text-[10px] text-black/45 dark:text-white/50">
+				<div class="flex flex-col items-center justify-center gap-0.5 text-[10px] text-[#7c8488] dark:text-[#8f989c]">
 					<Icon name={chosen[2].icon} size={20} />
 					<span class="truncate px-1">{chosen[2].label}</span>
 				</div>

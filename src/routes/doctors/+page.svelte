@@ -31,12 +31,12 @@
 			{active.length === 1 ? 'doctor' : 'doctors'}{/if}
 	</p>
 	{#if appState.canEdit}
-		<a
-			href="/doctors/new"
+		<button type="button"
+			onclick={() => goto('/doctors/new')}
 			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New doctor
-		</a>
+		</button>
 	{/if}
 </div>
 
@@ -58,7 +58,7 @@
 	<div class="px-4">
 		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			{#each active as doctor (doctor.id)}
-				<a href="/doctors/{doctor.id}" class={ROW_CLASS}>
+				<button type="button" onclick={() => goto(`/doctors/${doctor.id}`)} class={ROW_CLASS}>
 					<span
 						class="w-9 h-9 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center text-[15px] font-semibold"
 					>
@@ -75,7 +75,7 @@
 					<span class="text-black/20 dark:text-white/25 shrink-0">
 						<Icon name="chevron-right" size={18} />
 					</span>
-				</a>
+				</button>
 			{/each}
 			{#if active.length === 0}
 				<p class="px-4 py-5 text-[14px] mt-muted">No active doctors.</p>
@@ -95,7 +95,7 @@
 					class="mt-1 {CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07] opacity-70"
 				>
 					{#each archived as doctor (doctor.id)}
-						<a href="/doctors/{doctor.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/doctors/${doctor.id}`)} class={ROW_CLASS}>
 							<span
 								class="w-9 h-9 rounded-full shrink-0 bg-black/[0.05] dark:bg-white/[0.08] text-black/45 dark:text-white/50 flex items-center justify-center text-[15px] font-semibold"
 							>
@@ -107,7 +107,7 @@
 								</span>
 								<span class="block text-[12px] mt-muted">Archived</span>
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			{/if}

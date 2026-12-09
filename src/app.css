@@ -46,6 +46,39 @@ body {
 	min-height: 100%;
 }
 
+/* The shell owns the frame: the document never scrolls and never shows a second
+   scrollbar. Only #mt-content moves. */
+html.mt-app,
+html.mt-app body {
+	height: 100%;
+	overflow: hidden;
+}
+
+/* The page colour runs to the edge, so the system gesture area never shows a
+   white or grey strip under the bar in dark mode. */
+html {
+	background-color: #f7f7f5;
+}
+html.dark {
+	background-color: #121413;
+}
+
+/* Mobile scrollbars are overlays. A desktop one would flash on every page
+   change, and the content panel is the only scroller. */
+#mt-content {
+	scrollbar-width: none;
+}
+#mt-content::-webkit-scrollbar {
+	display: none;
+}
+
+.mt-shell {
+	/* A fallback first, so an older WebKit still gets the full height. */
+	height: 100vh;
+	height: 100dvh;
+	width: 100%;
+}
+
 /* No pull-to-refresh and no rubber band on the shell; lists still scroll. */
 html,
 body {
@@ -87,13 +120,15 @@ select,
 }
 
 /* A page slides in the way it was opened, in 220 ms. No out phase, so nothing
-   moves under the finger and nothing flashes. */
+   moves under the finger and nothing flashes. The fill mode is backwards: the
+   transform is gone when the animation ends, so it never becomes a containing
+   block and never widens the document. */
 .mt-page-fwd {
-	animation: mt-page-in-right 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	animation: mt-page-in-right 220ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 .mt-page-back {
-	animation: mt-page-in-left 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	animation: mt-page-in-left 220ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 
 .mt-toast {
@@ -103,7 +138,7 @@ select,
 @keyframes mt-page-in-right {
 	from {
 		opacity: 0.35;
-		transform: translate3d(16px, 0, 0);
+		transform: translate3d(12px, 0, 0);
 	}
 	to {
 		opacity: 1;
@@ -114,7 +149,7 @@ select,
 @keyframes mt-page-in-left {
 	from {
 		opacity: 0.35;
-		transform: translate3d(-16px, 0, 0);
+		transform: translate3d(-12px, 0, 0);
 	}
 	to {
 		opacity: 1;
@@ -139,6 +174,16 @@ select,
 	.mt-toast {
 		animation: none;
 	}
+}
+
+/* The system bars take the page colour, so no white strip shows in dark mode.
+   Chrome reads color-scheme here and colors its gesture area to match. */
+html {
+	color-scheme: light;
+}
+
+html.dark {
+	color-scheme: dark;
 }
 
 /* Small, calm type. Konsta sets sizes; these only soften the edges. */

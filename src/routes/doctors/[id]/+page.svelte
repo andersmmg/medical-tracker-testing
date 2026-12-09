@@ -222,14 +222,14 @@
 				<div class="flex items-center justify-between px-1 pb-2">
 					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
 					{#if appState.canEdit && !doctor.archived}
-						<a href="/visits/new?doctor={doctor.id}" class="text-[13px] text-accent">
+						<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent">
 							New visit
-						</a>
+						</button>
 					{/if}
 				</div>
-				<a
-					href="/visits/{next.id}"
-					class="{CARD_CLASS} block p-4 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
+				<button type="button"
+					onclick={() => goto(`/visits/${next.id}`)}
+					class="{CARD_CLASS} block w-full text-left p-4 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
 				>
 					<div class="flex items-center justify-between gap-3">
 						<div class="min-w-0">
@@ -242,15 +242,15 @@
 							{relativeDays(next.starts_at)}
 						</p>
 					</div>
-				</a>
+				</button>
 			</div>
 		{:else}
 			<div class="flex items-center justify-between px-1">
 				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
 				{#if appState.canEdit && !doctor.archived}
-					<a href="/visits/new?doctor={doctor.id}" class="text-[13px] text-accent">
+					<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent">
 						New visit
-					</a>
+					</button>
 				{/if}
 			</div>
 		{/if}
@@ -264,7 +264,7 @@
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each past as visit (visit.id)}
-						<a href="/visits/{visit.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/visits/${visit.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 									{formatDate(visit.starts_at)} · {visit.reason}
@@ -276,7 +276,7 @@
 							<span class="text-black/20 dark:text-white/25 shrink-0">
 								<Icon name="chevron-right" size={18} />
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			{/if}
@@ -289,7 +289,7 @@
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each taggedConcerns as concern (concern.id)}
-						<a href="/concerns/{concern.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 									{concern.title}
@@ -304,7 +304,7 @@
 							<span class="text-black/20 dark:text-white/25 shrink-0">
 								<Icon name="chevron-right" size={18} />
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			</div>
@@ -317,7 +317,7 @@
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each prescribed as med (med.id)}
-						<a href="/meds/{med.id}" class={ROW_CLASS}>
+						<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 									{med.name}{med.strength ? ` ${med.strength}` : ''}
@@ -329,7 +329,7 @@
 							<span class="text-black/20 dark:text-white/25 shrink-0">
 								<Icon name="chevron-right" size={17} />
 							</span>
-						</a>
+						</button>
 					{/each}
 				</div>
 			</div>
