@@ -101,13 +101,13 @@
 {:else if all.length === 0}
 	<EmptyState
 		icon="visits"
-		title="Nothing here yet"
+		title="No visits yet"
 		text={appState.canEdit
-			? 'Add a visit and link it to a doctor. Past visits stay here too.'
-			: 'No visits have been added to this profile.'}
+			? 'Add the first visit and link it to a doctor. Past visits stay here too.'
+			: 'This profile has no visits.'}
 	/>
 {:else if visible.length === 0}
-	<EmptyState icon="visits" title="No visits with this doctor" text="Pick another doctor or All." />
+	<EmptyState icon="visits" title="No visits with this doctor" text="Pick another doctor, or pick All." />
 {:else}
 	<div class="px-4 space-y-5">
 		{#if upcoming.length > 0}

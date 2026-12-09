@@ -140,7 +140,7 @@
 
 	{#if view === 'list'}
 		<div class="px-4 pb-2">
-			<p class="text-[12px] mt-muted px-1 mb-2">Records go to the profile you pick here.</p>
+			<p class="text-[12px] mt-muted px-1 mb-2">New records go to the profile you pick.</p>
 
 			<div
 				class="rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] divide-y divide-black/[0.05] dark:divide-white/[0.07] overflow-hidden"
@@ -162,7 +162,7 @@
 								{profile.is_self ? 'Your chart' : 'Tracked profile'}
 							</span>
 						</span>
-						{#if appState.activeProfileId === profile.id}
+												{#if appState.activeProfileId === profile.id}
 							<span class="text-accent">
 								<Icon name="check" size={20} />
 							</span>
@@ -189,6 +189,27 @@
 				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">New profile</span>
 				<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" /></span>
 			</button>
+
+			{#if appState.isOwner && appState.activeProfile}
+				<button
+					class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
+					onclick={() => {
+						const id = appState.activeProfileId;
+						close();
+						if (id) ui.editProfile(id);
+					}}
+				>
+					<span
+						class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
+					>
+						<Icon name="edit" size={17} />
+					</span>
+					<span class="flex-1 text-[15px] font-medium text-black dark:text-white">
+						Name and colour
+					</span>
+					<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" /></span>
+				</button>
+			{/if}
 
 			<button
 				class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
@@ -227,9 +248,9 @@
 				</span>
 			</button>
 
-			<p class="text-[11px] mt-muted text-center mt-4">
+							<p class="text-[11px] mt-muted text-center mt-4">
 				Signed in as {accountEmail ?? 'your account'}
-			</p>
+				</p>
 		</div>
 	{:else}
 		<form class="px-4 pb-4" onsubmit={createNewProfile}>
@@ -271,7 +292,7 @@
 				{busy ? 'Creating…' : 'Create profile'}
 			</Button>
 			<p class="text-[11px] mt-muted text-center mt-3">
-				This profile starts with you as its owner.
+				You own this profile.
 			</p>
 		</form>
 	{/if}

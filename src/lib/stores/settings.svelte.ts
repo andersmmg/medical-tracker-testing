@@ -126,6 +126,7 @@ class Settings {
 		// Android and iOS read these for the status bar and gesture area. They
 		// follow the page, so no light strip shows in dark mode.
 		document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+		document.documentElement.style.backgroundColor = dark ? '#121413' : '#f7f7f5';
 		document
 			.querySelector('meta[name="theme-color"]')
 			?.setAttribute('content', dark ? '#121413' : '#f7f7f5');

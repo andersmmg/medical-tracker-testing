@@ -36,7 +36,7 @@ export const MED_FORMS = [
 export const CHANGE_KIND_LABELS: Record<MedicationChangeKind, string> = {
 	started: 'Started',
 	stopped: 'Stopped',
-	dose_changed: 'Dose changed',
+	dose_changed: 'New dose',
 	refilled: 'Refilled',
 	discussed: 'Discussed',
 	side_effect: 'Side effect'

@@ -186,11 +186,11 @@
 		icon="concerns"
 		title="Nothing here yet"
 		text={appState.canEdit
-			? 'Add a symptom, a question or a worry and follow it over time.'
+			? 'Add a symptom, a question or a worry. Follow it over time.'
 			: 'No concerns have been added to this profile.'}
 	/>
 {:else if active.length === 0 && closed.length === 0}
-	<p class="px-4 py-8 text-center text-[14px] mt-muted">Nothing in this category.</p>
+	<p class="px-4 py-8 text-center text-[14px] mt-muted">Nothing in this category yet.</p>
 {:else}
 	<div class="px-4 space-y-4" data-concerns-list>
 		{#each groups as group (group.category.id)}

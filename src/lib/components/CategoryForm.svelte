@@ -43,7 +43,7 @@
 
 	onMount(() =>
 		ui.set({
-			title: editing ? 'Category' : 'New category',
+			title: editing ? 'Edit category' : 'New category',
 			back: backPath,
 			actionLabel: 'Save',
 			action: save,
@@ -83,13 +83,13 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!name.trim()) {
-			error = 'Set a name';
+			error = 'Enter a name';
 			invalid = true;
-			showFailure('Set a name', nameInput);
+			showFailure('Enter a name', nameInput);
 			return;
 		}
 		if (!profileIdAtStart) {
-			error = 'Choose a profile first.';
+			error = 'Choose a profile first';
 			showFailure('Choose a profile first');
 			return;
 		}

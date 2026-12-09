@@ -1,0 +1,120 @@
+<script lang="ts">
+	import { app } from '$lib/jazz.generated.ts';
+	import { PROFILE_COLOURS } from '$lib/profiles.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { getDb } from 'jazz-tools/svelte';
+	import { Sheet } from 'konsta/svelte';
+	import AppButton from './AppButton.svelte';
+	import Icon from './Icon.svelte';
+	import Saved from './Saved.svelte';
+
+	const db = getDb();
+
+	let name = $state('');
+	let colour = $state<string>(PROFILE_COLOURS[0]);
+	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
+	let error = $state('');
+	let filledFor = $state<string | null>(null);
+
+	const profile = $derived(appState.profiles.find((row) => row.id === ui.editProfileId) ?? null);
+
+	// The form fills once per profile, so typing is never overwritten.
+	$effect(() => {
+		if (!profile) {
+			filledFor = null;
+			return;
+		}
+		if (filledFor === profile.id) return;
+		name = profile.name;
+		colour = profile.colour;
+		saved = 'idle';
+		error = '';
+		filledFor = profile.id;
+	});
+
+	function close() {
+		if (saved === 'saving') return;
+		ui.closeEdit();
+	}
+
+	async function save(event: SubmitEvent) {
+		event.preventDefault();
+		if (!profile || saved === 'saving') return;
+		const clean = name.trim();
+		if (!clean) {
+			error = 'Enter a name.';
+			saved = 'idle';
+			return;
+		}
+		error = '';
+		saved = 'saving';
+		try {
+			await db.update(app.profiles, profile.id, { name: clean, colour }).wait({ tier: 'global' });
+			saved = 'saved';
+			setTimeout(() => {
+				if (saved === 'saved') ui.closeEdit();
+			}, 600);
+		} catch {
+			saved = 'error';
+			error = 'Could not save. Try again.';
+		}
+	}
+</script>
+
+<Sheet opened={ui.editProfileId !== null} onBackdropClick={close} class="pb-safe">
+	{#if profile}
+		<div class="pt-2.5 pb-1 flex justify-center">
+			<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
+		</div>
+
+		<div class="flex items-center justify-between px-5 pt-1 pb-3">
+			<h2 class="text-[17px] font-semibold text-black dark:text-white">Name and colour</h2>
+			<Saved state={saved} />
+		</div>
+
+		<form class="px-4 pb-6" onsubmit={save}>
+			<p class="px-1 pb-4 text-[12px] mt-muted">
+				The name and colour show on the profile button and in the switcher.
+			</p>
+
+			<label class="block">
+				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Profile name</span>
+				<input
+					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent"
+					type="text"
+					bind:value={name}
+					placeholder="e.g. Mia"
+					autocomplete="off"
+					maxlength="60"
+				/>
+			</label>
+
+			<p class="block text-[12px] font-medium mt-muted mt-4 mb-2 px-1">Colour</p>
+			<div class="flex gap-3 px-1">
+				{#each PROFILE_COLOURS as option (option)}
+					<button
+						type="button"
+						class="w-9 h-9 rounded-full flex items-center justify-center"
+						style="background-color: {option}"
+						aria-label="Use colour {option}"
+						aria-pressed={colour === option}
+						onclick={() => (colour = option)}
+					>
+						{#if colour === option}
+							<span class="text-white"><Icon name="check" size={16} /></span>
+						{/if}
+					</button>
+				{/each}
+			</div>
+
+			{#if error}
+				<p class="text-[13px] text-[#c2564b] px-1 mt-4" role="alert">{error}</p>
+			{/if}
+
+			<AppButton type="submit" class="w-full mt-5" disabled={saved === 'saving'}>
+				{saved === 'saving' ? 'Saving…' : 'Save'}
+			</AppButton>
+		</form>
+	{/if}
+</Sheet>

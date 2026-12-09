@@ -260,7 +260,7 @@
 	<EmptyState
 		icon="visits"
 		title="Visit not found"
-		text="It may belong to a different profile."
+		text="This visit is not in this profile."
 	/>
 {:else}
 	<div class="px-4 space-y-4">
@@ -317,7 +317,7 @@
 							{#if doctorConcerns.length === 0}
 								<p class="px-1 text-[13px] mt-muted">
 									{doctor
-										? 'No open concerns are tagged to this doctor yet.'
+										? 'No open concerns with this doctor.'
 										: 'This visit has no doctor.'}
 								</p>
 							{:else}
@@ -502,7 +502,7 @@
 						{/each}
 					</div>
 					<p class="mt-2 px-1 text-[11px] mt-muted">
-						Tap a concern to mark it. Tap again to take it out.
+						Tap a concern to mark it. Tap again to remove it.
 					</p>
 				{/if}
 			{:else if discussedHere.length === 0}
@@ -537,7 +537,7 @@
 				{/if}
 			</div>
 			{#if visitChanges.length === 0}
-				<p class="px-1 text-[13px] mt-muted">None recorded at this visit.</p>
+				<p class="px-1 text-[13px] mt-muted">No changes at this visit.</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each visitChanges as change (change.id)}
@@ -583,7 +583,7 @@
 			<div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1c1f1e] p-5 shadow-xl">
 				<p class="text-[17px] font-semibold text-black dark:text-white">Delete this visit?</p>
 				<p class="mt-1 text-[14px] leading-relaxed mt-muted">
-					This removes the visit and its notes from this profile. It cannot be undone.
+					This deletes the visit and its notes. You cannot undo it.
 				</p>
 				<div class="flex gap-2 mt-5">
 					<button

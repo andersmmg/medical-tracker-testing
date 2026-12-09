@@ -94,13 +94,13 @@ export function lastEntryText(
 	entries: Pick<ConcernEntry, 'occurred_on' | 'severity' | 'no_date'>[]
 ): string {
 	const latest = latestEntry(entries);
-	if (!latest) return 'No entries';
+	if (!latest) return 'No entries yet';
 	const day = entryDate(latest);
 	if (!day) return 'Entry added';
 	const days = -daysFromToday(day);
 	if (days <= 0) return 'Entry today';
-	if (days === 1) return '1 day since entry';
-	return `${days} days since entry`;
+	if (days === 1) return '1 day since the last entry';
+	return `${days} days since the last entry`;
 }
 
 export function isOpen(concern: Pick<Concern, 'status'>): boolean {

@@ -57,7 +57,7 @@
 		icon="meds"
 		title="Nothing here yet"
 		text={appState.canEdit
-			? 'Add a medicine and write the prescription as it appears on the label.'
+			? 'Add a medicine. Copy the prescription from the label.'
 			: 'No medications have been added to this profile.'}
 	/>
 {:else}

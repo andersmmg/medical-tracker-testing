@@ -55,15 +55,15 @@
 			if (!response.ok) {
 				fail(
 					data.error === 'own_profile'
-						? 'That is your own profile.'
+						? 'This is your own profile.'
 						: data.error === 'signed_out'
-							? 'Sign in again to join a profile.'
+							? 'Sign in again to join.'
 							: 'That code does not work. Check it and try again.'
 				);
 				return;
 			}
 			if (!(await waitForProfile(data.profileId))) {
-				fail('The profile is taking a while. Check your connection and try again.');
+				fail('The profile is slow to arrive. Check your connection and try again.');
 				return;
 			}
 			appState.setActive(data.profileId);
@@ -103,7 +103,7 @@
 	<form class="px-4 pb-6" onsubmit={join}>
 		<div class="flex items-center gap-2 px-1 text-black/50 dark:text-white/60">
 			<Icon name="users" size={18} />
-			<p class="text-[12px]">Enter the code the owner shared with you.</p>
+			<p class="text-[12px]">Enter the code from the owner.</p>
 		</div>
 
 		<label class="mt-4 block">

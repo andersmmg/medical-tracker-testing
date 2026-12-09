@@ -119,35 +119,35 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!form.name.trim()) {
-			error = 'Set a name';
+			error = 'Enter a name';
 			invalid = 'name';
-			showFailure('Set a name', nameInput);
+			showFailure('Enter a name', nameInput);
 			return;
 		}
 		if (!form.dosage.trim()) {
-			error = 'Set the dosage';
+			error = 'Enter the dosage';
 			invalid = 'dosage';
-			showFailure('Set the dosage', dosageInput);
+			showFailure('Enter the dosage', dosageInput);
 			return;
 		}
 		if (!form.frequency.trim()) {
-			error = 'Set how often it is taken';
+			error = 'Enter how often you take it';
 			invalid = 'frequency';
-			showFailure('Set how often it is taken', frequencyInput);
+			showFailure('Enter how often you take it', frequencyInput);
 			return;
 		}
 		let refillsLeft: number | null = null;
 		if (refills.trim()) {
 			refillsLeft = Number.parseInt(refills, 10);
 			if (!Number.isFinite(refillsLeft) || refillsLeft < 0) {
-				error = 'Set refills as a whole number';
+				error = 'Enter refills as a whole number';
 				invalid = null;
-				showFailure('Set refills as a whole number');
+				showFailure('Enter refills as a whole number');
 				return;
 			}
 		}
 		if (!profileIdAtStart) {
-			error = 'Choose a profile first.';
+			error = 'Choose a profile first';
 			showFailure('Choose a profile first');
 			return;
 		}
@@ -209,7 +209,7 @@
 </div>
 {:else}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
-		<p class="px-1 text-[13px] mt-muted">Write the prescription as it appears on the label.</p>
+		<p class="px-1 text-[13px] mt-muted">Copy the prescription from the label.</p>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<Field
@@ -249,7 +249,7 @@
 				bind:element={dosageInput}
 				invalid={invalid === 'dosage'}
 				placeholder="2 puffs"
-				hint="Exactly as written. No parsing."
+				hint="Write the label text exactly."
 				required
 			/>
 			<Field
@@ -268,7 +268,7 @@
 				label="End date"
 				type="date"
 				bind:value={end}
-				hint="Optional. A past date shows it as ended."
+				hint="Optional. A past date ends the medicine."
 			/>
 		</section>
 

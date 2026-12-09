@@ -51,7 +51,7 @@
 	}
 </script>
 
-<div class="min-h-screen w-full flex flex-col justify-center px-6 pb-16 pt-safe">
+<div class="min-h-dvh w-full flex flex-col justify-center px-6 pb-16 pt-safe">
 	<div class="mx-auto w-full max-w-sm">
 		<div class="flex items-center gap-3">
 			<div
@@ -70,7 +70,7 @@
 				<h1 class="text-[22px] font-semibold tracking-tight text-black dark:text-white">
 					Medical Tracker
 				</h1>
-				<p class="text-[13px] mt-muted">Your health, in one calm place.</p>
+				<p class="text-[13px] mt-muted">Your health records, in one place.</p>
 			</div>
 		</div>
 
@@ -81,7 +81,7 @@
 			<p class="text-[13px] mt-muted mt-1">
 				{mode === 'signin'
 					? 'Sign in to open your charts.'
-					: 'You can add the people you care for next.'}
+					: 'Add the people you care for next.'}
 			</p>
 		</div>
 

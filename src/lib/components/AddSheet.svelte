@@ -39,12 +39,12 @@
 	const actions = [
 		{ href: '/visits/new', icon: 'visits', label: 'New visit', hint: 'A date with a doctor.' },
 		{ href: '/doctors/new', icon: 'doctors', label: 'New doctor', hint: 'A person or clinic.' },
-		{ href: '/meds/new', icon: 'meds', label: 'New medication', hint: 'Write the label.' }
+		{ href: '/meds/new', icon: 'meds', label: 'New medication', hint: 'Copy the label.' }
 	] as const;
 
 	const laterActions = [
 		{ href: '/concerns/new', icon: 'concerns', label: 'New concern', hint: 'A symptom to follow.' },
-		{ href: '/concerns/categories/new', icon: 'tag', label: 'New category', hint: 'A group for concerns.' }
+		{ href: '/concerns/categories/new', icon: 'tag', label: 'New category', hint: 'Group concerns by kind.' }
 	] as const;
 
 	function close() {
@@ -169,7 +169,7 @@
 						</span>
 						<span class="flex-1">
 							<span class="block text-[16px] font-medium text-black dark:text-white">Log entry</span>
-							<span class="block text-[12px] mt-muted">A severity and a line, for today.</span>
+							<span class="block text-[12px] mt-muted">Pick a severity and add a line.</span>
 						</span>
 						<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
 					</button>

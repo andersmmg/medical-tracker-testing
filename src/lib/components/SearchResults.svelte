@@ -61,7 +61,7 @@
 </script>
 
 <div
-	class="fixed inset-x-0 top-[var(--header-h)] bottom-0 z-40 overflow-y-auto overscroll-contain bg-[#f7f7f5] dark:bg-[#121413]"
+	class="fixed inset-x-0 top-[var(--header-total)] bottom-0 z-40 overflow-y-auto overscroll-contain bg-[#f7f7f5] dark:bg-[#121413]"
 	role="region"
 	aria-label="Search results"
 >

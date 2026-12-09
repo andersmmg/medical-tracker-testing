@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/stores';
-	import { App } from 'konsta/svelte';
+	import { App, Tabbar } from 'konsta/svelte';
 	import { onMount, type Snippet } from 'svelte';
 	import AddSheet from './AddSheet.svelte';
 	import AppHeader from './AppHeader.svelte';
 	import Icon from './Icon.svelte';
 	import JoinSheet from './JoinSheet.svelte';
+	import ProfileEditSheet from './ProfileEditSheet.svelte';
 	import ProfileSwitcher from './ProfileSwitcher.svelte';
 	import SearchResults from './SearchResults.svelte';
 	import SessionSync from './SessionSync.svelte';
@@ -47,6 +48,10 @@
 	);
 	const barTextColour = $derived(contrastText(appState.activeProfile?.colour ?? '#2f7d75'));
 	const searchable = $derived(!nav?.hideTabs && !nav?.back);
+	const panelOpen = $derived(addOpen || switcherOpen || ui.joinOpen || ui.editProfileId !== null);
+	/** A sheet holds one history entry, so back closes it instead of leaving the screen. */
+	let heldBySheet = $state(false);
+	let heldHref = '';
 
 	onMount(() => {
 		// The shell owns the viewport; the document itself never scrolls.
@@ -54,7 +59,17 @@
 
 		// The back gesture closes search, so the page stays where it is.
 		const onPop = () => {
-			if (searchOpen) closeSearch(true);
+			if (searchOpen) {
+				closeSearch(true);
+				return;
+			}
+			if (panelOpen) {
+				heldBySheet = false;
+				addOpen = false;
+				switcherOpen = false;
+				ui.closeJoin();
+				ui.closeEdit();
+			}
 		};
 
 		// No "Copy link address", no long-press lookup. Fields keep their own menu.
@@ -77,6 +92,24 @@
 	$effect(() => {
 		path;
 		if (scroller) scroller.scrollTop = 0;
+	});
+
+	// A sheet pushes one history entry, so a back gesture pops that entry and the
+	// sheet closes on the same screen.
+	$effect(() => {
+		if (panelOpen && !heldBySheet) {
+			heldBySheet = true;
+			heldHref = location.href;
+			history.pushState({ ...history.state, mtSheet: true }, '');
+		}
+	});
+
+	// A button that closes the sheet gives the entry back, so one back press is
+	// never swallowed. A navigation from the sheet keeps its own entry.
+	$effect(() => {
+		if (panelOpen || !heldBySheet) return;
+		heldBySheet = false;
+		if (history.state?.mtSheet && location.href === heldHref) history.back();
 	});
 
 	function openSearch() {
@@ -125,7 +158,7 @@
 
 	/** A form or a sheet in the way holds the update reload until it closes. */
 	function reloadBlocked() {
-		if (addOpen || switcherOpen || ui.joinOpen || ui.nav?.hideTabs) return true;
+		if (addOpen || switcherOpen || ui.joinOpen || ui.editProfileId || ui.nav?.hideTabs) return true;
 		return !!document.querySelector('[role="dialog"][aria-modal="true"]');
 	}
 
@@ -161,7 +194,7 @@
 	}
 </script>
 
-<App theme={settings.theme_style} class="bg-[#f7f7f5] dark:bg-[#121413]">
+<App theme={settings.theme_style} materialTouchRipple={false} class="bg-[#f7f7f5] dark:bg-[#121413]">
 	<div class="mt-shell flex flex-col overflow-hidden">
 		<AppHeader
 			{title}
@@ -213,10 +246,7 @@
 	</div>
 
 	{#if !nav?.hideTabs}
-		<nav
-			class="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.07] bg-[#f7f7f5] pb-[var(--safe-b)] dark:border-white/[0.08] dark:bg-[#121413]"
-			aria-label="Main"
-		>
+		<Tabbar class="mt-tabbar" innerClass="mt-tabbar-inner" aria-label="Main">
 			<div class="mx-auto grid h-[var(--tabbar-h)] w-full max-w-2xl grid-cols-5 lg:max-w-3xl">
 				{#each [barTabs[0], barTabs[1]] as tab (tab.href)}
 					<button
@@ -225,7 +255,7 @@
 						class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium {isActive(
 							tab.href
 						)
-							? 'bg-accent/10 text-accent dark:bg-accent/[0.14]'
+							? 'mt-tab-active bg-accent/10 text-accent dark:bg-accent/[0.14]'
 							: 'text-[#7c8488] dark:text-[#8f989c]'}"
 						aria-current={isActive(tab.href) ? 'page' : undefined}
 					>
@@ -254,7 +284,7 @@
 						class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium {isActive(
 							tab.href
 						)
-							? 'bg-accent/10 text-accent dark:bg-accent/[0.14]'
+							? 'mt-tab-active bg-accent/10 text-accent dark:bg-accent/[0.14]'
 							: 'text-[#7c8488] dark:text-[#8f989c]'}"
 						aria-current={isActive(tab.href) ? 'page' : undefined}
 					>
@@ -263,7 +293,7 @@
 					</button>
 				{/each}
 			</div>
-		</nav>
+		</Tabbar>
 	{/if}
 
 	{#if searchOpen}
@@ -275,6 +305,8 @@
 	{/if}
 	<ProfileSwitcher bind:open={switcherOpen} bind:view={switcherView} />
 	<JoinSheet open={ui.joinOpen} onClose={() => ui.closeJoin()} />
+	<ProfileEditSheet />
+	<div class="mt-edge" aria-hidden="true"></div>
 	<Toast compact={!!nav?.hideTabs} />
 	<UpdateBanner compact={!!nav?.hideTabs} onUpdate={applyUpdate} />
 </App>

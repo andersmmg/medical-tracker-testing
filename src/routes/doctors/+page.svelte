@@ -49,10 +49,10 @@
 {:else if active.length === 0 && archived.length === 0}
 	<EmptyState
 		icon="doctors"
-		title="Nothing here yet"
+		title="No doctors yet"
 		text={appState.canEdit
-			? 'Add the people and clinics in this chart. Every visit links to one.'
-			: 'No doctors have been added to this profile.'}
+			? 'Add the doctor or clinic you see. Each visit links to one.'
+			: 'This profile has no doctors.'}
 	/>
 {:else}
 	<div class="px-4">

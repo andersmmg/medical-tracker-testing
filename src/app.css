@@ -39,6 +39,12 @@ html.dark {
 	--header-h: 56px;
 	--tabbar-h: 64px;
 	--safe-b: env(safe-area-inset-bottom, 0px);
+	--safe-t: env(safe-area-inset-top, 0px);
+	--header-total: calc(var(--header-h) + var(--safe-t));
+}
+
+html.k-ios {
+	--header-total: calc(44px + var(--safe-t));
 }
 
 html,
@@ -218,4 +224,241 @@ html.dark .mt-skel {
 .mt-code {
 	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 	letter-spacing: 0.08em;
+}
+
+/* Konsta surfaces on this app's skin. Material keeps today's flat card; iOS
+   takes Konsta's grouped-card shape. Both keep the accent and the spacing. */
+.k-app {
+	background-color: #f7f7f5;
+}
+
+html.dark .k-app {
+	background-color: #121413;
+}
+
+.mt-card {
+	margin: 0;
+	border-radius: 16px;
+	border: 1px solid rgb(0 0 0 / 0.04);
+	background-color: #fff;
+	overflow: hidden;
+}
+
+html.dark .mt-card {
+	border-color: rgb(255 255 255 / 0.07);
+	background-color: rgb(255 255 255 / 0.06);
+}
+
+html.k-ios .mt-card {
+	border-radius: 22px;
+	border-color: transparent;
+	background-color: #fff;
+}
+
+html.k-ios.dark .mt-card {
+	background-color: #1c1c1e;
+}
+
+/* A row is the Konsta list item, with this app's 16 px side and 14 px end. */
+.mt-row-content {
+	width: 100%;
+	gap: 12px;
+	padding: 14px 16px;
+	text-align: start;
+	background-color: transparent;
+}
+
+.mt-row-inner {
+	display: contents;
+}
+
+.mt-row-content:active {
+	background-color: rgb(0 0 0 / 0.03);
+}
+
+html.dark .mt-row-content:active {
+	background-color: rgb(255 255 255 / 0.05);
+}
+
+html.k-ios .mt-row-content {
+	padding-block: 11px;
+	gap: 14px;
+}
+
+html.k-ios .mt-row-content:active {
+	background-color: rgb(0 0 0 / 0.06);
+}
+
+/* Buttons: the accent pill in Material, Konsta's rounded iOS button in iOS. */
+.mt-btn {
+	height: 44px;
+	padding-inline: 16px;
+	border-radius: 9999px;
+	gap: 6px;
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.mt-btn-fill {
+	background-color: var(--accent-fill);
+	color: #fff;
+}
+
+.mt-btn-plain {
+	background-color: rgb(0 0 0 / 0.05);
+	color: #000;
+}
+
+html.dark .mt-btn-plain {
+	background-color: rgb(255 255 255 / 0.08);
+	color: #fff;
+}
+
+.mt-btn:disabled {
+	opacity: 0.5;
+}
+
+html.k-ios .mt-btn {
+	height: 44px;
+	border-radius: 12px;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+/* The header keeps its 56 px bar in Material. iOS gets Konsta's 44 px bar
+   with the blurred background and the safe area above it. */
+.mt-navbar {
+	position: relative;
+	top: auto;
+	padding-top: var(--safe-t);
+	background-color: #f7f7f5;
+	border-bottom: 1px solid rgb(0 0 0 / 0.06);
+}
+
+html.dark .mt-navbar {
+	background-color: #121413;
+	border-bottom-color: rgb(255 255 255 / 0.07);
+}
+
+.mt-navbar-inner {
+	height: var(--header-h);
+	padding-inline: 0;
+	overflow: visible;
+}
+
+html.k-ios .mt-navbar {
+	background-color: rgb(247 247 245 / 0.86);
+	border-bottom-color: rgb(0 0 0 / 0.14);
+	backdrop-filter: saturate(180%) blur(18px);
+	-webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+
+html.k-ios.dark .mt-navbar {
+	background-color: rgb(18 20 19 / 0.86);
+	border-bottom-color: rgb(255 255 255 / 0.12);
+}
+
+html.k-ios .mt-navbar-inner {
+	height: 44px;
+}
+
+html.k-ios .mt-header-title {
+	font-size: 17px;
+}
+
+/* Konsta draws its own navbar background. Material uses the flat page colour,
+   so the painted layer would only add a second shade. */
+html.k-material .mt-navbar > .absolute {
+	display: none;
+}
+
+/* The custom tab bar keeps the pill and the raised Add button. Konsta paints
+   the bar shell; the bar and the edge under it keep the page colour. */
+.mt-tabbar {
+	position: fixed;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 30;
+	padding-inline: 0;
+	padding-bottom: var(--safe-b);
+	background-color: #f7f7f5;
+	border-top: 1px solid rgb(0 0 0 / 0.07);
+}
+
+html.dark .mt-tabbar {
+	background-color: #121413;
+	border-top-color: rgb(255 255 255 / 0.08);
+}
+
+.mt-tabbar-inner {
+	height: auto;
+	padding: 0;
+	overflow: visible;
+	background-color: transparent;
+}
+
+.mt-tabbar > .absolute {
+	display: none;
+}
+
+/* One more strip of page colour under the bar, so the gesture area and the
+   rounded bar edge never show a light line in dark mode. */
+.mt-edge {
+	position: fixed;
+	inset-inline: 0;
+	bottom: 0;
+	height: calc(var(--safe-b) + 1px);
+	z-index: 0;
+	pointer-events: none;
+	background-color: #f7f7f5;
+}
+
+html.dark .mt-edge {
+	background-color: #121413;
+}
+
+/* In iOS a selected tab is plain accent, not a pill. */
+html.k-ios .mt-tab-active {
+	background-color: transparent;
+}
+
+/* Segmented control. Material keeps the track and the white thumb; iOS keeps
+   Konsta's own capsule, so only Material is restyled here. */
+html.k-material .mt-seg {
+	display: flex;
+	gap: 4px;
+	padding: 4px;
+	border-radius: 12px;
+	background-color: rgb(0 0 0 / 0.04);
+}
+
+html.k-material.dark .mt-seg {
+	background-color: rgb(255 255 255 / 0.06);
+}
+
+html.k-material .mt-seg > span {
+	display: none;
+}
+
+html.k-material .mt-seg-btn {
+	height: 36px;
+	border-radius: 8px;
+	font-size: 13px;
+	font-weight: 500;
+	color: rgb(0 0 0 / 0.55);
+}
+
+html.k-material.dark .mt-seg-btn {
+	color: rgb(255 255 255 / 0.6);
+}
+
+html.k-material .mt-seg-btn[aria-pressed='true'] {
+	background-color: #fff;
+	color: #000;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+html.k-material.dark .mt-seg-btn[aria-pressed='true'] {
+	background-color: rgb(255 255 255 / 0.16);
+	color: #fff;
 }

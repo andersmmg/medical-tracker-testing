@@ -106,15 +106,15 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!medId) {
-			error = 'Pick a medication';
+			error = 'Choose a medication';
 			invalid = true;
-			showFailure('Pick a medication', medSelect);
+			showFailure('Choose a medication', medSelect);
 			return;
 		}
 		invalid = false;
 		const day = dateOnly(date);
 		if (!profileIdAtStart) {
-			error = 'Choose a profile first.';
+			error = 'Choose a profile first';
 			showFailure('Choose a profile first');
 			return;
 		}
@@ -167,7 +167,7 @@
 			<Icon name="meds" size={26} />
 		</div>
 		<p class="mt-4 text-[15px] font-medium text-black dark:text-white">Add a medication first</p>
-		<p class="mt-1 text-[13px] mt-muted">A change points to one medicine.</p>
+		<p class="mt-1 text-[13px] mt-muted">A change needs a medicine.</p>
 		<button type="button"
 			onclick={() => goto('/meds/new')}
 			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-accent-fill text-white text-[15px] font-medium"
@@ -240,7 +240,7 @@
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Kind
+					What changed
 				</span>
 				<div
 					class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
@@ -257,12 +257,12 @@
 					{/each}
 				</div>
 			</div>
-			<Field label="Date" type="date" bind:value={date} hint="Optional. Leave it empty if you are not sure." />
+			<Field label="Date" type="date" bind:value={date} 			hint="Optional. Leave it blank if you are not sure." />
 			<Field
 				label="New dosage or frequency"
 				bind:value={changeText}
 				placeholder="2 puffs, twice a day"
-				hint="Optional. Free text."
+				hint="Optional. Write it in your own words."
 			/>
 			<Field
 				label="Note"

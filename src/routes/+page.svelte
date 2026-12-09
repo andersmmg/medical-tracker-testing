@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import Card from '$lib/components/Card.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import Row from '$lib/components/Row.svelte';
 	import { formatDate, formatTime, relativeDays } from '$lib/dates.ts';
 	import { currentSeverity, isOpen, lastActivity, severityWord } from '$lib/concerns.ts';
 	import { viewStatus } from '$lib/medications.ts';
@@ -102,51 +103,50 @@
 		<button type="button" onclick={() => goto('/visits')} class="text-[13px] text-accent">See all</button>
 	</div>
 	{#if appointments.current === undefined}
-		<div
-			class="{CARD_CLASS} min-h-[148px] p-5"
-			role="status"
-			aria-label="Loading the next visit"
-		>
+		<Card class="min-h-[148px] p-4" role="status" aria-label="Loading the next visit">
 			<div class="mt-skel h-3 w-20"></div>
 			<div class="mt-skel mt-4 h-[22px] w-48"></div>
 			<div class="mt-skel mt-3 h-3.5 w-28"></div>
 			<div class="mt-skel mt-2 h-3 w-24"></div>
-		</div>
+		</Card>
 	{:else if next}
-		<button type="button"
-			onclick={() => goto(`/visits/${next.id}`)}
-			class="block min-h-[148px] w-full text-left {CARD_CLASS} p-5 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
-		>
-			<div class="flex items-center gap-3">
-				<p
-					class="min-w-0 flex-1 truncate text-[19px] leading-tight font-semibold text-black dark:text-white"
-				>
-					{nextDoctor || next.reason}
+		<Card class="p-4">
+			<button
+				type="button"
+				onclick={() => goto(`/visits/${next.id}`)}
+				class="block w-full text-left"
+			>
+				<div class="flex items-center gap-3">
+					<p
+						class="min-w-0 flex-1 truncate text-[19px] leading-tight font-semibold text-black dark:text-white"
+					>
+						{nextDoctor || next.reason}
+					</p>
+					<span
+						class="shrink-0 text-[12px] font-medium text-accent bg-accent/10 dark:bg-accent/[0.14] rounded-full px-2.5 py-1"
+					>
+						{relativeDays(next.starts_at)}
+					</span>
+				</div>
+				<p class="mt-2 truncate text-[14px] text-black/70 dark:text-white/75">
+					{formatDate(next.starts_at)} · {formatTime(next.starts_at)}{nextDoctor
+						? ` · ${next.reason}`
+						: ''}
 				</p>
-				<span
-					class="shrink-0 text-[12px] font-medium text-accent bg-accent/10 dark:bg-accent/[0.14] rounded-full px-2.5 py-1"
-				>
-					{relativeDays(next.starts_at)}
-				</span>
-			</div>
-			<p class="mt-2 truncate text-[14px] text-black/70 dark:text-white/75">
-				{formatDate(next.starts_at)} · {formatTime(next.starts_at)}{nextDoctor
-					? ` · ${next.reason}`
-					: ''}
-			</p>
-			<p class="mt-2 text-[12px] mt-muted">
-				{#if nextBringUps > 0}
-					{nextBringUps} {nextBringUps === 1 ? 'item' : 'items'} to bring up
-				{:else}
-					Nothing to bring up yet
-				{/if}
-			</p>
-		</button>
+				<p class="mt-2 text-[12px] mt-muted">
+					{#if nextBringUps > 0}
+						{nextBringUps} {nextBringUps === 1 ? 'item' : 'items'} to bring up
+					{:else}
+						Nothing to bring up yet
+					{/if}
+				</p>
+			</button>
+		</Card>
 	{:else}
-		<div class="min-h-[148px] {CARD_CLASS} p-5">
-			<p class="text-[15px] font-medium text-black dark:text-white">No upcoming visits</p>
-			<p class="text-[13px] mt-muted">Add one when you book an appointment.</p>
-		</div>
+		<Card class="min-h-[148px] p-4">
+			<p class="text-[15px] font-medium text-black dark:text-white">No visits booked</p>
+			<p class="text-[13px] mt-muted">Add one when you book the appointment.</p>
+		</Card>
 	{/if}
 	</div>
 
@@ -156,19 +156,28 @@
 			<button type="button" onclick={() => goto('/meds')} class="text-[13px] text-accent">See all</button>
 		</div>
 		{#if medications.current === undefined}
-			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading medications">
+			<Card class="px-4 py-3.5" role="status" aria-label="Loading medications">
 				<div class="mt-skel h-3.5 w-40"></div>
 				<div class="mt-skel mt-2 h-3 w-24"></div>
-			</div>
+			</Card>
 		{:else if activeMeds.length === 0}
-			<button type="button" onclick={() => goto('/meds')} class="{CARD_CLASS} block w-full text-left p-4">
-				<p class="text-[14px] font-medium text-black dark:text-white">No active medications</p>
-				<p class="text-[12px] mt-muted">Medicines appear here as they are added.</p>
-			</button>
+			<Card>
+				<Row onclick={() => goto('/meds')}>
+					<span class="min-w-0 flex-1">
+						<span class="block text-[14px] font-medium text-black dark:text-white">
+							No active medications
+						</span>
+						<span class="block text-[12px] mt-muted">Add a medicine to list it here.</span>
+					</span>
+					<span class="text-black/20 dark:text-white/25 shrink-0">
+						<Icon name="chevron-right" size={17} />
+					</span>
+				</Row>
+			</Card>
 		{:else}
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each activeMeds as med (med.id)}
-					<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
+					<Row onclick={() => goto(`/meds/${med.id}`)}>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 								{med.name}{med.strength ? ` ${med.strength}` : ''}
@@ -180,9 +189,9 @@
 						<span class="text-black/20 dark:text-white/25 shrink-0">
 							<Icon name="chevron-right" size={17} />
 						</span>
-					</button>
+					</Row>
 				{/each}
-			</div>
+			</Card>
 		{/if}
 	</div>
 
@@ -192,19 +201,26 @@
 			<button type="button" onclick={() => goto('/concerns')} class="text-[13px] text-accent">See all</button>
 		</div>
 		{#if concerns.current === undefined}
-			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading concerns">
+			<Card class="px-4 py-3.5" role="status" aria-label="Loading concerns">
 				<div class="mt-skel h-3.5 w-36"></div>
 				<div class="mt-skel mt-2 h-3 w-20"></div>
-			</div>
+			</Card>
 		{:else if openConcerns.length === 0}
-			<button type="button" onclick={() => goto('/concerns')} class="{CARD_CLASS} block w-full text-left p-4">
-				<p class="text-[14px] font-medium text-black dark:text-white">No open concerns</p>
-				<p class="text-[12px] mt-muted">Symptoms and worries appear here.</p>
-			</button>
+			<Card>
+				<Row onclick={() => goto('/concerns')}>
+					<span class="min-w-0 flex-1">
+						<span class="block text-[14px] font-medium text-black dark:text-white">No open concerns</span>
+						<span class="block text-[12px] mt-muted">Add a symptom or worry to follow it.</span>
+					</span>
+					<span class="text-black/20 dark:text-white/25 shrink-0">
+						<Icon name="chevron-right" size={17} />
+					</span>
+				</Row>
+			</Card>
 		{:else}
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each openConcerns as concern (concern.id)}
-					<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
+					<Row onclick={() => goto(`/concerns/${concern.id}`)}>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 								{concern.title}
@@ -219,9 +235,9 @@
 						<span class="text-black/20 dark:text-white/25 shrink-0">
 							<Icon name="chevron-right" size={17} />
 						</span>
-					</button>
+					</Row>
 				{/each}
-			</div>
+			</Card>
 		{/if}
 	</div>
 
@@ -231,19 +247,26 @@
 			<button type="button" onclick={() => goto('/doctors')} class="text-[13px] text-accent">See all</button>
 		</div>
 		{#if doctors.current === undefined}
-			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading doctors">
+			<Card class="px-4 py-3.5" role="status" aria-label="Loading doctors">
 				<div class="mt-skel h-3.5 w-32"></div>
 				<div class="mt-skel mt-2 h-3 w-20"></div>
-			</div>
+			</Card>
 		{:else if activeDoctors.length === 0}
-			<button type="button" onclick={() => goto('/doctors')} class="{CARD_CLASS} block w-full text-left p-4">
-				<p class="text-[14px] font-medium text-black dark:text-white">No doctors yet</p>
-				<p class="text-[12px] mt-muted">The people and clinics in this chart.</p>
-			</button>
+			<Card>
+				<Row onclick={() => goto('/doctors')}>
+					<span class="min-w-0 flex-1">
+						<span class="block text-[14px] font-medium text-black dark:text-white">No doctors yet</span>
+						<span class="block text-[12px] mt-muted">Add the doctor or clinic you see.</span>
+					</span>
+					<span class="text-black/20 dark:text-white/25 shrink-0">
+						<Icon name="chevron-right" size={17} />
+					</span>
+				</Row>
+			</Card>
 		{:else}
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each activeDoctors.slice(0, 3) as doctor (doctor.id)}
-					<button type="button" onclick={() => goto(`/doctors/${doctor.id}`)} class={ROW_CLASS}>
+					<Row onclick={() => goto(`/doctors/${doctor.id}`)}>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
 								{doctor.name}
@@ -257,35 +280,34 @@
 						<span class="text-black/20 dark:text-white/25 shrink-0">
 							<Icon name="chevron-right" size={17} />
 						</span>
-					</button>
+					</Row>
 				{/each}
-			</div>
+			</Card>
 		{/if}
 	</div>
 
 	{#if appState.profiles.length === 1}
-		<button
-			class="w-full {CARD_CLASS} p-4 text-left flex items-center gap-3 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
-			onclick={() => ui.openJoin()}
-		>
-			<span
-				class="w-9 h-9 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
-			>
-				<Icon name="users" size={18} />
-			</span>
-			<span class="min-w-0 flex-1">
-				<span class="block text-[14px] font-medium text-black dark:text-white">Join a profile</span>
-				<span class="block text-[12px] mt-muted">Have a code from someone? Use it here.</span>
-			</span>
-			<span class="text-black/20 dark:text-white/25 shrink-0">
-				<Icon name="chevron-right" size={17} />
-			</span>
-		</button>
+		<Card>
+			<Row onclick={() => ui.openJoin()}>
+				<span
+					class="w-9 h-9 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
+				>
+					<Icon name="users" size={18} />
+				</span>
+				<span class="min-w-0 flex-1">
+					<span class="block text-[14px] font-medium text-black dark:text-white">Join a profile</span>
+					<span class="block text-[12px] mt-muted">Enter the code you were given.</span>
+				</span>
+				<span class="text-black/20 dark:text-white/25 shrink-0">
+					<Icon name="chevron-right" size={17} />
+				</span>
+			</Row>
+		</Card>
 	{/if}
 
 	{#if !appState.canEdit && appointments.current && (appointments.current.length > 0 || activeDoctors.length > 0)}
 		<p class="px-4 text-center text-[12px] mt-muted lg:col-span-2">
-			You can read this chart. Ask the owner for editor access to add records.
+			This chart is read only. Ask the owner for editor access to add records.
 		</p>
 	{/if}
 </div>

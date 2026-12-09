@@ -133,18 +133,18 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!form.title.trim()) {
-			error = 'Set a title';
+			error = 'Enter a title';
 			invalid = true;
-			showFailure('Set a title', titleInput);
+			showFailure('Enter a title', titleInput);
 			return;
 		}
 		if (!form.category_id) {
-			error = 'Pick a category';
-			showFailure('Pick a category');
+			error = 'Choose a category';
+			showFailure('Choose a category');
 			return;
 		}
 		if (!profileIdAtStart) {
-			error = 'Choose a profile first.';
+			error = 'Choose a profile first';
 			showFailure('Choose a profile first');
 			return;
 		}
@@ -267,7 +267,7 @@
 				multiline
 				rows={4}
 				bind:value={form.notes}
-				placeholder="When it started, what makes it worse."
+				placeholder="When it started. What makes it worse."
 			/>
 		</section>
 
@@ -294,7 +294,7 @@
 						</button>
 					{/each}
 				</div>
-				<p class="mt-2 text-[11px] mt-muted">Optional. Tag the doctors involved.</p>
+				<p class="mt-2 text-[11px] mt-muted">Optional. Choose the doctors involved.</p>
 			{/if}
 		</section>
 

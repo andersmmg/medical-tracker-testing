@@ -63,7 +63,7 @@
 
 <div class="px-4 space-y-3">
 	<p class="px-1 text-[13px] mt-muted">
-		The order here sets the order of the groups on the Concerns tab.
+		This order sets the groups on the Concerns tab.
 	</p>
 
 	{#if categories.current === undefined}

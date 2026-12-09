@@ -5,6 +5,7 @@
 	import { app } from '$lib/jazz.generated.ts';
 	import { formatShareCode, newShareCode } from '$lib/profiles.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, getJazzSession, QuerySubscription } from 'jazz-tools/svelte';
 	import { Sheet } from 'konsta/svelte';
 	import { onMount } from 'svelte';
@@ -29,6 +30,33 @@
 	let removing = $state<{ id: string; name: string } | null>(null);
 	let removeBusy = $state(false);
 	let actionError = $state('');
+	// The remove sheet holds one history entry, so back closes it.
+	let heldBySheet = $state(false);
+	let heldHref = '';
+
+	$effect(() => {
+		if (removing && !heldBySheet) {
+			heldBySheet = true;
+			heldHref = location.href;
+			history.pushState({ ...history.state, mtSheet: true }, '');
+		}
+	});
+
+	$effect(() => {
+		if (removing || !heldBySheet) return;
+		heldBySheet = false;
+		if (history.state?.mtSheet && location.href === heldHref) history.back();
+	});
+
+	onMount(() => {
+		const onPop = () => {
+			if (!removing) return;
+			heldBySheet = false;
+			removing = null;
+		};
+		window.addEventListener('popstate', onPop);
+		return () => window.removeEventListener('popstate', onPop);
+	});
 
 	onMount(async () => {
 		const { data } = await authClient.getSession();
@@ -115,16 +143,25 @@
 		<section
 			class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
 		>
-			<div class="flex items-center gap-3">
+							<div class="flex items-center gap-3">
 				<span class="w-10 h-10 rounded-full shrink-0" style="background-color: {active.colour}"></span>
-				<div class="min-w-0">
+				<div class="min-w-0 flex-1">
 					<h1 class="text-[19px] font-semibold tracking-tight text-black dark:text-white truncate">
 						{active.name}
 					</h1>
 					<p class="text-[12px] mt-muted">
-						{active.is_self ? 'Your own chart' : 'A profile you track'}
+						{active.is_self ? 'Your chart' : 'A profile you track'}
 					</p>
 				</div>
+				{#if isOwner}
+					<button
+						type="button"
+						class="-mr-2 flex h-11 shrink-0 items-center gap-1 rounded-full px-2 text-[14px] font-medium text-accent"
+						onclick={() => ui.editProfile(active.id)}
+					>
+						<Icon name="edit" size={16} /> Edit
+					</button>
+				{/if}
 			</div>
 		</section>
 
@@ -144,7 +181,7 @@
 					{formatShareCode(active.share_code)}
 				</p>
 				<p class="mt-1 text-[12px] mt-muted">
-					Someone you trust can use this code to join the profile. They start as a viewer.
+					Anyone with this code can join this profile as a viewer.
 				</p>
 
 				<div class="mt-4 flex gap-2">
@@ -166,7 +203,7 @@
 				</div>
 
 				<p class="mt-3 text-[11px] mt-muted">
-					A new code replaces the old one at once. Anyone with the old code loses it.
+					A new code cancels the old one. The old code stops working.
 				</p>
 			</section>
 
@@ -196,7 +233,7 @@
 								{/if}
 							</div>
 							{#if member.role === 'owner'}
-								<span class="text-[12px] font-medium text-black/50 dark:text-white/55">Owns</span>
+								<span class="text-[12px] font-medium text-black/50 dark:text-white/55">Owner</span>
 							{/if}
 						</div>
 
@@ -229,7 +266,7 @@
 						{/if}
 					</div>
 				{:else}
-					<p class="px-5 pb-4 text-[13px] mt-muted">No members yet.</p>
+					<p class="px-5 pb-4 text-[13px] mt-muted">No one else has joined yet.</p>
 				{/each}
 
 				{#if actionError}
@@ -250,7 +287,7 @@
 	{:else}
 		<div class="px-2 py-10 text-center">
 			<p class="text-[15px] font-medium text-black dark:text-white">No profile selected</p>
-			<p class="mt-1 text-[13px] mt-muted">Pick or make a profile from the top bar.</p>
+			<p class="mt-1 text-[13px] mt-muted">Pick a profile from the top bar.</p>
 		</div>
 	{/if}
 </div>
@@ -273,7 +310,7 @@
 					Remove {removing.name}?
 				</h2>
 				<p class="mt-2 text-[13px] mt-muted">
-					{removing.name} loses access to this profile at once, on every device.
+					{removing.name} loses access at once, on every device.
 				</p>
 			</div>
 

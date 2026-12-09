@@ -20,6 +20,8 @@ class UiState {
 	nav = $state<NavConfig | null>(null);
 	/** The join sheet opens from the switcher or from Home. */
 	joinOpen = $state(false);
+	/** The profile whose name and colour is open for editing, or null. */
+	editProfileId = $state<string | null>(null);
 	#token = 0;
 
 	openJoin() {
@@ -28,6 +30,14 @@ class UiState {
 
 	closeJoin() {
 		this.joinOpen = false;
+	}
+
+	editProfile(id: string) {
+		this.editProfileId = id;
+	}
+
+	closeEdit() {
+		this.editProfileId = null;
 	}
 
 	set(nav: NavConfig): () => void {

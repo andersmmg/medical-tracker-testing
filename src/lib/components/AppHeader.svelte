@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Navbar } from 'konsta/svelte';
 	import type { NavConfig } from '$lib/stores/ui.svelte.ts';
 	import Icon from './Icon.svelte';
 
@@ -38,11 +39,9 @@
 	}
 </script>
 
-<header
-	class="z-20 shrink-0 border-b border-black/[0.06] bg-[#f7f7f5] dark:border-white/[0.07] dark:bg-[#121413]"
->
+<Navbar class="mt-navbar" innerClass="mt-navbar-inner">
 	{#if searching}
-		<div class="mx-auto flex h-[var(--header-h)] w-full max-w-2xl items-center gap-1 px-4 lg:max-w-3xl">
+		<div class="mx-auto flex h-full w-full max-w-2xl items-center gap-1 px-4 lg:max-w-3xl">
 			<label
 				class="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-black/[0.05] px-3 dark:bg-white/[0.08]"
 			>
@@ -72,12 +71,12 @@
 		</div>
 	{:else}
 		<div
-			class="mx-auto grid h-[var(--header-h)] w-full max-w-2xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 lg:max-w-3xl"
+			class="mx-auto grid h-full w-full max-w-2xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 lg:max-w-3xl"
 		>
 			<div class="flex min-w-0 items-center">
 				{#if nav?.back}
 					<button
-						class="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-accent active:bg-black/[0.05] text-accent dark:active:bg-white/[0.08]"
+						class="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-accent active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 						onclick={onBack}
 						aria-label="Back"
 					>
@@ -108,7 +107,7 @@
 			</div>
 
 			<h1
-				class="max-w-[52vw] truncate text-center text-[15px] font-semibold tracking-tight text-black dark:text-white"
+				class="mt-header-title max-w-[52vw] truncate text-center text-[15px] font-semibold tracking-tight text-black dark:text-white"
 			>
 				{title}
 			</h1>
@@ -116,7 +115,7 @@
 			<div class="flex min-w-0 items-center justify-end">
 				{#if nav?.actionLabel}
 					<button
-						class="-mr-1 h-11 px-2 text-[15px] font-semibold text-accent disabled:opacity-40 text-accent"
+						class="-mr-1 h-11 px-2 text-[15px] font-semibold text-accent disabled:opacity-40"
 						onclick={() => nav?.action?.()}
 						disabled={nav.actionBusy}
 					>
@@ -145,4 +144,4 @@
 			</div>
 		</div>
 	{/if}
-</header>
+</Navbar>

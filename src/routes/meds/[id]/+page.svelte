@@ -117,7 +117,7 @@
 	<EmptyState
 		icon="meds"
 		title="Medication not found"
-		text="It may belong to a different profile."
+		text="It may be in another profile. Switch profile to look."
 	/>
 {:else}
 	<div class="px-4 space-y-4">
@@ -217,7 +217,7 @@
 			</div>
 
 			{#if history.length === 0}
-				<p class="px-1 py-2 text-[13px] mt-muted">No changes recorded yet.</p>
+				<p class="px-1 py-2 text-[13px] mt-muted">No changes yet.</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each history as change (change.id)}

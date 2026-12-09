@@ -140,7 +140,7 @@
 	<EmptyState
 		icon="doctors"
 		title="Doctor not found"
-		text="It may belong to a different profile."
+		text="This doctor is not in this profile."
 	/>
 {:else}
 	<div class="px-4 space-y-4">
@@ -357,7 +357,7 @@
 					{doctor.archived ? 'Restore doctor' : 'Archive doctor'}
 				</button>
 				<p class="mt-2 text-[11px] mt-muted text-center">
-					Archived doctors keep their visits but are not offered for new ones.
+					Archived doctors keep their visits. New visits do not list them.
 				</p>
 			</div>
 		{/if}

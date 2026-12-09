@@ -156,7 +156,7 @@
 	<EmptyState
 		icon="concerns"
 		title="Concern not found"
-		text="It may belong to a different profile."
+		text="It may be in another profile. Switch profile to look."
 	/>
 {:else}
 	<div class="px-4 space-y-4">
@@ -253,14 +253,14 @@
 
 		<div>
 			<div class="flex items-center justify-between px-1 pb-2">
-				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Story</p>
+				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Entries</p>
 				<p class="text-[12px] mt-muted">
 					{story.length} {story.length === 1 ? 'entry' : 'entries'}
 				</p>
 			</div>
 
 			{#if story.length === 0}
-				<p class="px-1 pb-2 text-[13px] mt-muted">No entries yet. The first one starts the story.</p>
+				<p class="px-1 pb-2 text-[13px] mt-muted">No entries yet. Add the first one.</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each story as entry (entry.id)}

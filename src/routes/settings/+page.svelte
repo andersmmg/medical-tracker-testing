@@ -1,11 +1,13 @@
 <script lang="ts">
+	import Card from '$lib/components/Card.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import AppButton from '$lib/components/AppButton.svelte';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ACCENTS, HOME_TAB, settings, TABS, type TabHref } from '$lib/stores/settings.svelte.ts';
 	import { update } from '$lib/stores/update.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { APP_VERSION, BUILD_COMMIT, BUILD_TIME, formatBuildTime } from '$lib/version.ts';
+	import { Segmented, SegmentedButton } from 'konsta/svelte';
 	import { onMount } from 'svelte';
 
 	onMount(() => ui.set({ title: 'Settings', back: '/' }));
@@ -31,14 +33,6 @@
 		{ key: 'right-2', label: 'Far right', href: chosen[2].href }
 	]);
 
-	function segmentClass(active: boolean): string {
-		return `h-9 rounded-lg text-[13px] font-medium transition-colors ${
-			active
-				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
-				: 'text-black/55 dark:text-white/60'
-		}`;
-	}
-
 	function pick(slot: number, event: Event) {
 		const href = (event.currentTarget as HTMLSelectElement).value as TabHref;
 		settings.setTab(slot, href);
@@ -48,30 +42,30 @@
 <div class="px-4 pb-8 space-y-6">
 	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Theme</p>
-		<div class="{CARD_CLASS} p-4">
-			<div class="grid grid-cols-3 gap-1 rounded-xl bg-black/[0.04] p-1 dark:bg-white/[0.06]">
+		<Card class="p-4">
+			<Segmented strong class="mt-seg">
 				{#each themes as option (option.value)}
-					<button
-						type="button"
-						class={segmentClass(settings.theme === option.value)}
+					<SegmentedButton
+						class="mt-seg-btn"
+						active={settings.theme === option.value}
 						aria-pressed={settings.theme === option.value}
 						onclick={() => settings.setTheme(option.value)}
 					>
 						{option.label}
-					</button>
+					</SegmentedButton>
 				{/each}
-			</div>
+			</Segmented>
 			<p class="mt-3 text-[12px] mt-muted">
 				{settings.theme === 'system'
-					? 'Follows the phone.'
+					? 'Follows your phone.'
 					: `Always ${settings.theme === 'dark' ? 'dark' : 'light'}.`}
 			</p>
-		</div>
+		</Card>
 	</section>
 
 	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Accent</p>
-		<div class="{CARD_CLASS} p-4">
+		<Card class="p-4">
 			<div class="flex flex-wrap gap-3">
 				{#each ACCENTS as accent (accent.key)}
 					<button
@@ -92,39 +86,39 @@
 				{/each}
 			</div>
 			<p class="mt-3 text-[12px] mt-muted">
-				Used for buttons, the active tab, links and highlights.
+				Colours buttons, the active tab, links and highlights.
 			</p>
-		</div>
+		</Card>
 	</section>
 
 	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 			Component style
 		</p>
-		<div class="{CARD_CLASS} p-4">
-			<div class="grid grid-cols-3 gap-1 rounded-xl bg-black/[0.04] p-1 dark:bg-white/[0.06]">
+		<Card class="p-4">
+			<Segmented strong class="mt-seg">
 				{#each styles as option (option.value)}
-					<button
-						type="button"
-						class={segmentClass(settings.style === option.value)}
+					<SegmentedButton
+						class="mt-seg-btn"
+						active={settings.style === option.value}
 						aria-pressed={settings.style === option.value}
 						onclick={() => settings.setStyle(option.value)}
 					>
 						{option.label}
-					</button>
+					</SegmentedButton>
 				{/each}
-			</div>
+			</Segmented>
 			<p class="mt-3 text-[12px] mt-muted">
-				The page reloads once when this changes. The choice is kept.
+				The app reloads once when this changes. Your choice stays.
 			</p>
-		</div>
+		</Card>
 	</section>
 
 	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 			Tab bar
 		</p>
-		<div class="{CARD_CLASS} p-4">
+		<Card class="p-4">
 			<div
 				class="grid grid-cols-5 rounded-xl bg-black/[0.035] py-2 dark:bg-white/[0.05]"
 				aria-hidden="true"
@@ -174,33 +168,33 @@
 				{/each}
 			</div>
 			<p class="mt-3 text-[12px] mt-muted">
-				Home stays on the left and Add stays in the middle. A tab that is not in the bar is still
-				reachable from Home and from Add.
+				Home stays on the left. Add stays in the middle. Home and Add still reach every tab.
 			</p>
 			{#if !appState.canEdit}
-				<p class="mt-2 text-[12px] mt-muted">A viewer has no Add button.</p>
+				<p class="mt-2 text-[12px] mt-muted">Viewers have no Add button.</p>
 			{/if}
-		</div>
+		</Card>
 	</section>
 
 	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Updates</p>
-		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<div class="px-4 py-3.5">
 				<div class="flex items-center justify-between gap-3">
 					<p class="text-[14px] font-medium text-black dark:text-white">Check for updates</p>
-					<button
-						class="h-9 shrink-0 rounded-full bg-black/[0.05] px-3.5 text-[13px] font-medium text-black disabled:opacity-50 dark:bg-white/[0.08] dark:text-white"
+					<AppButton
+						variant="plain"
+						class="h-9! px-3.5! text-[13px]!"
 						onclick={() => void update.check()}
 						disabled={update.result === 'checking'}
 					>
 						{update.result === 'checking' ? 'Checking…' : 'Check'}
-					</button>
+					</AppButton>
 				</div>
 				<p class="mt-1 text-[12px] mt-muted">
-					On this device: {APP_VERSION} · {BUILD_COMMIT}
+					This device: {APP_VERSION} · {BUILD_COMMIT}
 				</p>
-				<p class="text-[12px] mt-muted">Latest found: {update.latestLabel}</p>
+				<p class="text-[12px] mt-muted">Newest build: {update.latestLabel}</p>
 				<p class="text-[12px] mt-muted">{update.resultLabel}</p>
 			</div>
 			<button
@@ -209,16 +203,16 @@
 			>
 				<span>
 					<span class="block text-[14px] font-medium text-black dark:text-white">Reload app</span>
-					<span class="block text-[12px] mt-muted">Opens the app again from the start.</span>
+					<span class="block text-[12px] mt-muted">Starts the app again.</span>
 				</span>
 				<span class="text-black/25 dark:text-white/30"><Icon name="refresh" size={17} /></span>
 			</button>
-		</div>
+		</Card>
 	</section>
 
 	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">About</p>
-		<div class="{CARD_CLASS} px-4 py-3.5">
+		<Card class="px-4 py-3.5">
 			<div class="flex items-center justify-between gap-3">
 				<p class="text-[14px] font-medium text-black dark:text-white">Medical Tracker</p>
 				<p class="text-[13px] mt-code mt-muted">{APP_VERSION}</p>
@@ -226,6 +220,6 @@
 			<p class="mt-1 text-[12px] mt-muted">
 				Version {APP_VERSION} · build {BUILD_COMMIT} · {formatBuildTime(BUILD_TIME)}
 			</p>
-		</div>
+		</Card>
 	</section>
 </div>

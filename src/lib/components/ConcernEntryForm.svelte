@@ -124,7 +124,7 @@
 		</section>
 
 		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<Field label="A line" bind:value={note} placeholder="Worse after walking." />
+			<Field label="Note" bind:value={note} placeholder="Worse after walking." />
 			<Field label="Date" type="date" bind:value={date} hint="Optional." />
 		</section>
 
@@ -133,7 +133,7 @@
 		{/if}
 
 		<p class="px-1 text-[12px] mt-muted flex items-center gap-1.5">
-			<Icon name="note" size={13} /> Entries are kept. You cannot edit or delete one.
+			<Icon name="note" size={13} /> Entries stay. You cannot edit or delete one.
 		</p>
 	</form>
 {/if}
