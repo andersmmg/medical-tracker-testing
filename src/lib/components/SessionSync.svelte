@@ -4,6 +4,7 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
+	import { heal as healPush } from '$lib/reminders.ts';
 	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { settings } from '$lib/stores/settings.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -25,6 +26,11 @@ import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 
 	// The name and email on screen come from the device, so an offline start
 	// shows them at once. The session call below only refreshes them.
+	onMount(() => {
+		// A saved reminder must have a live subscription on this phone.
+		void healPush().catch(() => undefined);
+	});
+
 	onMount(async () => {
 		const saved = readIdentity();
 		if (saved) appState.accountId = saved.accountId;

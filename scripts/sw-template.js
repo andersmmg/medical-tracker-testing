@@ -12,6 +12,31 @@ const VERSION = '__VERSION__';
 const CACHE = 'medical-tracker-v2-' + BUILD;
 const SHELL = '/';
 const PRECACHE = __PRECACHE__;
+// Where the worker records that a push reached this phone, for the page to read.
+const ARRIVAL_CACHE = 'mt-push-arrival';
+const ARRIVAL_KEY = '/__push-arrival';
+
+async function writeArrival(entry) {
+	try {
+		const cache = await caches.open(ARRIVAL_CACHE);
+		await cache.put(
+			ARRIVAL_KEY,
+			new Response(JSON.stringify(entry), { headers: { 'content-type': 'application/json' } })
+		);
+	} catch (error) {
+		console.warn('push: could not write the arrival record', error);
+	}
+}
+
+function keyBytes(base64) {
+	const padded = (base64 + '='.repeat((4 - (base64.length % 4)) % 4))
+		.replace(/-/g, '+')
+		.replace(/_/g, '/');
+	const raw = atob(padded);
+	const bytes = new Uint8Array(raw.length);
+	for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+	return bytes;
+}
 
 /** Look only in this build's cache, never in a cache of another build. */
 async function cached(path) {
@@ -44,7 +69,12 @@ self.addEventListener('activate', (event) => {
 		caches
 			.keys()
 			.then((keys) =>
-				Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
+				Promise.all(
+					keys
+						// The arrival record outlives a build: it is a fact about the phone.
+						.filter((key) => key !== CACHE && key !== ARRIVAL_CACHE)
+						.map((key) => caches.delete(key))
+				)
 			)
 			.then(() => self.clients.claim())
 	);
@@ -53,19 +83,31 @@ self.addEventListener('activate', (event) => {
 // The daily reminder. The text comes from the push payload, so the server can
 // change it without a new worker.
 self.addEventListener('push', (event) => {
-	let data = {};
-	try {
-		data = event.data ? event.data.json() : {};
-	} catch {
-		data = { body: event.data ? event.data.text() : '' };
-	}
 	event.waitUntil(
-		self.registration.showNotification(data.title || 'Medical Tracker', {
-			body: data.body || '',
-			icon: '/icons/apple-touch-icon.png',
-			badge: '/icons/apple-touch-icon.png',
-			data: { url: data.url || '/' }
-		})
+		(async () => {
+			let data = {};
+			try {
+				data = event.data ? event.data.json() : {};
+			} catch {
+				data = { body: event.data ? event.data.text() : '' };
+			}
+			const title = data.title || 'Medical Tracker';
+			const body = data.body || '';
+			try {
+				await self.registration.showNotification(title, {
+					body,
+					icon: '/icons/apple-touch-icon.png',
+					badge: '/icons/icon-192.png',
+					// One reminder at a time: a second push replaces the first.
+					tag: 'mt-reminder',
+					renotify: false,
+					data: { url: data.url || '/' }
+				});
+				await writeArrival({ at: Date.now(), ok: true, title });
+			} catch (error) {
+				await writeArrival({ at: Date.now(), ok: false, reason: String(error) });
+			}
+		})()
 	);
 });
 
@@ -83,6 +125,39 @@ self.addEventListener('notificationclick', (event) => {
 				return;
 			}
 			await self.clients.openWindow(url);
+		})()
+	);
+});
+
+// The browser may rotate a subscription on its own. Save the new one, with the
+// time the server already holds, so the daily push keeps a live address.
+self.addEventListener('pushsubscriptionchange', (event) => {
+	event.waitUntil(
+		(async () => {
+			try {
+				const response = await fetch('/api/reminders', { credentials: 'include' });
+				if (!response.ok) return;
+				const data = await response.json();
+				if (!data?.publicKey || !data?.reminder) return;
+				const subscription =
+					event.newSubscription ??
+					(await self.registration.pushManager.subscribe({
+						userVisibleOnly: true,
+						applicationServerKey: keyBytes(data.publicKey)
+					}));
+				await fetch('/api/reminders', {
+					method: 'POST',
+					credentials: 'include',
+					headers: { 'content-type': 'application/json' },
+					body: JSON.stringify({
+						subscription: subscription.toJSON(),
+						time: data.reminder.time,
+						timezone: data.reminder.timezone
+					})
+				});
+			} catch (error) {
+				console.warn('push: could not renew the subscription', error);
+			}
 		})()
 	);
 });

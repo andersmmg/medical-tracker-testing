@@ -86,9 +86,18 @@ export function publicKey(): string | null {
 	}
 }
 
-export function getReminder(accountId: string): { time: string; timezone: string } | null {
+export function getReminder(
+	accountId: string
+): { time: string; timezone: string; endpoint: string } | null {
 	const reminder = load()[accountId];
-	return reminder ? { time: reminder.time, timezone: reminder.timezone } : null;
+	return reminder
+		? {
+				time: reminder.time,
+				timezone: reminder.timezone,
+				// The phone compares this to spot a subscription that went stale.
+				endpoint: reminder.subscription.endpoint
+			}
+		: null;
 }
 
 export function saveReminder(accountId: string, reminder: Reminder): void {
@@ -121,19 +130,29 @@ export function hasSubscription(value: unknown): value is Subscription {
 	);
 }
 
+/**
+ * High urgency and a one day life: the push service must not park the message
+ * until the phone next wakes on its own. Every send logs its status.
+ */
+const PUSH_OPTIONS = { TTL: 24 * 60 * 60, urgency: 'high' as const };
+
 /** One push. A subscription the service reports as gone is dropped. */
 async function send(accountId: string, subscription: Subscription, payload: object): Promise<boolean> {
+	const at = new Date().toISOString();
 	try {
 		vapid();
-		await sendNotification(subscription, JSON.stringify(payload));
+		const result = await sendNotification(subscription, JSON.stringify(payload), PUSH_OPTIONS);
+		console.log(
+			`reminders: push ${at} ${result.statusCode} ${String(result.body ?? '').slice(0, 200)}`
+		);
 		return true;
 	} catch (error) {
-		const status = (error as { statusCode?: number }).statusCode;
-		if (status === 404 || status === 410) {
-			removeReminder(accountId);
-		} else {
-			console.error('reminders: push failed', status ?? String(error));
-		}
+		const failure = error as { statusCode?: number; body?: string };
+		const status = failure.statusCode;
+		console.error(
+			`reminders: push ${at} failed ${status ?? 'no status'} ${String(failure.body ?? String(error)).slice(0, 200)}`
+		);
+		if (status === 404 || status === 410) removeReminder(accountId);
 		return false;
 	}
 }

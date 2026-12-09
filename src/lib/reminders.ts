@@ -62,3 +62,62 @@ export async function unsubscribe(subscription: PushSubscription | null): Promis
 	const current = subscription ?? (await currentSubscription());
 	await current?.unsubscribe().catch(() => undefined);
 }
+
+export type SavedReminder = { time: string; timezone: string; endpoint: string };
+
+/** The saved reminder and key, from the server. Null when offline. */
+export async function readSaved(): Promise<{
+	publicKey: string | null;
+	reminder: SavedReminder | null;
+} | null> {
+	try {
+		const response = await fetch('/api/reminders');
+		if (!response.ok) return null;
+		return (await response.json()) as { publicKey: string | null; reminder: SavedReminder | null };
+	} catch {
+		return null;
+	}
+}
+
+async function save(subscription: PushSubscription, time: string, timezone: string): Promise<void> {
+	try {
+		await fetch('/api/reminders', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ subscription: subscription.toJSON(), time, timezone })
+		});
+	} catch {
+		// Offline: the next start tries again.
+	}
+}
+
+/**
+ * One live subscription on the phone, matching the saved one. Called every time
+ * the app opens with the reminder on, so a rotated or dropped subscription is
+ * replaced instead of sitting there quietly.
+ */
+let healing: Promise<PushSubscription | null> | null = null;
+
+export function heal(): Promise<PushSubscription | null> {
+	// The start-up check and a Settings visit may ask at the same time.
+	healing ??= repair().finally(() => {
+		healing = null;
+	});
+	return healing;
+}
+
+async function repair(): Promise<PushSubscription | null> {
+	if (typeof window === 'undefined' || pushSupport() !== 'ok') return null;
+	if (!('Notification' in window) || Notification.permission !== 'granted') return null;
+	const saved = await readSaved();
+	if (!saved?.reminder) return null;
+	const { time, timezone, endpoint } = saved.reminder;
+
+	const current = await currentSubscription();
+	if (current && current.endpoint === endpoint) return current;
+	if (current) await current.unsubscribe().catch(() => undefined);
+	if (!saved.publicKey) return null;
+	const fresh = await subscribe(saved.publicKey);
+	await save(fresh, time, timezone);
+	return fresh;
+}

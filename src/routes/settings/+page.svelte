@@ -10,12 +10,13 @@
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { APP_VERSION, BUILD_COMMIT, BUILD_TIME, formatBuildTime } from '$lib/version.ts';
 	import {
-	currentSubscription,
+	heal as healPush,
 	localTimezone,
 	pushSupport,
 	subscribe as subscribePush,
 	unsubscribe as unsubscribePush
 } from '$lib/reminders.ts';
+	import { readArrival } from '$lib/push-arrival.ts';
 import { Segmented, SegmentedButton } from 'konsta/svelte';
 import { onMount } from 'svelte';
 
@@ -30,6 +31,8 @@ import { onMount } from 'svelte';
 	let reminderBusy = $state(false);
 	let reminderTest = $state<'idle' | 'sending' | 'sent' | 'failed'>('idle');
 	let push: PushSubscription | null = null;
+	/** When a push last reached this phone, from the worker's record. */
+	let arrival = $state<{ at: number; ok: boolean } | null>(null);
 
 	const reasonText = $derived(
 		reminderReason === 'install'
@@ -42,6 +45,37 @@ import { onMount } from 'svelte';
 						? strings.reminders.saveFailed
 						: ''
 	);
+	const arrivalText = $derived(
+		!arrival
+			? strings.reminders.noArrival
+			: arrival.ok
+				? strings.reminders.lastReceived(arrivalLabel(arrival.at))
+				: strings.reminders.lastFailed(arrivalLabel(arrival.at))
+	);
+
+	function arrivalLabel(at: number): string {
+		return new Intl.DateTimeFormat(undefined, {
+			day: 'numeric',
+			month: 'short',
+			hour: '2-digit',
+			minute: '2-digit'
+		}).format(new Date(at));
+	}
+
+	async function refreshArrival() {
+		const record = await readArrival();
+		// A record with no time is not a record.
+		arrival = record ? { at: record.at, ok: record.ok } : null;
+	}
+
+	/** Watch for a push that the worker may show a few seconds from now. */
+	async function watchArrival() {
+		for (let i = 0; i < 8; i += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 1500));
+			await refreshArrival();
+		}
+	}
+
 	const testText = $derived(
 		reminderTest === 'sent'
 			? strings.reminders.testSent
@@ -66,14 +100,26 @@ import { onMount } from 'svelte';
 				if (Notification.permission === 'denied') reminderReason = 'denied';
 				return;
 			}
-			push = await currentSubscription();
+			// No subscription, or a stale one, is replaced here and saved.
+			push = await healPush();
 			reminderOn = !!push;
 		} catch {
 			// The card stays off; the switch explains nothing until it is used.
 		}
 	}
 
-	onMount(() => void loadReminder());
+	onMount(() => {
+		void loadReminder();
+		void refreshArrival();
+	});
+
+	onMount(() => {
+		const onVisible = () => {
+			if (document.visibilityState === 'visible') void refreshArrival();
+		};
+		document.addEventListener('visibilitychange', onVisible);
+		return () => document.removeEventListener('visibilitychange', onVisible);
+	});
 
 	// The primary profile is never in the list: it shows the others.
 	const others = $derived(
@@ -150,6 +196,8 @@ import { onMount } from 'svelte';
 		} catch {
 			reminderTest = 'failed';
 		}
+		// The arrival line tells whether the notification really reached the phone.
+		void watchArrival();
 	}
 
 	const themes = [
@@ -448,6 +496,7 @@ import { onMount } from 'svelte';
 							{reminderTest === 'sending' ? strings.reminders.sending : strings.reminders.test}
 						</AppButton>
 					</div>
+					<p class="mt-2 text-[12px] mt-muted">{arrivalText}</p>
 				</div>
 			{/if}
 
