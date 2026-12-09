@@ -1,0 +1,107 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import EmptyState from '$lib/components/EmptyState.svelte';
+	import Icon from '$lib/components/Icon.svelte';
+	import { byName, CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui';
+	import { appState } from '$lib/stores/app.svelte';
+	import { app } from '$lib/jazz.generated';
+	import { QuerySubscription } from 'jazz-tools/svelte';
+
+	const doctors = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.doctors.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+
+	let showArchived = $state(false);
+
+	const rows = $derived(doctors.current);
+	const active = $derived((rows ?? []).filter((d) => !d.archived).sort(byName));
+	const archived = $derived((rows ?? []).filter((d) => d.archived).sort(byName));
+</script>
+
+<div class="flex items-end justify-between gap-3 px-4 pt-4 pb-2">
+	<p class="text-[13px] mt-muted">
+		{#if rows === undefined}Loading…{:else}{active.length}
+			{active.length === 1 ? 'doctor' : 'doctors'}{/if}
+	</p>
+	{#if appState.canEdit}
+		<a
+			href="/doctors/new"
+			class="inline-flex items-center gap-1 h-9 px-3.5 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
+		>
+			<Icon name="plus" size={16} /> New doctor
+		</a>
+	{/if}
+</div>
+
+{#if rows === undefined}
+	<p class="px-4 py-10 text-center text-[14px] mt-muted">Loading doctors…</p>
+{:else if active.length === 0 && archived.length === 0}
+	<EmptyState
+		icon="doctors"
+		title="Nothing here yet"
+		text={appState.canEdit
+			? 'Add the people and clinics in this chart. Every visit links to one.'
+			: 'No doctors have been added to this profile.'}
+	/>
+{:else}
+	<div class="px-4">
+		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			{#each active as doctor (doctor.id)}
+				<a href="/doctors/{doctor.id}" class={ROW_CLASS}>
+					<span
+						class="w-9 h-9 rounded-full shrink-0 bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center text-[15px] font-semibold"
+					>
+						{initial(doctor.name)}
+					</span>
+					<span class="min-w-0 flex-1">
+						<span class="block text-[15px] font-medium text-black dark:text-white truncate">
+							{doctor.name}
+						</span>
+						{#if doctor.specialty}
+							<span class="block text-[12px] mt-muted truncate">{doctor.specialty}</span>
+						{/if}
+					</span>
+					<span class="text-black/20 dark:text-white/25 shrink-0">
+						<Icon name="chevron-right" size={18} />
+					</span>
+				</a>
+			{/each}
+			{#if active.length === 0}
+				<p class="px-4 py-5 text-[14px] mt-muted">No active doctors.</p>
+			{/if}
+		</div>
+
+		{#if archived.length > 0}
+			<button
+				class="mt-3 w-full text-center text-[13px] mt-muted py-2"
+				onclick={() => (showArchived = !showArchived)}
+			>
+				{showArchived ? 'Hide' : 'Show'} archived ({archived.length})
+			</button>
+
+			{#if showArchived}
+				<div
+					class="mt-1 {CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07] opacity-70"
+				>
+					{#each archived as doctor (doctor.id)}
+						<a href="/doctors/{doctor.id}" class={ROW_CLASS}>
+							<span
+								class="w-9 h-9 rounded-full shrink-0 bg-black/[0.05] dark:bg-white/[0.08] text-black/45 dark:text-white/50 flex items-center justify-center text-[15px] font-semibold"
+							>
+								{initial(doctor.name)}
+							</span>
+							<span class="min-w-0 flex-1">
+								<span class="block text-[15px] font-medium text-black dark:text-white truncate">
+									{doctor.name}
+								</span>
+								<span class="block text-[12px] mt-muted">Archived</span>
+							</span>
+						</a>
+					{/each}
+				</div>
+			{/if}
+		{/if}
+	</div>
+{/if}

@@ -1,0 +1,239 @@
+import { schema as s } from 'jazz-tools';
+import { tables as authTables, permissions as authPermissions } from './schema-better-auth/schema';
+
+/**
+ * Medical Tracker data model.
+ *
+ * Every chart record carries the profile it belongs to in the same way:
+ *
+ *   profile_id: s.uuid(),
+ *   profile: s.rel('profiles', 'profile_id'),
+ *
+ * and reads inherit the profile's access with `allowedTo.read(row.profile)`.
+ * A profile's members are in `profileMembers`: owner, editor or viewer.
+ * Owners and editors write; viewers only read. Writes cannot use
+ * `allowedTo.update(row.profile)` because profile settings are owner-only, so
+ * they check the member row (and the role) directly.
+ */
+export const schema = s.defineSchema({
+	...authTables,
+
+	profiles: s
+		.table(
+			{
+				name: s.string(),
+				/** Hex colour, for the avatar dot and the off-profile bar. */
+				colour: s.string(),
+				/** Random, readable, 8 characters. Regenerating replaces it. */
+				share_code: s.string(),
+				/** True for the account owner's own chart, false for people they track. */
+				is_self: s.boolean().default(false),
+				/** The Jazz account id that owns this profile. */
+				owner_account_id: s.uuid()
+			},
+			{
+				members: s.reverse('profileMembers', 'profile')
+			}
+		)
+		.indexOnly(['owner_account_id', 'share_code']),
+
+	profileMembers: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				/** The Jazz account id of the member. */
+				member_account_id: s.uuid(),
+				role: s.enum('owner', 'editor', 'viewer')
+			},
+			{
+				profile: s.rel('profiles', 'profile_id')
+			}
+		)
+		.indexOnly(['member_account_id']),
+
+	/** A person or clinic that provides care. Archived doctors keep their history. */
+	doctors: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				name: s.string(),
+				specialty: s.string().optional(),
+				/** Clinic, hospital or practice. */
+				organisation: s.string().optional(),
+				phone: s.string().optional(),
+				email: s.string().optional(),
+				address: s.string().optional(),
+				/** Booking portal or website. */
+				portal_url: s.string().optional(),
+				/** Free text about the practice, such as waiting times. */
+				notes: s.string().optional(),
+				archived: s.boolean().default(false)
+			},
+			{
+				profile: s.rel('profiles', 'profile_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'name']),
+
+	/**
+	 * A prescription as written. This app records the prescription; it does not
+	 * schedule doses. Dosage and frequency are free text, exactly as written.
+	 */
+	medications: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				name: s.string(),
+				strength: s.string().optional(),
+				form: s.enum('tablet', 'capsule', 'liquid', 'inhaler', 'patch', 'injection', 'other'),
+				dosage: s.string(),
+				frequency: s.string(),
+				start_date: s.timestamp().optional(),
+				/** Date only, at local midnight. A past date means the course ended. */
+				end_date: s.timestamp().optional(),
+				prescriber_id: s.uuid().optional(),
+				pharmacy: s.string().optional(),
+				refills_left: s.int().optional(),
+				status: s.enum('active', 'paused', 'stopped'),
+				/** Why the medicine was stopped. Free text. */
+				stop_reason: s.string().optional()
+			},
+			{
+				profile: s.rel('profiles', 'profile_id'),
+				prescriber: s.rel('doctors', 'prescriber_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'name']),
+
+	/**
+	 * One appended event: what changed about a medication, and the visit it came
+	 * from. Rows are added, never edited in place, so the history stays true.
+	 */
+	medicationChanges: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				medication_id: s.uuid(),
+				appointment_id: s.uuid().optional(),
+				kind: s.enum('started', 'stopped', 'dose_changed', 'refilled', 'discussed', 'side_effect'),
+				/** The new dosage or frequency text, when there is one. */
+				change_text: s.string().optional(),
+				note: s.string().optional(),
+				/** Date only, at local midnight. */
+				occurred_on: s.timestamp()
+			},
+			{
+				profile: s.rel('profiles', 'profile_id'),
+				medication: s.rel('medications', 'medication_id'),
+				appointment: s.rel('appointments', 'appointment_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'occurred_on']),
+
+	/** A visit, past or future. */
+	appointments: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				doctor_id: s.uuid(),
+				/** Local date and time of the visit, stored as an instant. */
+				starts_at: s.timestamp(),
+				duration_minutes: s.int().optional(),
+				kind: s.enum('in_person', 'video', 'phone'),
+				reason: s.string(),
+				status: s.enum('upcoming', 'done', 'cancelled', 'no_show'),
+				notes: s.string().optional(),
+				/** A date only, stored at local midnight. */
+				follow_up_on: s.timestamp().optional()
+			},
+			{
+				profile: s.rel('profiles', 'profile_id'),
+				doctor: s.rel('doctors', 'doctor_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'starts_at'])
+});
+
+const { definePermissions, session, anyOf, exists, allowedTo } = schema;
+
+const isProfileOwner = { owner_account_id: session.user };
+
+/** Any member of the profile, in any role. */
+const isProfileMember = (profileId: s.Uuid) =>
+	exists.profileMembers({
+		profile_id: profileId,
+		member_account_id: session.user
+	});
+
+/** The owner and editors write chart records. Viewers do not. */
+const canWriteChart = (profileId: s.Uuid) =>
+	exists.profileMembers({
+		profile_id: profileId,
+		member_account_id: session.user,
+		role: ['owner', 'editor']
+	});
+
+export const permissions = definePermissions({
+	// Better Auth's tables stay closed to clients. Only `jazz.db` reads them.
+	...authPermissions,
+
+	profiles: {
+		// The owner, or any member (in any role) of this profile.
+		read: (profile) =>
+			anyOf(isProfileOwner, isProfileMember(profile.id)),
+		insert: isProfileOwner,
+		update: isProfileOwner,
+		delete: isProfileOwner
+	},
+
+	profileMembers: {
+		read: (member) =>
+			anyOf(
+				member.profile.where(isProfileOwner),
+				isProfileMember(member.profile_id)
+			),
+		// Only someone who owns the profile adds, changes or removes members.
+		insert: (member) => member.profile.where(isProfileOwner),
+		update: (member) => member.profile.where(isProfileOwner),
+		delete: (member) => member.profile.where(isProfileOwner)
+	},
+
+	doctors: {
+		read: (doctor) => allowedTo.read(doctor.profile),
+		insert: (doctor) => canWriteChart(doctor.profile_id),
+		update: (doctor) => canWriteChart(doctor.profile_id),
+		delete: (doctor) => canWriteChart(doctor.profile_id)
+	},
+
+	appointments: {
+		read: (visit) => allowedTo.read(visit.profile),
+		insert: (visit) => canWriteChart(visit.profile_id),
+		update: (visit) => canWriteChart(visit.profile_id),
+		delete: (visit) => canWriteChart(visit.profile_id)
+	},
+
+	medications: {
+		read: (med) => allowedTo.read(med.profile),
+		insert: (med) => canWriteChart(med.profile_id),
+		update: (med) => canWriteChart(med.profile_id),
+		delete: (med) => canWriteChart(med.profile_id)
+	},
+
+	medicationChanges: {
+		read: (change) => allowedTo.read(change.profile),
+		insert: (change) => canWriteChart(change.profile_id),
+		// Append only: no role can edit or delete a change row.
+		update: (change) =>
+			exists.profileMembers({
+				profile_id: change.profile_id,
+				member_account_id: session.user,
+				role: []
+			}),
+		delete: (change) =>
+			exists.profileMembers({
+				profile_id: change.profile_id,
+				member_account_id: session.user,
+				role: []
+			})
+	}
+});

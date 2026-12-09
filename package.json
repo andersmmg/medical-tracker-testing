@@ -1,0 +1,32 @@
+{
+  "name": "medical-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "svelte-kit sync && vite build",
+    "start": "node build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "jazz:generate": "jazz-tools generate",
+    "auth:generate": "npx --yes @better-auth/cli@1.4.21 generate --config ./auth-generate.ts --output ./src/lib/schema-better-auth/schema.ts --yes"
+  },
+  "dependencies": {
+    "better-auth": "1.7.30",
+    "jazz-napi": "2.0.0-beta.8",
+    "jazz-tools": "2.0.0-beta.8",
+    "konsta": "^5.6.0"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-node": "^5.2.12",
+    "@sveltejs/kit": "^2.22.0",
+    "@sveltejs/vite-plugin-svelte": "^6.0.0",
+    "@tailwindcss/vite": "^4.1.11",
+    "svelte": "^5.36.0",
+    "svelte-check": "^4.2.2",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.0"
+  }
+}

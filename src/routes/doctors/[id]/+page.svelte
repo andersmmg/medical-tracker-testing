@@ -1,0 +1,258 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
+	import EmptyState from '$lib/components/EmptyState.svelte';
+	import Icon from '$lib/components/Icon.svelte';
+	import Saved from '$lib/components/Saved.svelte';
+	import { CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui';
+	import { normaliseUrl, setDoctorArchived } from '$lib/data/doctors';
+	import {
+		formatDate,
+		formatDateTime,
+		relativeDays,
+		VISIT_STATUS_LABELS
+	} from '$lib/dates';
+	import { appState } from '$lib/stores/app.svelte';
+	import { ui } from '$lib/stores/ui.svelte';
+	import { app } from '$lib/jazz.generated';
+	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { onMount } from 'svelte';
+
+	const db = getDb();
+	const id = $derived($page.params.id);
+	let profileIdAtStart: string | null = appState.activeProfileId;
+
+	const doctors = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.doctors.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const appointments = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.appointments.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+
+	const doctor = $derived(doctors.current?.find((row) => row.id === id) ?? null);
+	const visits = $derived((appointments.current ?? []).filter((v) => v.doctor_id === id));
+	const upcoming = $derived(
+		visits
+			.filter((v) => v.status === 'upcoming')
+			.sort((a, b) => a.starts_at.getTime() - b.starts_at.getTime())
+	);
+	const past = $derived(
+		visits
+			.filter((v) => v.status !== 'upcoming')
+			.sort((a, b) => b.starts_at.getTime() - a.starts_at.getTime())
+	);
+	const portal = $derived(doctor?.portal_url ? normaliseUrl(doctor.portal_url) : null);
+
+	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+	function openEdit() {
+		void goto(`/doctors/${id}/edit`);
+	}
+
+	onMount(() => ui.set({ title: 'Doctor', back: '/doctors' }));
+
+	$effect(() => {
+		if (!ui.nav) return;
+		ui.nav.title = doctor?.name ?? 'Doctor';
+		const canEdit = appState.canEdit;
+		ui.nav.actionLabel = canEdit ? 'Edit' : undefined;
+		ui.nav.action = canEdit ? openEdit : undefined;
+	});
+
+	// A profile switch leaves this record behind.
+	$effect(() => {
+		const current = appState.activeProfileId;
+		if (!profileIdAtStart) {
+			profileIdAtStart = current;
+			return;
+		}
+		if (current && current !== profileIdAtStart) void goto('/doctors');
+	});
+
+	function toggleArchive() {
+		if (!doctor) return;
+		setDoctorArchived(db, doctor.id, !doctor.archived);
+		saved = 'saved';
+	}
+</script>
+
+{#if doctors.current === undefined}
+	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading doctor…</p>
+{:else if !doctor}
+	<EmptyState
+		icon="doctors"
+		title="Doctor not found"
+		text="It may belong to a different profile."
+	/>
+{:else}
+	<div class="px-4 pt-4 space-y-4">
+		<section class={CARD_CLASS}>
+			<div class="p-5">
+				<div class="flex items-start gap-3">
+					<span
+						class="w-11 h-11 rounded-full shrink-0 bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center text-[18px] font-semibold"
+					>
+						{initial(doctor.name)}
+					</span>
+					<div class="min-w-0 flex-1">
+						<h1
+							class="text-[20px] leading-tight font-semibold tracking-tight text-black dark:text-white"
+						>
+							{doctor.name}
+						</h1>
+						{#if doctor.specialty}
+							<p class="text-[13px] mt-muted">{doctor.specialty}</p>
+						{/if}
+						{#if doctor.organisation}
+							<p class="text-[13px] mt-muted">{doctor.organisation}</p>
+						{/if}
+					</div>
+					<Saved state={saved} />
+				</div>
+
+				{#if doctor.archived}
+					<p
+						class="mt-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-black/55 dark:text-white/60 bg-black/[0.05] dark:bg-white/[0.08] rounded-full px-2.5 py-1"
+					>
+						<Icon name="archive" size={13} /> Archived
+					</p>
+				{/if}
+
+				{#if doctor.phone || doctor.email || portal}
+					<div class="mt-4 flex gap-2">
+						{#if doctor.phone}
+							<a
+								href="tel:{doctor.phone}"
+								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white"
+							>
+								<Icon name="phone" size={16} /> Call
+							</a>
+						{/if}
+						{#if doctor.email}
+							<a
+								href="mailto:{doctor.email}"
+								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white"
+							>
+								<Icon name="mail" size={16} /> Email
+							</a>
+						{/if}
+						{#if portal}
+							<a
+								href={portal}
+								target="_blank"
+								rel="noreferrer"
+								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white"
+							>
+								<Icon name="globe" size={16} /> Portal
+							</a>
+						{/if}
+					</div>
+				{/if}
+
+				{#if doctor.address}
+					<p class="mt-3 flex gap-2 text-[13px] mt-muted">
+						<span class="shrink-0 mt-[1px]"><Icon name="pin" size={15} /></span>
+						<span class="whitespace-pre-line">{doctor.address}</span>
+					</p>
+				{/if}
+			</div>
+		</section>
+
+		{#if upcoming.length > 0}
+			{@const next = upcoming[0]}
+			<div>
+				<div class="flex items-center justify-between px-1 pb-2">
+					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
+					{#if appState.canEdit && !doctor.archived}
+						<a href="/visits/new?doctor={doctor.id}" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">
+							New visit
+						</a>
+					{/if}
+				</div>
+				<a
+					href="/visits/{next.id}"
+					class="{CARD_CLASS} block p-4 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
+				>
+					<div class="flex items-center justify-between gap-3">
+						<div class="min-w-0">
+							<p class="text-[15px] font-medium text-black dark:text-white">
+								{formatDate(next.starts_at)}
+							</p>
+							<p class="text-[13px] mt-muted truncate">{next.reason}</p>
+						</div>
+						<p class="text-[12px] text-[#2f7d75] dark:text-[#7fbdb4] shrink-0">
+							{relativeDays(next.starts_at)}
+						</p>
+					</div>
+				</a>
+			</div>
+		{:else}
+			<div class="flex items-center justify-between px-1">
+				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
+				{#if appState.canEdit && !doctor.archived}
+					<a href="/visits/new?doctor={doctor.id}" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">
+						New visit
+					</a>
+				{/if}
+			</div>
+		{/if}
+
+		<div>
+			<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+				Past visits
+			</p>
+			{#if past.length === 0}
+				<p class="px-1 py-2 text-[13px] mt-muted">No past visits yet.</p>
+			{:else}
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					{#each past as visit (visit.id)}
+						<a href="/visits/{visit.id}" class={ROW_CLASS}>
+							<span class="min-w-0 flex-1">
+								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
+									{formatDate(visit.starts_at)} · {visit.reason}
+								</span>
+								<span class="block text-[12px] mt-muted">
+									{VISIT_STATUS_LABELS[visit.status]}
+								</span>
+							</span>
+							<span class="text-black/20 dark:text-white/25 shrink-0">
+								<Icon name="chevron-right" size={18} />
+							</span>
+						</a>
+					{/each}
+				</div>
+			{/if}
+		</div>
+
+		{#if doctor.notes}
+			<div>
+				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Practice notes
+				</p>
+				<div class="{CARD_CLASS} p-4">
+					<p class="text-[14px] leading-relaxed text-black dark:text-white whitespace-pre-line">
+						{doctor.notes}
+					</p>
+				</div>
+			</div>
+		{/if}
+
+		{#if appState.canEdit}
+			<div class="pt-2">
+				<button
+					class="w-full h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] text-[15px] font-medium text-black dark:text-white"
+					onclick={toggleArchive}
+				>
+					{doctor.archived ? 'Restore doctor' : 'Archive doctor'}
+				</button>
+				<p class="mt-2 text-[11px] mt-muted text-center">
+					Archived doctors keep their visits but are not offered for new ones.
+				</p>
+			</div>
+		{/if}
+	</div>
+{/if}

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://jazz.tools/schemas/jazz.permissions.v1.json",
+  "$generated": {
+    "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
+    "sha256": "7bf8e441458aba0c2b72fa40a6bac68e47495c3405e928a9d32d1759214abc6e"
+  },
+  "tables": {
+    "appointments": {
+      "read": "allowedTo.read(profile)",
+      "insert": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "update": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "delete": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])"
+    },
+    "better_auth_account": {
+      "read": "false",
+      "insert": "false",
+      "update": "false",
+      "delete": "false"
+    },
+    "better_auth_session": {
+      "read": "false",
+      "insert": "false",
+      "update": "false",
+      "delete": "false"
+    },
+    "better_auth_user": { "read": "false", "insert": "false", "update": "false", "delete": "false" },
+    "better_auth_verification": {
+      "read": "false",
+      "insert": "false",
+      "update": "false",
+      "delete": "false"
+    },
+    "doctors": {
+      "read": "allowedTo.read(profile)",
+      "insert": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "update": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "delete": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])"
+    },
+    "medicationChanges": {
+      "read": "allowedTo.read(profile)",
+      "insert": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "update": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in [])",
+      "delete": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in [])"
+    },
+    "medications": {
+      "read": "allowedTo.read(profile)",
+      "insert": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "update": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "delete": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])"
+    },
+    "profileMembers": {
+      "read": {
+        "anyOf": [
+          "exists profiles(id = this.profile_id, owner_account_id = session.user)",
+          "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user)"
+        ]
+      },
+      "insert": "exists profiles(id = this.profile_id, owner_account_id = session.user)",
+      "update": "exists profiles(id = this.profile_id, owner_account_id = session.user)",
+      "delete": "exists profiles(id = this.profile_id, owner_account_id = session.user)"
+    },
+    "profiles": {
+      "read": {
+        "anyOf": [
+          "owner_account_id = session.user",
+          "exists profileMembers(profile_id = this.id, member_account_id = session.user)"
+        ]
+      },
+      "insert": "owner_account_id = session.user",
+      "update": "owner_account_id = session.user",
+      "delete": "owner_account_id = session.user"
+    }
+  }
+}

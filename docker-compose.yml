@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    ports:
+      - '3000:3000'
+    environment:
+      # Public origin the browser uses. Change it when you serve the app on a domain.
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      # Better Auth's private secret. Set a long random value in production.
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-only-insecure-secret-change-me-000000}
+      # adapter-node's public origin. Set PROTOCOL_HEADER=x-forwarded-proto and
+      # HOST_HEADER=x-forwarded-host only when a TLS proxy sits in front.
+      ORIGIN: ${BETTER_AUTH_URL:-http://localhost:3000}
+      JAZZ_DATA_DIR: /data/jazz
+      PORT: '3000'
+    volumes:
+      # SQLite rows and blob chunks survive restarts and rebuilds.
+      - jazz-data:/data
+    restart: unless-stopped
+
+volumes:
+  jazz-data:

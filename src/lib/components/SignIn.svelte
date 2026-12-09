@@ -1,0 +1,161 @@
+<script lang="ts">
+	import { authClient } from '$lib/auth-client';
+	import { getJazzSession } from 'jazz-tools/svelte';
+	import { Button } from 'konsta/svelte';
+
+	const session = getJazzSession();
+
+	let mode = $state<'signin' | 'signup'>('signin');
+	let name = $state('');
+	let email = $state('');
+	let password = $state('');
+	let busy = $state(false);
+	let error = $state<string | null>(null);
+
+	async function submit(event: SubmitEvent) {
+		event.preventDefault();
+		if (busy) return;
+		busy = true;
+		error = null;
+
+		const cleanEmail = email.trim();
+		try {
+			if (!cleanEmail || !password) throw new Error('Enter your email and password.');
+			if (mode === 'signup' && password.length < 8) {
+				throw new Error('Use at least 8 characters for your password.');
+			}
+
+			const result =
+				mode === 'signin'
+					? await authClient.signIn.email({ email: cleanEmail, password })
+					: await authClient.signUp.email({
+							email: cleanEmail,
+							password,
+							name: name.trim() || cleanEmail.split('@')[0]
+						});
+
+			if (result.error) throw new Error(result.error.message ?? 'That did not work.');
+
+			// The backend now knows this user. Ask Jazz to follow the new session.
+			await session.refresh();
+		} catch (cause) {
+			error = cause instanceof Error ? cause.message : 'Something went wrong. Try again.';
+		} finally {
+			busy = false;
+		}
+	}
+
+	function switchMode(next: 'signin' | 'signup') {
+		mode = next;
+		error = null;
+	}
+</script>
+
+<div class="min-h-screen w-full flex flex-col justify-center px-6 pb-16 pt-safe">
+	<div class="mx-auto w-full max-w-sm">
+		<div class="flex items-center gap-3">
+			<div
+				class="w-12 h-12 rounded-2xl bg-[#2f7d75] text-white flex items-center justify-center shadow-sm"
+			>
+				<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path
+						d="M12 4v16M4 12h16"
+						stroke="currentColor"
+						stroke-width="2.4"
+						stroke-linecap="round"
+					/>
+				</svg>
+			</div>
+			<div>
+				<h1 class="text-[22px] font-semibold tracking-tight text-black dark:text-white">
+					Medical Tracker
+				</h1>
+				<p class="text-[13px] mt-muted">Your health, in one calm place.</p>
+			</div>
+		</div>
+
+		<div class="mt-9">
+			<h2 class="text-[17px] font-semibold text-black dark:text-white">
+				{mode === 'signin' ? 'Welcome back' : 'Create your account'}
+			</h2>
+			<p class="text-[13px] mt-muted mt-1">
+				{mode === 'signin'
+					? 'Sign in to open your charts.'
+					: 'You can add the people you care for next.'}
+			</p>
+		</div>
+
+		<form class="mt-6 space-y-3" onsubmit={submit}>
+			{#if mode === 'signup'}
+				<label class="block">
+					<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Your name</span>
+					<input
+						class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-[#2f7d75] dark:focus:border-[#7fbdb4]"
+						type="text"
+						bind:value={name}
+						autocomplete="name"
+						placeholder="Alex"
+					/>
+				</label>
+			{/if}
+
+			<label class="block">
+				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Email</span>
+				<input
+					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-[#2f7d75] dark:focus:border-[#7fbdb4]"
+					type="email"
+					bind:value={email}
+					autocomplete="email"
+					inputmode="email"
+					placeholder="you@example.com"
+					required
+				/>
+			</label>
+
+			<label class="block">
+				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Password</span>
+				<input
+					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-[#2f7d75] dark:focus:border-[#7fbdb4]"
+					type="password"
+					bind:value={password}
+					autocomplete={mode === 'signin' ? 'current-password' : 'new-password'}
+					placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'}
+					required
+				/>
+			</label>
+
+			{#if error}
+				<p class="text-[13px] text-[#c2564b] px-1" role="alert">{error}</p>
+			{/if}
+
+			<Button
+				large
+				rounded
+				type="submit"
+				class="w-full mt-2"
+				disabled={busy}
+				onClick={() => {}}
+			>
+				{busy ? 'One moment…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+			</Button>
+		</form>
+
+		<p class="mt-6 text-center text-[13px] mt-muted">
+			{#if mode === 'signin'}
+				New here?
+				<button class="text-[#2f7d75] dark:text-[#7fbdb4] font-medium" onclick={() => switchMode('signup')}>
+					Create an account
+				</button>
+			{:else}
+				Already have one?
+				<button class="text-[#2f7d75] dark:text-[#7fbdb4] font-medium" onclick={() => switchMode('signin')}>
+					Sign in
+				</button>
+			{/if}
+		</p>
+
+		<p class="mt-10 text-center text-[11px] mt-muted leading-relaxed">
+			Private by design. Your records stay on your own server.
+		</p>
+	</div>
+</div>

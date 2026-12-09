@@ -1,0 +1,312 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
+	import Field from '$lib/components/Field.svelte';
+	import Icon from '$lib/components/Icon.svelte';
+	import { byName, CARD_CLASS } from '$lib/components/ui';
+	import {
+		createAppointment,
+		updateAppointment,
+		type AppointmentFields
+	} from '$lib/data/appointments';
+	import {
+		combineDateTime,
+		dateInputValue,
+		dateOnly,
+		timeInputValue,
+		VISIT_KIND_LABELS,
+		VISIT_STATUS_LABELS
+	} from '$lib/dates';
+	import type { Appointment, AppointmentStatus } from '$lib/jazz.generated';
+	import { app } from '$lib/jazz.generated';
+	import { appState } from '$lib/stores/app.svelte';
+	import { ui } from '$lib/stores/ui.svelte';
+	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { onMount } from 'svelte';
+
+	let {
+		visit = null,
+		id = null
+	}: { visit?: Appointment | null; id?: string | null } = $props();
+
+	const db = getDb();
+	const editing = $derived(id !== null);
+	const backPath = $derived(editing ? `/visits/${id}` : '/visits');
+	const presetDoctor = $page.url.searchParams.get('doctor') ?? '';
+
+	const doctors = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.doctors.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+
+	const defaultDate = new Date();
+	defaultDate.setSeconds(0, 0);
+	defaultDate.setMinutes(defaultDate.getMinutes() > 30 ? 60 : 30);
+
+	let doctorId = $state(presetDoctor);
+	let date = $state(dateInputValue(defaultDate));
+	let time = $state(timeInputValue(defaultDate));
+	let duration = $state('');
+	let kind = $state<AppointmentFields['kind']>('in_person');
+	let reason = $state('');
+	let status = $state<AppointmentStatus>('upcoming');
+	let notes = $state('');
+	let followUp = $state('');
+	let loaded = $state(false);
+	let error = $state<string | null>(null);
+	let saving = $state(false);
+	let profileIdAtStart: string | null = appState.activeProfileId;
+
+	const options = $derived(
+		(doctors.current ?? [])
+			.filter((d) => !d.archived || d.id === doctorId)
+			.sort(byName)
+	);
+	const hasDoctors = $derived((doctors.current ?? []).some((d) => !d.archived) || !!doctorId);
+
+	onMount(() =>
+		ui.set({
+			title: editing ? 'Edit visit' : 'New visit',
+			back: backPath,
+			actionLabel: 'Save',
+			action: save,
+			hideTabs: true
+		})
+	);
+
+	// The edit route renders at once, then the visit arrives from the local store.
+	$effect(() => {
+		if (!editing) {
+			loaded = true;
+			return;
+		}
+		if (loaded || !visit) return;
+		doctorId = visit.doctor_id;
+		date = dateInputValue(visit.starts_at);
+		time = timeInputValue(visit.starts_at);
+		duration = visit.duration_minutes ? String(visit.duration_minutes) : '';
+		kind = visit.kind;
+		reason = visit.reason;
+		status = visit.status;
+		notes = visit.notes ?? '';
+		followUp = visit.follow_up_on ? dateInputValue(visit.follow_up_on) : '';
+		loaded = true;
+	});
+
+	// One doctor in the chart? Pick it.
+	$effect(() => {
+		if (!loaded || doctorId || options.length !== 1) return;
+		doctorId = options[0].id;
+	});
+
+	$effect(() => {
+		if (ui.nav) ui.nav.actionBusy = saving;
+	});
+
+	// A viewer has no place on this screen.
+	$effect(() => {
+		if (!appState.loading && appState.role && !appState.canEdit) void goto(backPath);
+	});
+
+	// A profile switch in the middle of a form would save to the wrong chart.
+	$effect(() => {
+		const current = appState.activeProfileId;
+		if (!profileIdAtStart) {
+			profileIdAtStart = current;
+			return;
+		}
+		if (current && current !== profileIdAtStart) void goto(backPath);
+	});
+
+	function save() {
+		if (saving || !loaded) return;
+		if (!doctorId) {
+			error = 'Choose a doctor.';
+			return;
+		}
+		const startsAt = combineDateTime(date, time);
+		if (!startsAt) {
+			error = 'Add a date and a time.';
+			return;
+		}
+		if (!reason.trim()) {
+			error = 'Add a reason for the visit.';
+			return;
+		}
+		const minutes = duration.trim() ? Number.parseInt(duration, 10) : null;
+		if (minutes !== null && (!Number.isFinite(minutes) || minutes <= 0)) {
+			error = 'Duration must be a number of minutes.';
+			return;
+		}
+		if (!profileIdAtStart) {
+			error = 'Choose a profile first.';
+			return;
+		}
+
+		const fields: AppointmentFields = {
+			doctor_id: doctorId,
+			starts_at: startsAt,
+			duration_minutes: minutes,
+			kind,
+			reason,
+			status,
+			notes,
+			follow_up_on: followUp ? dateOnly(followUp) : null
+		};
+
+		error = null;
+		saving = true;
+		try {
+			if (editing && id) {
+				updateAppointment(db, id, fields);
+				void goto(`/visits/${id}`);
+			} else {
+				const row = createAppointment(db, profileIdAtStart, fields);
+				void goto(`/visits/${row.id}`);
+			}
+		} catch (cause) {
+			console.error('Could not save the visit', cause);
+			error = 'Could not save. Try again.';
+			saving = false;
+		}
+	}
+
+	function onSubmit(event: SubmitEvent) {
+		event.preventDefault();
+		save();
+	}
+
+	const kinds = [
+		{ value: 'in_person', label: VISIT_KIND_LABELS.in_person },
+		{ value: 'video', label: VISIT_KIND_LABELS.video },
+		{ value: 'phone', label: VISIT_KIND_LABELS.phone }
+	] as const;
+
+	const statuses = [
+		{ value: 'upcoming', label: VISIT_STATUS_LABELS.upcoming },
+		{ value: 'done', label: VISIT_STATUS_LABELS.done },
+		{ value: 'cancelled', label: VISIT_STATUS_LABELS.cancelled },
+		{ value: 'no_show', label: VISIT_STATUS_LABELS.no_show }
+	] as const;
+
+	function segmentClass(active: boolean): string {
+		return `h-9 rounded-lg text-[13px] font-medium transition-colors ${
+			active
+				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
+				: 'text-black/55 dark:text-white/60'
+		}`;
+	}
+</script>
+
+{#if !loaded}
+	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading visit…</p>
+{:else if !editing && doctors.current !== undefined && !hasDoctors}
+	<div class="px-4 pt-6 text-center">
+		<div
+			class="mx-auto w-14 h-14 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] flex items-center justify-center text-black/30 dark:text-white/40"
+		>
+			<Icon name="doctors" size={26} />
+		</div>
+		<p class="mt-4 text-[15px] font-medium text-black dark:text-white">Add a doctor first</p>
+		<p class="mt-1 text-[13px] mt-muted">A visit links to the person or clinic you see.</p>
+		<a
+			href="/doctors/new"
+			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-[#2f7d75] text-white text-[15px] font-medium"
+		>
+			<Icon name="plus" size={17} /> New doctor
+		</a>
+	</div>
+{:else}
+	<form class="px-4 pt-3 pb-8 space-y-4" onsubmit={onSubmit}>
+		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<label class="block px-4 py-3">
+				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Doctor
+				</span>
+				<select
+					class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
+					bind:value={doctorId}
+				>
+					<option value="" disabled>Choose a doctor</option>
+					{#each options as doctor (doctor.id)}
+						<option value={doctor.id} class="bg-white dark:bg-[#1c1f1e]">
+							{doctor.name}{doctor.specialty ? ` · ${doctor.specialty}` : ''}
+						</option>
+					{/each}
+				</select>
+			</label>
+			<Field label="Date" type="date" bind:value={date} required />
+			<Field label="Time" type="time" bind:value={time} required />
+			<Field
+				label="Duration (minutes)"
+				type="number"
+				inputmode="numeric"
+				bind:value={duration}
+				placeholder="30"
+			/>
+			<div class="px-4 py-3">
+				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Kind
+				</span>
+				<div
+					class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
+				>
+					{#each kinds as option (option.value)}
+						<button
+							type="button"
+							class={segmentClass(kind === option.value)}
+							aria-pressed={kind === option.value}
+							onclick={() => (kind = option.value)}
+						>
+							{option.label}
+						</button>
+					{/each}
+				</div>
+			</div>
+		</section>
+
+		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Field
+				label="Reason"
+				bind:value={reason}
+				placeholder="Follow-up on blood test"
+				required
+			/>
+			<div class="px-4 py-3">
+				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Status
+				</span>
+				<div
+					class="mt-2 grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
+				>
+					{#each statuses as option (option.value)}
+						<button
+							type="button"
+							class={segmentClass(status === option.value)}
+							aria-pressed={status === option.value}
+							onclick={() => (status = option.value)}
+						>
+							{option.label}
+						</button>
+					{/each}
+				</div>
+			</div>
+			<Field label="Follow-up date" type="date" bind:value={followUp} hint="Optional." />
+		</section>
+
+		<section class={CARD_CLASS}>
+			<Field
+				label="Notes"
+				multiline
+				rows={8}
+				bind:value={notes}
+				placeholder="What you want to remember or ask."
+			/>
+		</section>
+
+		{#if error}
+			<p class="px-1 text-[13px] text-[#c2564b]" role="alert">{error}</p>
+		{/if}
+	</form>
+{/if}

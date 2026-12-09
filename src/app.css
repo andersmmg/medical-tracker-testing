@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+@import 'konsta/svelte/theme.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--color-brand-primary: #2f7d75;
+	--color-brand-red: #c2564b;
+	--color-brand-amber: #b4791f;
+	--color-brand-slate: #55616b;
+
+	--font-sans:
+		-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	background-color: #f7f7f5;
+	-webkit-tap-highlight-color: transparent;
+	overscroll-behavior-y: none;
+}
+
+html.dark body {
+	background-color: #121413;
+}
+
+/* Small, calm type. Konsta sets sizes; these only soften the edges. */
+.mt-muted {
+	color: #6b7378;
+}
+
+html.dark .mt-muted {
+	color: #9aa3a8;
+}
+
+.mt-code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	letter-spacing: 0.08em;
+}

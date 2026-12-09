@@ -1,0 +1,187 @@
+# Medical Tracker
+
+A calm, private health tracker for a family. Phase 0 is the shell: accounts, profiles and the
+five-tab app frame. Phase 1 adds doctors and visits, with role-based access and offline writes.
+Phase 2 adds medications: the prescription as written, and a history of changes.
+
+One repo, one process. The SvelteKit server serves the app, Better Auth (`/api/auth/*`) and Jazz
+sync (`/jazz/*`). Jazz keeps everything in one SQLite directory. Better Auth stores its own users,
+accounts and sessions in the same Jazz database through the Jazz adapter.
+
+## Stack
+
+- SvelteKit (Svelte 5 runes), TypeScript, Vite
+- Konsta UI v5 (iOS 26 theme on iPhone, Material 2025 on Android) with Tailwind v4
+- `jazz-tools` **2.0.0-beta.8** (pinned), self-hosted inside the SvelteKit process, SQLite store
+- Better Auth 1.7.30, email + password, tables in Jazz
+- Installable PWA (manifest, icons, service worker)
+
+## Run it
+
+### With Docker
+
+```sh
+cp .env.example .env          # then set BETTER_AUTH_SECRET
+docker compose up --build
+```
+
+Open <http://localhost:3000>. The SQLite folder lives in the `jazz-data` volume at `/data/jazz`,
+so it survives restarts and rebuilds.
+
+### Locally
+
+```sh
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>. Data goes to `./data/jazz` unless `JAZZ_DATA_DIR` says otherwise.
+
+### Production build
+
+```sh
+npm run build
+PORT=3000 node build
+```
+
+## Environment variables
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `BETTER_AUTH_URL` | `http://localhost:3000` | Public origin of the app. Must match the URL the browser uses. |
+| `BETTER_AUTH_SECRET` | insecure dev value | Private signing secret for Better Auth. Set a long random value in production: `openssl rand -base64 32`. |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | empty | Extra browser origins, comma separated. Only needed behind a proxy on another origin. |
+| `JAZZ_DATA_DIR` | `./data/jazz` | Folder for `jazz.sqlite` and the `blobs/` folder. Use a durable disk. |
+| `PORT` | `3000` | Port for the SvelteKit server. |
+| `ORIGIN` | — | adapter-node origin when behind a proxy. `docker-compose.yml` sets it from `BETTER_AUTH_URL`. |
+| `PROTOCOL_HEADER` / `HOST_HEADER` | — | Set to `x-forwarded-proto` / `x-forwarded-host` behind a TLS proxy, so SvelteKit and Jazz see `https://`. |
+
+For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the request origin
+(`http://localhost:5173`).
+
+## What it does
+
+- **Sign up, sign in, sign out** with email and password. The session survives a reload.
+- **First profile**: a new account gets its own profile automatically, named after the account.
+- **Profile switcher** in the top bar: lists the account's profiles, switches the active one, and
+  remembers it in `localStorage` across reloads. "New" creates another profile (name + colour).
+- **Off-profile bar**: when the active profile is not the account's own chart, a coloured bar with
+  the profile name shows under the header, so a record cannot land in the wrong chart by accident.
+- **Profile settings** (`/profile`, also from the switcher): shows the 8-character share code,
+  copies it, and a **New code** button replaces it in the database at once. Members and roles
+  (owner / editor / viewer) are listed. Only the owner can make a new code.
+- **Five tabs**: Home, Visits, Meds, Concerns, Doctors. Home shows the next visit with the date
+  and days to go, the three most recent active medications, the doctor count, and one big add
+  button that offers a new visit, a new doctor or a new medication.
+- **Doctors**: add, edit and archive, with specialty, clinic, phone, email, address, portal link and
+  practice notes. The list is alphabetical. The detail page has call, email and portal buttons, the
+  next visit, past visits and notes. Archived doctors keep their history and are not offered for
+  new visits.
+- **Visits**: add, edit, change status (upcoming, done, cancelled, no-show) and delete with a
+  confirmation. The list shows upcoming first (soonest at the top), then past visits newest first,
+  with a filter chip for each doctor. The detail page shows the doctor, time, reason, notes, status,
+  follow-up date, the medication changes made at that visit with an **Add change** button, and an
+  empty slot for concerns.
+- **Medications** (`/meds`): name, strength, form, dosage and frequency as free text exactly as
+  written on the prescription, optional start and end dates, an optional prescriber (a doctor), a
+  pharmacy, optional refills left, status (active, paused, stopped) and an optional stop reason.
+  Active medicines come first; paused ones sit with them and say **Paused**. **Stopped** is
+  collapsed by default and holds stopped medicines and those whose end date has passed. They show
+  as **Stopped** or **Ended**, and stay in the data.
+- **Medication detail**: the prescription as written, dates, status, pharmacy, refills and a link to
+  the prescriber, then the full change history newest first. Each change shows its kind, date, text
+  and a link to the visit it came from. Buttons to edit and to stop with a reason. **Add change** is
+  also on the medication detail.
+- **Medication changes** are appended, one row per event: started, stopped, dose changed, refilled,
+  discussed or side effect, with new dosage or frequency text, a note and a date. From a visit the
+  visit is filled in already, and the change shows on both pages. The database allows no update or
+  delete on these rows.
+- **Permissions**: every doctor, visit, medication and change carries its profile id. Reads inherit
+  the profile with
+  `allowedTo.read(row.profile)`. Writes check the member row: the owner and editors write, viewers
+  only read. Viewers see no create, edit or delete controls, and the server rejects their writes.
+- **Offline**: create a doctor, a visit or a medication change with no network. It shows at once
+  and syncs when the network returns. Two devices can add to the same profile without losing
+  either one.
+- **One small saved indicator** (`Saved.svelte`). No sync buttons and no conflict dialogs.
+- **Full-screen forms** with Save in the top bar and native date and time pickers.
+- **PWA**: manifest, maskable icons, service worker, full-screen standalone display. Light and dark
+  follow the device.
+
+## Data model
+
+`src/lib/schema.ts`, generated bindings in `src/lib/jazz.generated.ts`.
+
+- `profiles`: `name`, `colour`, `share_code`, `is_self`, `owner_account_id`, member list.
+- `profileMembers`: `profile_id` → profile, `member_account_id`, `role` (`owner` | `editor` |
+  `viewer`).
+
+- `doctors`: `profile_id` → profile, name, specialty, organisation, phone, email, address,
+  `portal_url`, `notes`, `archived`.
+- `appointments`: `profile_id` → profile, `doctor_id` → doctor, `starts_at`, `duration_minutes`,
+  `kind` (`in_person` | `video` | `phone`), `reason`, `status` (`upcoming` | `done` | `cancelled` |
+  `no_show`), `notes`, `follow_up_on`.
+- `medications`: `profile_id` → profile, `name`, `strength`, `form` (`tablet` | `capsule` |
+  `liquid` | `inhaler` | `patch` | `injection` | `other`), `dosage`, `frequency` (free text),
+  `start_date`, `end_date`, `prescriber_id` → doctor (optional), `pharmacy`, `refills_left`,
+  `status` (`active` | `paused` | `stopped`), `stop_reason`.
+- `medicationChanges`: `profile_id` → profile, `medication_id` → medication, `appointment_id` →
+  visit (optional), `kind` (`started` | `stopped` | `dose_changed` | `refilled` | `discussed` |
+  `side_effect`), `change_text`, `note`, `occurred_on`. Rows are appended and never edited.
+
+The shown status is worked out in `src/lib/medications.ts`: a past end date shows as **Ended**
+without an edit, and the medicine is listed under Stopped.
+
+Every chart record carries its profile the same way:
+
+```ts
+profile_id: s.uuid(),
+profile: s.rel('profiles', 'profile_id'),
+```
+
+Reads inherit the profile with `allowedTo.read(row.profile)`. Writes check the member row and its
+role with `exists.profileMembers({ profile_id, member_account_id: session.user, role: ['owner', 'editor'] })`.
+`allowedTo.update` would not work here: profile settings are owner-only.
+
+Rebuild the bindings after a schema edit. A schema change that adds or alters a table also needs a
+migration:
+
+```sh
+npx jazz-tools migrations create --name <name>
+npx jazz-tools generate
+```
+
+Better Auth's table module (`src/lib/schema-better-auth/schema.ts`) is generated by the Better Auth
+CLI and is not edited by hand. Regenerate it with `npm run auth:generate`.
+
+## Backend and offline behaviour
+
+- `createJazz` runs inside the SvelteKit server. `authenticate` reads the Better Auth session cookie
+  and names the user. The browser never holds a Jazz key.
+- The browser starts with Jazz's thin client. After the first paint it loads the local-first client
+  in the background, so later opens read from IndexedDB and work with no network.
+- SvelteKit route handlers cannot upgrade WebSockets, so `/jazz` uses Jazz's HTTP stream fallback.
+  Sync still works; it just does not use a WebSocket. Put a normal reverse proxy in front for TLS.
+- The service worker caches the app shell and hashed assets. After one successful online load, a
+  reload with no network still opens the shell and the last synced data.
+- The layout preloads the code of every screen once the app is open, so creating a record offline
+  can open its detail page too.
+- Writes are separate rows. Two devices that add a visit to the same profile keep both.
+
+## Deploy notes
+
+- Run **one** process per data directory. Jazz locks it.
+- Keep the data directory on a durable disk and back it up while the server is stopped (copy the
+  whole folder, including `blobs/`).
+- Set `BETTER_AUTH_URL` to the exact public `https://` origin. Service workers and PWA install need
+  HTTPS (localhost is the exception).
+- To keep an open tab working over a deploy, keep the previous build's hashed files available for a
+  while: the local-first client loads them after the page opens.
+- On iPhone: open the site in Safari → Share → **Add to Home Screen**. It opens full screen, with
+  safe areas handled.
+- On Android: Chrome → menu → **Install app** (or **Add to Home screen**).
+
+## Out of scope (later phases)
+
+Concerns, search, joining by code, passkeys, calendar sync, dose schedules and reminders. The
+share code and the regenerate action are real and persist; the join flow is a later phase.
