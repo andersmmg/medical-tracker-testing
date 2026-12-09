@@ -50,6 +50,43 @@ self.addEventListener('activate', (event) => {
 	);
 });
 
+// The daily reminder. The text comes from the push payload, so the server can
+// change it without a new worker.
+self.addEventListener('push', (event) => {
+	let data = {};
+	try {
+		data = event.data ? event.data.json() : {};
+	} catch {
+		data = { body: event.data ? event.data.text() : '' };
+	}
+	event.waitUntil(
+		self.registration.showNotification(data.title || 'Medical Tracker', {
+			body: data.body || '',
+			icon: '/icons/apple-touch-icon.png',
+			badge: '/icons/apple-touch-icon.png',
+			data: { url: data.url || '/' }
+		})
+	);
+});
+
+// A tap opens the app at the chart, or brings the open one forward.
+self.addEventListener('notificationclick', (event) => {
+	event.notification.close();
+	const url = event.notification.data?.url || '/';
+	event.waitUntil(
+		(async () => {
+			const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+			for (const client of windows) {
+				if (new URL(client.url).origin !== self.location.origin) continue;
+				await client.focus();
+				if ('navigate' in client) await client.navigate(url);
+				return;
+			}
+			await self.clients.openWindow(url);
+		})()
+	);
+});
+
 self.addEventListener('fetch', (event) => {
 	const request = event.request;
 	if (request.method !== 'GET') return;

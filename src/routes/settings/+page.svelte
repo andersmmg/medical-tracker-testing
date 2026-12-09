@@ -8,10 +8,142 @@
 	import { update } from '$lib/stores/update.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { APP_VERSION, BUILD_COMMIT, BUILD_TIME, formatBuildTime } from '$lib/version.ts';
-	import { Segmented, SegmentedButton } from 'konsta/svelte';
-	import { onMount } from 'svelte';
+	import {
+	currentSubscription,
+	localTimezone,
+	pushSupport,
+	subscribe as subscribePush,
+	unsubscribe as unsubscribePush
+} from '$lib/reminders.ts';
+import { Segmented, SegmentedButton } from 'konsta/svelte';
+import { onMount } from 'svelte';
 
 	onMount(() => ui.set({ title: strings.settings.title, back: '/' }));
+
+	type ReminderReason = '' | 'install' | 'denied' | 'noSupport' | 'saveFailed';
+
+	let reminderOn = $state(false);
+	let reminderTime = $state('20:00');
+	let reminderKey = $state('');
+	let reminderReason = $state<ReminderReason>('');
+	let reminderBusy = $state(false);
+	let reminderTest = $state<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+	let push: PushSubscription | null = null;
+
+	const reasonText = $derived(
+		reminderReason === 'install'
+			? strings.reminders.install
+			: reminderReason === 'denied'
+				? strings.reminders.denied
+				: reminderReason === 'noSupport'
+					? strings.reminders.noSupport
+					: reminderReason === 'saveFailed'
+						? strings.reminders.saveFailed
+						: ''
+	);
+	const testText = $derived(
+		reminderTest === 'sent'
+			? strings.reminders.testSent
+			: reminderTest === 'failed'
+				? strings.reminders.testFailed
+				: ''
+	);
+
+	async function loadReminder() {
+		try {
+			const response = await fetch('/api/reminders');
+			if (!response.ok) return;
+			const data = (await response.json()) as {
+				publicKey: string | null;
+				reminder: { time: string } | null;
+			};
+			reminderKey = data.publicKey ?? '';
+			if (!data.reminder) return;
+			reminderTime = data.reminder.time;
+			if (!('Notification' in window)) return;
+			if (Notification.permission !== 'granted') {
+				if (Notification.permission === 'denied') reminderReason = 'denied';
+				return;
+			}
+			push = await currentSubscription();
+			reminderOn = !!push;
+		} catch {
+			// The card stays off; the switch explains nothing until it is used.
+		}
+	}
+
+	onMount(() => void loadReminder());
+
+	async function saveReminder(subscription: PushSubscription, time: string) {
+		const response = await fetch('/api/reminders', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ subscription: subscription.toJSON(), time, timezone: localTimezone() })
+		});
+		return response.ok;
+	}
+
+	async function turnOn() {
+		reminderReason = '';
+		reminderTest = 'idle';
+		const support = pushSupport();
+		if (support !== 'ok') {
+			reminderOn = false;
+			reminderReason = support === 'install' ? 'install' : 'noSupport';
+			return;
+		}
+		reminderBusy = true;
+		try {
+			// iOS asks only from the tap, so this call comes before any other wait.
+			const permission = await Notification.requestPermission();
+			if (permission !== 'granted') {
+				reminderOn = false;
+				reminderReason = 'denied';
+				return;
+			}
+			const subscription = await subscribePush(reminderKey);
+			if (!(await saveReminder(subscription, reminderTime))) throw new Error('save');
+			push = subscription;
+			reminderOn = true;
+		} catch {
+			reminderOn = false;
+			reminderReason = 'saveFailed';
+		} finally {
+			reminderBusy = false;
+		}
+	}
+
+	async function turnOff() {
+		reminderBusy = true;
+		reminderOn = false;
+		reminderReason = '';
+		reminderTest = 'idle';
+		try {
+			await fetch('/api/reminders', { method: 'DELETE' });
+			await unsubscribePush(push);
+		} catch {
+			// The switch is off here either way.
+		}
+		push = null;
+		reminderBusy = false;
+	}
+
+	async function changeTime(value: string) {
+		reminderTime = value;
+		reminderTest = 'idle';
+		if (!reminderOn || !push) return;
+		reminderReason = (await saveReminder(push, value).catch(() => false)) ? '' : 'saveFailed';
+	}
+
+	async function testPush() {
+		reminderTest = 'sending';
+		try {
+			const response = await fetch('/api/reminders?test=1', { method: 'POST' });
+			reminderTest = response.ok ? 'sent' : 'failed';
+		} catch {
+			reminderTest = 'failed';
+		}
+	}
 
 	const themes = [
 		{ value: 'light', label: strings.settings.themeLight },
@@ -202,6 +334,64 @@
 				</span>
 				<span class="text-icon-disabled"><Icon name="refresh" size={17} /></span>
 			</button>
+		</Card>
+	</section>
+
+	<section>
+		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.reminders.title}</p>
+		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="flex items-center justify-between gap-3 px-4 py-3.5">
+				<div class="min-w-0">
+					<p class="text-[14px] font-medium text-black dark:text-white">{strings.reminders.daily}</p>
+					<p class="mt-1 text-[12px] mt-muted">{strings.reminders.hint}</p>
+				</div>
+				<button
+					type="button"
+					role="switch"
+					aria-checked={reminderOn}
+					aria-label={strings.reminders.daily}
+					aria-disabled={reminderBusy || undefined}
+					class="relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none {reminderOn
+						? 'bg-accent-fill'
+						: 'bg-black/15 dark:bg-white/20'} {reminderBusy ? 'opacity-60' : ''}"
+					onclick={() => (reminderOn ? void turnOff() : void turnOn())}
+				>
+					<span
+						class="absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)] transition-transform duration-200 motion-reduce:transition-none {reminderOn
+							? 'translate-x-[20px]'
+							: 'translate-x-0'}"
+					></span>
+				</button>
+			</div>
+
+			{#if reminderOn}
+				<div class="px-4 py-3.5">
+					<label class="flex items-center justify-between gap-3">
+						<span class="text-[14px] text-black dark:text-white">{strings.reminders.time}</span>
+						<input
+							type="time"
+							class="rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-[15px] text-black dark:border-white/[0.12] dark:bg-[#1c1f1e] dark:text-white"
+							value={reminderTime}
+							onchange={(event) => void changeTime(event.currentTarget.value)}
+						/>
+					</label>
+					<div class="mt-3 flex items-center justify-between gap-3">
+						<p class="text-[12px] mt-muted">{testText}</p>
+						<AppButton
+							variant="plain"
+							class="h-8! w-auto! shrink-0 whitespace-nowrap px-2.5! text-[12px]!"
+							disabled={reminderTest === 'sending'}
+							onclick={() => void testPush()}
+						>
+							{reminderTest === 'sending' ? strings.reminders.sending : strings.reminders.test}
+						</AppButton>
+					</div>
+				</div>
+			{/if}
+
+			{#if reasonText}
+				<p class="px-4 py-3 text-[12px] text-[#a4442f] dark:text-[#e2a08c]">{reasonText}</p>
+			{/if}
 		</Card>
 	</section>
 

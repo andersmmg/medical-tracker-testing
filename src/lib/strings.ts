@@ -535,6 +535,24 @@ const settings = {
 		`Version ${version} · build ${commit} · ${time}`
 } as const;
 
+/** The daily check-in reminder in settings, and the notification it sends. */
+const reminders = {
+	daily: 'Daily check-in',
+	denied: 'Notifications are refused for this app. Allow them in the phone settings, then try again.',
+	hint: 'Needs the app on your home screen on iPhone, and the server running.',
+	install: 'Add the app to your home screen first, then turn this on.',
+	noSupport: 'This phone or browser cannot take notifications.',
+	pushBody: 'Open the app and log how you feel today.',
+	pushTitle: 'Update your concerns',
+	saveFailed: 'Could not save the reminder. Try again.',
+	sending: 'Sending…',
+	test: 'Send a test notification',
+	testFailed: 'The phone did not take it.',
+	testSent: 'The phone took it.',
+	time: 'Time',
+	title: 'Reminders'
+} as const;
+
 /** Sign in and sign up screen. */
 const auth = {
 	alreadyHave: 'Already have one?',
@@ -625,6 +643,7 @@ export const strings = {
 	doctors,
 	profile,
 	settings,
+	reminders,
 	auth,
 	common,
 	errors,
