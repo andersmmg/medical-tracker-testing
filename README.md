@@ -114,12 +114,15 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   discussed or side effect, with new dosage or frequency text, a note and a date. From a visit the
   visit is filled in already, and the change shows on both pages. The database allows no update or
   delete on these rows.
-- **Search**: one field in the top bar of the tab screens. It searches this profile only: doctors by
-  name, specialty or organisation; visits by reason, notes or doctor name; medications by name,
-  strength or the prescription text; concerns by title or notes; entries by note. Results are
-  grouped by kind and quote the matching text. Case and accents are ignored, and partial words
-  match. The search runs over the rows the browser already holds, so it needs no request and works
-  offline.
+- **Search**: a search button in the top bar of the tab screens. A tap turns the bar into a field
+  with a close button, and the keyboard opens at once. Results fill the screen under the header on
+  their own solid layer, so the page behind never shows, and the layer scrolls by itself with one
+  hit or none. It searches this profile only: doctors by name, specialty or organisation; visits by
+  reason, notes or doctor name; medications by name, strength or the prescription text; concerns by
+  title or notes; entries by note. Results are grouped by kind and quote the matching text. Case and
+  accents are ignored, and partial words match. The close button or the back gesture opens the
+  normal bar again and clears the query, and a tap on a result opens the record. The search runs
+  over the rows the browser already holds, so it needs no request and works offline.
 - **Before a visit**: an upcoming visit shows **Bring this up** at the top. Pick that doctor's open
   concerns and the current medicines; each item is one tap to add and one tap to remove. The list
   stays on the visit so it is the first thing at the appointment. Past visits show the list they

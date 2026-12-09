@@ -7,7 +7,7 @@
 	import AppHeader from './AppHeader.svelte';
 	import Icon from './Icon.svelte';
 	import ProfileSwitcher from './ProfileSwitcher.svelte';
-	import SearchBar from './SearchBar.svelte';
+	import SearchResults from './SearchResults.svelte';
 	import SessionSync from './SessionSync.svelte';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -29,6 +29,8 @@
 	let switcherOpen = $state(false);
 	let switcherView = $state<'list' | 'new'>('list');
 	let addOpen = $state(false);
+	let searchOpen = $state(false);
+	let searchQuery = $state('');
 
 	const path = $derived($page.url.pathname);
 	const nav = $derived(ui.nav);
@@ -39,9 +41,42 @@
 			'Medical Tracker'
 	);
 	const barTextColour = $derived(contrastText(appState.activeProfile?.colour ?? '#2f7d75'));
+	const searchable = $derived(!nav?.hideTabs && !nav?.back);
 
 	onMount(() => {
 		theme = /Android/i.test(navigator.userAgent) ? 'material' : 'ios';
+		// The back gesture closes search, so the page stays where it is.
+		const onPop = () => {
+			if (searchOpen) closeSearch(true);
+		};
+		window.addEventListener('popstate', onPop);
+		return () => window.removeEventListener('popstate', onPop);
+	});
+
+	function openSearch() {
+		if (searchOpen) return;
+		searchOpen = true;
+		history.pushState({ ...history.state, mtSearch: true }, '');
+	}
+
+	function endSearch() {
+		searchOpen = false;
+		searchQuery = '';
+	}
+
+	function closeSearch(fromBack = false) {
+		if (!searchOpen) return;
+		endSearch();
+		if (!fromBack && history.state?.mtSearch) history.back();
+	}
+
+	// A move to another screen, by a result or by a tab, ends search.
+	$effect(() => {
+		path;
+		if (searchOpen && !searchable) {
+			searchOpen = false;
+			searchQuery = '';
+		}
 	});
 
 	function isActive(href: string) {
@@ -78,9 +113,15 @@
 			{nav}
 			profile={appState.activeProfile}
 			showSettings={!!appState.activeProfile && path !== '/profile'}
+			searchable={searchable}
+			searching={searchOpen}
+			bind:query={searchQuery}
 			onBack={goBack}
 			onSwitchProfile={openSwitcher}
 			onSettings={() => goto('/profile')}
+			onOpenSearch={openSearch}
+			onCloseSearch={() => closeSearch()}
+			onEscape={() => closeSearch()}
 		/>
 
 		{#if appState.showProfileBar && appState.activeProfile}
@@ -101,11 +142,6 @@
 		<main class={nav?.hideTabs ? '' : 'pb-[calc(var(--tabbar-h)+var(--safe-b)+var(--page-bottom))]'}>
 			<div class="mx-auto w-full max-w-2xl pt-[var(--page-top)] lg:max-w-3xl">
 				<SessionSync />
-				{#if !nav?.hideTabs && !nav?.back}
-					<div class="px-4 pb-3">
-						<SearchBar />
-					</div>
-				{/if}
 				{@render children()}
 			</div>
 		</main>
@@ -161,6 +197,10 @@
 				{/each}
 			</div>
 		</nav>
+	{/if}
+
+	{#if searchOpen}
+		<SearchResults query={searchQuery} onPick={endSearch} />
 	{/if}
 
 	<AddSheet bind:open={addOpen} onNewProfile={openNewProfile} />
