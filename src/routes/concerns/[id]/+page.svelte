@@ -17,6 +17,7 @@
 	import type { ConcernStatus } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
@@ -94,7 +95,7 @@
 	});
 
 	function visitDoctor(doctorId: string): string {
-		return doctors.current?.find((doctor) => doctor.id === doctorId)?.name ?? 'Doctor';
+		return doctors.current?.find((doctor) => doctor.id === doctorId)?.name ?? strings.concerns.doctorFallback;
 	}
 
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -109,13 +110,13 @@
 		void goto(`/concerns/${id}/edit`, { replaceState: true });
 	}
 
-	onMount(() => ui.set({ title: 'Concern', back: '/concerns' }));
+	onMount(() => ui.set({ title: strings.concerns.concernTitle, back: '/concerns' }));
 
 	$effect(() => {
 		if (!ui.nav) return;
-		ui.nav.title = concern?.title ?? 'Concern';
+		ui.nav.title = concern?.title ?? strings.concerns.concernTitle;
 		const canEdit = appState.canEdit;
-		ui.nav.actionLabel = canEdit ? 'Edit' : undefined;
+		ui.nav.actionLabel = canEdit ? strings.concerns.edit : undefined;
 		ui.nav.action = canEdit ? openEdit : undefined;
 	});
 
@@ -136,18 +137,17 @@
 		} catch (cause) {
 			console.error('Could not change the concern status', cause);
 			saved = 'error';
-			toast.show('Could not change the status. Try again.');
+			toast.show(strings.concerns.errorStatus);
 		}
 	}
 
 	function severityText(value: number): string {
-		const word = severityWord(value);
-		return word ? `${value} · ${word}` : String(value);
+		return strings.concerns.severityText(value, severityWord(value));
 	}
 </script>
 
 {#if concerns.current === undefined}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -155,8 +155,8 @@
 {:else if !concern}
 	<EmptyState
 		icon="concerns"
-		title="Concern not found"
-		text="It may be in another profile. Switch profile to look."
+		title={strings.concerns.concernNotFound}
+		text={strings.concerns.concernNotFoundText}
 	/>
 {:else}
 	<div class="px-4 space-y-4">
@@ -179,7 +179,7 @@
 			<div class="mt-4 flex items-end gap-2">
 				<span class="text-[34px] leading-none font-semibold text-black dark:text-white">{severity}</span>
 				<span class="pb-1 text-[14px] mt-muted">{severityWord(severity)}</span>
-				<span class="pb-1 text-[12px] mt-muted">now</span>
+				<span class="pb-1 text-[12px] mt-muted">{strings.concerns.now}</span>
 			</div>
 
 			{#if concern.notes}
@@ -190,9 +190,10 @@
 
 			{#if concern.started_on}
 				<p class="mt-3 text-[12px] mt-muted">
-					Started {formatDate(concern.started_on)}{firstEntry
-						? ` · first entry ${formatDateMaybe(entryDate(firstEntry))}`
-						: ''}
+					{strings.concerns.startedLine(
+						formatDate(concern.started_on),
+						firstEntry ? formatDateMaybe(entryDate(firstEntry)) : undefined
+					)}
 				</p>
 			{/if}
 		</section>
@@ -200,7 +201,7 @@
 		{#if appState.canEdit}
 			<section class="{CARD_CLASS} px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Status
+					{strings.concerns.status}
 				</span>
 				<div class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]">
 					{#each CONCERN_STATUSES as option (option.value)}
@@ -219,14 +220,16 @@
 			</section>
 		{:else}
 			<p class="px-1 text-[13px] mt-muted">
-				Status: {CONCERN_STATUSES.find((option) => option.value === concern.status)?.label}
+				{strings.concerns.statusLabel(
+					CONCERN_STATUSES.find((option) => option.value === concern.status)?.label ?? ''
+				)}
 			</p>
 		{/if}
 
 		{#if taggedDoctors.length > 0}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Doctors
+					{strings.concerns.doctors}
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each taggedDoctors as doctor (doctor.id)}
@@ -253,14 +256,14 @@
 
 		<div>
 			<div class="flex items-center justify-between px-1 pb-2">
-				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Entries</p>
-				<p class="text-[12px] mt-muted">
-					{story.length} {story.length === 1 ? 'entry' : 'entries'}
+				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.concerns.entries}
 				</p>
+				<p class="text-[12px] mt-muted">{strings.concerns.entryCount(story.length)}</p>
 			</div>
 
 			{#if story.length === 0}
-				<p class="px-1 pb-2 text-[13px] mt-muted">No entries yet. Add the first one.</p>
+				<p class="px-1 pb-2 text-[13px] mt-muted">{strings.concerns.noEntriesYetAdd}</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each story as entry (entry.id)}
@@ -271,7 +274,7 @@
 							<div class="min-w-0 flex-1">
 								<div class="flex items-baseline justify-between gap-2">
 									<p class="text-[14px] font-medium text-black dark:text-white">
-										{severityWord(entry.severity) || `Level ${entry.severity}`}
+										{severityWord(entry.severity) || strings.concerns.level(entry.severity)}
 									</p>
 									<p class="text-[12px] mt-muted shrink-0">{formatDateMaybe(entryDate(entry))}</p>
 								</div>
@@ -279,7 +282,7 @@
 									<p class="text-[13px] mt-muted whitespace-pre-line">{entry.note}</p>
 								{/if}
 								{#if latestEntry(story)?.id === entry.id}
-									<p class="text-[11px] text-accent">Latest</p>
+									<p class="text-[11px] text-accent">{strings.concerns.latest}</p>
 								{/if}
 							</div>
 						</div>
@@ -291,7 +294,7 @@
 		{#if discussedVisits.length > 0}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Discussed at
+					{strings.concerns.discussedAt}
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each discussedVisits as visit (visit.id)}
@@ -318,7 +321,7 @@
 				onclick={() => goto(`/concerns/${concern.id}/entries/new`)}
 				class="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-accent-fill text-white text-[16px] font-medium"
 			>
-				<Icon name="plus" size={20} /> Add entry
+				<Icon name="plus" size={20} /> {strings.concerns.addEntry}
 			</button>
 		{/if}
 	</div>

@@ -13,6 +13,7 @@
 		relativeDays,
 		VISIT_STATUS_LABELS
 	} from '$lib/dates.ts';
+	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { app } from '$lib/jazz.generated.ts';
@@ -103,13 +104,13 @@
 		void goto(`/doctors/${id}/edit`, { replaceState: true });
 	}
 
-	onMount(() => ui.set({ title: 'Doctor', back: '/doctors' }));
+	onMount(() => ui.set({ title: strings.doctors.titleOne, back: '/doctors' }));
 
 	$effect(() => {
 		if (!ui.nav) return;
-		ui.nav.title = doctor?.name ?? 'Doctor';
+		ui.nav.title = doctor?.name ?? strings.doctors.titleOne;
 		const canEdit = appState.canEdit;
-		ui.nav.actionLabel = canEdit ? 'Edit' : undefined;
+		ui.nav.actionLabel = canEdit ? strings.doctors.edit : undefined;
 		ui.nav.action = canEdit ? openEdit : undefined;
 	});
 
@@ -131,7 +132,7 @@
 </script>
 
 {#if doctors.current === undefined}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.doctors.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -139,8 +140,8 @@
 {:else if !doctor}
 	<EmptyState
 		icon="doctors"
-		title="Doctor not found"
-		text="This doctor is not in this profile."
+		title={strings.doctors.emptyNotFound}
+		text={strings.doctors.emptyNotFoundText}
 	/>
 {:else}
 	<div class="px-4 space-y-4">
@@ -172,7 +173,7 @@
 					<p
 						class="mt-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-black/55 dark:text-white/60 bg-black/[0.05] dark:bg-white/[0.08] rounded-full px-2.5 py-1"
 					>
-						<Icon name="archive" size={13} class="text-icon-muted" /> Archived
+						<Icon name="archive" size={13} class="text-icon-muted" /> {strings.doctors.archived}
 					</p>
 				{/if}
 
@@ -183,7 +184,7 @@
 								href="tel:{doctor.phone}"
 								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white"
 							>
-								<Icon name="phone" size={16} /> Call
+								<Icon name="phone" size={16} /> {strings.doctors.call}
 							</a>
 						{/if}
 						{#if doctor.email}
@@ -191,7 +192,7 @@
 								href="mailto:{doctor.email}"
 								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white"
 							>
-								<Icon name="mail" size={16} /> Email
+								<Icon name="mail" size={16} /> {strings.doctors.email}
 							</a>
 						{/if}
 						{#if portal}
@@ -201,7 +202,7 @@
 								rel="noreferrer"
 								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white"
 							>
-								<Icon name="globe" size={16} /> Portal
+								<Icon name="globe" size={16} /> {strings.doctors.portal}
 							</a>
 						{/if}
 					</div>
@@ -220,10 +221,10 @@
 			{@const next = upcoming[0]}
 			<div>
 				<div class="flex items-center justify-between px-1 pb-2">
-					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
+					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.doctors.nextVisit}</p>
 					{#if appState.canEdit && !doctor.archived}
 						<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent">
-							New visit
+							{strings.doctors.newVisit}
 						</button>
 					{/if}
 				</div>
@@ -246,10 +247,10 @@
 			</div>
 		{:else}
 			<div class="flex items-center justify-between px-1">
-				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
+				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.doctors.nextVisit}</p>
 				{#if appState.canEdit && !doctor.archived}
 					<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent">
-						New visit
+						{strings.doctors.newVisit}
 					</button>
 				{/if}
 			</div>
@@ -257,10 +258,10 @@
 
 		<div>
 			<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-				Past visits
+				{strings.doctors.pastVisits}
 			</p>
 			{#if past.length === 0}
-				<p class="px-1 py-2 text-[13px] mt-muted">No past visits yet.</p>
+				<p class="px-1 py-2 text-[13px] mt-muted">{strings.doctors.emptyNoPastVisits}</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each past as visit (visit.id)}
@@ -285,7 +286,7 @@
 		{#if taggedConcerns.length > 0}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Concerns
+					{strings.doctors.concerns}
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each taggedConcerns as concern (concern.id)}
@@ -313,7 +314,7 @@
 		{#if prescribed.length > 0}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Prescribes
+					{strings.doctors.prescribes}
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each prescribed as med (med.id)}
@@ -338,7 +339,7 @@
 		{#if doctor.notes}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Practice notes
+					{strings.doctors.notesSection}
 				</p>
 				<div class="{CARD_CLASS} p-4">
 					<p class="text-[14px] leading-relaxed text-black dark:text-white whitespace-pre-line">
@@ -354,10 +355,10 @@
 					class="w-full h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] text-[15px] font-medium text-black dark:text-white"
 					onclick={toggleArchive}
 				>
-					{doctor.archived ? 'Restore doctor' : 'Archive doctor'}
+					{doctor.archived ? strings.doctors.restore : strings.doctors.archive}
 				</button>
 				<p class="mt-2 text-[11px] mt-muted text-center">
-					Archived doctors keep their visits. New visits do not list them.
+					{strings.doctors.archivedHint}
 				</p>
 			</div>
 		{/if}

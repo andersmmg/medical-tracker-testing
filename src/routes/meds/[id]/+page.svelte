@@ -15,6 +15,7 @@
 		viewStatus
 	} from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
@@ -68,16 +69,18 @@
 	function visitLabel(appointmentId: string | null): string | null {
 		if (!appointmentId) return null;
 		const visit = (appointments.current ?? []).find((row) => row.id === appointmentId);
-		return visit ? `${formatDate(visit.starts_at)} · ${visit.reason}` : 'Visit';
+		return visit
+			? strings.medications.visitLine(formatDate(visit.starts_at), visit.reason)
+			: strings.medications.visitFallback;
 	}
 
-	onMount(() => ui.set({ title: 'Medication', back: '/meds' }));
+	onMount(() => ui.set({ title: strings.medications.title, back: '/meds' }));
 
 	$effect(() => {
 		if (!ui.nav) return;
-		ui.nav.title = med?.name ?? 'Medication';
+		ui.nav.title = med?.name ?? strings.medications.title;
 		const canEdit = appState.canEdit;
-		ui.nav.actionLabel = canEdit ? 'Edit' : undefined;
+		ui.nav.actionLabel = canEdit ? strings.medications.editMedication : undefined;
 		ui.nav.action = canEdit ? openEdit : undefined;
 	});
 
@@ -102,13 +105,13 @@
 			console.error('Could not stop the medication', cause);
 			saved = 'error';
 			stopping = false;
-			toast.show('Could not save. Try again.');
+			toast.show(strings.medications.saveFailed);
 		}
 	}
 </script>
 
 {#if medications.current === undefined}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.medications.loadingAria}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -116,8 +119,8 @@
 {:else if !med}
 	<EmptyState
 		icon="meds"
-		title="Medication not found"
-		text="It may be in another profile. Switch profile to look."
+		title={strings.medications.medicationNotFound}
+		text={strings.medications.medicationNotFoundText}
 	/>
 {:else}
 	<div class="px-4 space-y-4">
@@ -128,7 +131,7 @@
 						{med.name}
 					</h1>
 					<p class="mt-0.5 text-[14px] mt-muted">
-						{med.strength ?? ''}{med.strength ? ' · ' : ''}{MED_FORM_LABELS[med.form]}
+						{strings.medications.strengthLine(med.strength, MED_FORM_LABELS[med.form])}
 					</p>
 				</div>
 				<Saved state={saved} />
@@ -147,21 +150,27 @@
 			</p>
 
 			{#if med.stop_reason && status === 'stopped'}
-				<p class="mt-2 text-[13px] mt-muted">Stopped: {med.stop_reason}</p>
+				<p class="mt-2 text-[13px] mt-muted">
+					{strings.medications.stoppedReason(med.stop_reason)}
+				</p>
 			{/if}
 		</section>
 
 		<div>
 			<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-				As written
+				{strings.medications.asWritten}
 			</p>
 			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				<div class="px-4 py-3">
-					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Dosage</p>
+					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+						{strings.medications.dosageLabel}
+					</p>
 					<p class="mt-0.5 text-[16px] text-black dark:text-white">{med.dosage}</p>
 				</div>
 				<div class="px-4 py-3">
-					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Frequency</p>
+					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+						{strings.medications.frequencyLabel}
+					</p>
 					<p class="mt-0.5 text-[16px] text-black dark:text-white">{med.frequency}</p>
 				</div>
 			</div>
@@ -169,32 +178,42 @@
 
 		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<div class="flex items-center justify-between px-4 py-3.5">
-				<span class="text-[14px] text-black/55 dark:text-white/60">Start</span>
+				<span class="text-[14px] text-black/55 dark:text-white/60">
+					{strings.medications.startLabel}
+				</span>
 				<span class="text-[14px] text-black dark:text-white">
-					{med.start_date ? formatDate(med.start_date) : 'Not set'}
+					{med.start_date ? formatDate(med.start_date) : strings.medications.notSet}
 				</span>
 			</div>
 			<div class="flex items-center justify-between px-4 py-3.5">
-				<span class="text-[14px] text-black/55 dark:text-white/60">End</span>
+				<span class="text-[14px] text-black/55 dark:text-white/60">
+					{strings.medications.endLabel}
+				</span>
 				<span class="text-[14px] text-black dark:text-white">
-					{med.end_date ? formatDate(med.end_date) : 'Not set'}
+					{med.end_date ? formatDate(med.end_date) : strings.medications.notSet}
 				</span>
 			</div>
 			{#if med.pharmacy}
 				<div class="flex items-center justify-between gap-3 px-4 py-3.5">
-					<span class="text-[14px] text-black/55 dark:text-white/60">Pharmacy</span>
+					<span class="text-[14px] text-black/55 dark:text-white/60">
+						{strings.medications.pharmacyLabel}
+					</span>
 					<span class="text-[14px] text-black dark:text-white text-right">{med.pharmacy}</span>
 				</div>
 			{/if}
 			{#if med.refills_left != null}
 				<div class="flex items-center justify-between px-4 py-3.5">
-					<span class="text-[14px] text-black/55 dark:text-white/60">Refills left</span>
+					<span class="text-[14px] text-black/55 dark:text-white/60">
+						{strings.medications.refillsLabel}
+					</span>
 					<span class="text-[14px] text-black dark:text-white">{med.refills_left}</span>
 				</div>
 			{/if}
 			{#if prescriber}
 				<button type="button" onclick={() => goto(`/doctors/${prescriber.id}`)} class={ROW_CLASS}>
-					<span class="text-[14px] text-black/55 dark:text-white/60">Prescriber</span>
+					<span class="text-[14px] text-black/55 dark:text-white/60">
+						{strings.medications.prescriberLabel}
+					</span>
 					<span class="min-w-0 flex-1 text-right text-[14px] font-medium text-black dark:text-white truncate">
 						{prescriber.name}
 					</span>
@@ -205,19 +224,21 @@
 
 		<div>
 			<div class="flex items-center justify-between px-1 pb-2">
-				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">History</p>
+				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.medications.historyTitle}
+				</p>
 				{#if appState.canEdit}
 					<button type="button"
 						onclick={() => goto(`/meds/${med.id}/changes/new`)}
 						class="text-[13px] text-accent"
 					>
-						Add change
+						{strings.medications.addChange}
 					</button>
 				{/if}
 			</div>
 
 			{#if history.length === 0}
-				<p class="px-1 py-2 text-[13px] mt-muted">No changes yet.</p>
+				<p class="px-1 py-2 text-[13px] mt-muted">{strings.medications.noChanges}</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each history as change (change.id)}
@@ -226,7 +247,9 @@
 								<p class="text-[14px] font-medium text-black dark:text-white">
 									{CHANGE_KIND_LABELS[change.kind]}
 								</p>
-								<p class="text-[12px] mt-muted shrink-0">{change.no_date ? 'No date' : formatDate(change.occurred_on)}</p>
+								<p class="text-[12px] mt-muted shrink-0">
+									{change.no_date ? strings.medications.noDate : formatDate(change.occurred_on)}
+								</p>
 							</div>
 							{#if change.change_text}
 								<p class="text-[13px] mt-muted">{change.change_text}</p>
@@ -254,7 +277,7 @@
 				class="w-full h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] text-[15px] font-medium text-[#c2564b]"
 				onclick={() => (stopping = true)}
 			>
-				Stop medication
+				{strings.medications.stopMedication}
 			</button>
 		{/if}
 	</div>
@@ -264,20 +287,22 @@
 			class="fixed inset-0 z-40 bg-black/40 flex items-center justify-center px-6"
 			role="dialog"
 			aria-modal="true"
-			aria-label="Stop this medication?"
+			aria-label={strings.medications.stopDialogAria}
 		>
 			<div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1c1f1e] p-5 shadow-xl">
-				<p class="text-[17px] font-semibold text-black dark:text-white">Stop {med.name}?</p>
-				<p class="mt-1 text-[13px] mt-muted">It moves to Stopped. The history stays.</p>
+				<p class="text-[17px] font-semibold text-black dark:text-white">
+					{strings.medications.stopDialogTitle(med.name)}
+				</p>
+				<p class="mt-1 text-[13px] mt-muted">{strings.medications.stopDialogText}</p>
 				<label class="mt-4 block">
 					<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-						Reason
+						{strings.medications.reasonLabel}
 					</span>
 					<textarea
 						class="mt-1.5 block w-full rounded-xl bg-black/[0.04] dark:bg-white/[0.07] px-3 py-2.5 text-[16px] text-black dark:text-white placeholder:text-black/25 dark:placeholder:text-white/25 focus:outline-none"
 						rows="3"
 						bind:value={stopReason}
-						placeholder="Stomach upset"
+						placeholder={strings.medications.reasonPlaceholder}
 					></textarea>
 				</label>
 				<div class="flex gap-2 mt-4">
@@ -285,13 +310,13 @@
 						class="flex-1 h-11 rounded-xl bg-black/[0.05] dark:bg-white/[0.09] text-[15px] font-medium text-black dark:text-white"
 						onclick={() => (stopping = false)}
 					>
-						Cancel
+						{strings.medications.cancel}
 					</button>
 					<button
 						class="flex-1 h-11 rounded-xl bg-[#c2564b] text-white text-[15px] font-medium"
 						onclick={confirmStop}
 					>
-						Stop
+						{strings.medications.stop}
 					</button>
 				</div>
 			</div>

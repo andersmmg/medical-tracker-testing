@@ -9,6 +9,7 @@
 	import { app } from '$lib/jazz.generated.ts';
 	import { CHANGE_KINDS, CHANGE_KIND_LABELS } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
@@ -66,9 +67,9 @@
 		medId = medicationId ?? '';
 		apptId = visitId ?? '';
 		ui.set({
-			title: 'Add change',
+			title: strings.medications.addChange,
 			back: backPath,
-			actionLabel: 'Save',
+			actionLabel: strings.nav.save,
 			action: save,
 			hideTabs: true
 		});
@@ -106,16 +107,16 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!medId) {
-			error = 'Choose a medication';
+			error = strings.medications.errorChooseMedication;
 			invalid = true;
-			showFailure('Choose a medication', medSelect);
+			showFailure(strings.medications.errorChooseMedication, medSelect);
 			return;
 		}
 		invalid = false;
 		const day = dateOnly(date);
 		if (!profileIdAtStart) {
-			error = 'Choose a profile first';
-			showFailure('Choose a profile first');
+			error = strings.medications.errorChooseProfile;
+			showFailure(strings.medications.errorChooseProfile);
 			return;
 		}
 		const fields: ChangeFields = {
@@ -133,8 +134,8 @@
 			void goto(backPath);
 		} catch (cause) {
 			console.error('Could not save the change', cause);
-			error = 'Could not save. Try again.';
-			showFailure('Could not save. Try again.');
+			error = strings.medications.errorSave;
+			showFailure(strings.medications.errorSave);
 			saving = false;
 		}
 	}
@@ -154,7 +155,7 @@
 </script>
 
 {#if !loaded}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.medications.loadingAria}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -166,13 +167,15 @@
 		>
 			<Icon name="meds" size={26} />
 		</div>
-		<p class="mt-4 text-[15px] font-medium text-black dark:text-white">Add a medication first</p>
-		<p class="mt-1 text-[13px] mt-muted">A change needs a medicine.</p>
+		<p class="mt-4 text-[15px] font-medium text-black dark:text-white">
+			{strings.medications.addFirstMedication}
+		</p>
+		<p class="mt-1 text-[13px] mt-muted">{strings.medications.addFirstMedicationText}</p>
 		<button type="button"
 			onclick={() => goto('/meds/new')}
 			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-accent-fill text-white text-[15px] font-medium"
 		>
-			<Icon name="plus" size={17} /> New medication
+			<Icon name="plus" size={17} /> {strings.medications.newMedication}
 		</button>
 	</div>
 {:else}
@@ -181,16 +184,16 @@
 			{#if medicationId}
 				<div class="px-4 py-3">
 					<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-						Medication
+						{strings.medications.medicationLabel}
 					</span>
 					<p class="mt-1 text-[16px] text-black dark:text-white">
-						{shownMed?.name ?? 'Medication'}
+						{shownMed?.name ?? strings.medications.medicationLabel}
 					</p>
 				</div>
 			{:else}
 				<label class="block px-4 py-3">
 					<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-						Medication
+						{strings.medications.medicationLabel}
 					</span>
 					<select
 						class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
@@ -198,10 +201,10 @@
 						bind:this={medSelect}
 						aria-invalid={invalid || undefined}
 					>
-						<option value="" disabled>Choose a medication</option>
+						<option value="" disabled>{strings.medications.chooseMedication}</option>
 						{#each medicationOptions as med (med.id)}
 							<option value={med.id} class="bg-white dark:bg-[#1c1f1e]">
-								{med.name}{med.strength ? ` ${med.strength}` : ''}
+								{strings.medications.nameWithStrength(med.name, med.strength)}
 							</option>
 						{/each}
 					</select>
@@ -211,22 +214,24 @@
 			{#if visitId}
 				<div class="px-4 py-3">
 					<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-						Visit
+						{strings.medications.visitLabel}
 					</span>
 					<p class="mt-1 text-[15px] text-black dark:text-white">
-						{shownVisit ? `${formatDate(shownVisit.starts_at)} · ${shownVisit.reason}` : 'Visit'}
+						{shownVisit
+							? strings.medications.visitLine(formatDate(shownVisit.starts_at), shownVisit.reason)
+							: strings.medications.visitFallback}
 					</p>
 				</div>
 			{:else}
 				<label class="block px-4 py-3">
 					<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-						Visit
+						{strings.medications.visitLabel}
 					</span>
 					<select
 						class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
 						bind:value={apptId}
 					>
-						<option value="">No visit</option>
+						<option value="">{strings.medications.noVisit}</option>
 						{#each visitOptions as visit (visit.id)}
 							<option value={visit.id} class="bg-white dark:bg-[#1c1f1e]">
 								{formatDate(visit.starts_at)} · {visit.reason}
@@ -240,7 +245,7 @@
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					What changed
+					{strings.medications.whatChanged}
 				</span>
 				<div
 					class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
@@ -257,19 +262,24 @@
 					{/each}
 				</div>
 			</div>
-			<Field label="Date" type="date" bind:value={date} 			hint="Optional. Leave it blank if you are not sure." />
 			<Field
-				label="New dosage or frequency"
-				bind:value={changeText}
-				placeholder="2 puffs, twice a day"
-				hint="Optional. Write it in your own words."
+				label={strings.medications.changeDateLabel}
+				type="date"
+				bind:value={date}
+				hint={strings.medications.changeDateHint}
 			/>
 			<Field
-				label="Note"
+				label={strings.medications.changeTextLabel}
+				bind:value={changeText}
+				placeholder={strings.medications.changeTextPlaceholder}
+				hint={strings.medications.changeTextHint}
+			/>
+			<Field
+				label={strings.medications.changeNoteLabel}
 				multiline
 				rows={4}
 				bind:value={note}
-				placeholder="What the doctor said."
+				placeholder={strings.medications.changeNotePlaceholder}
 			/>
 		</section>
 

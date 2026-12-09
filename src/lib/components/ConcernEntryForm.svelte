@@ -8,6 +8,7 @@
 	import { dateInputValue, dateOnly } from '$lib/dates.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
@@ -43,9 +44,9 @@
 
 	onMount(() =>
 		ui.set({
-			title: 'Add entry',
+			title: strings.concerns.addEntry,
 			back: backPath,
-			actionLabel: 'Save',
+			actionLabel: strings.concerns.save,
 			action: save,
 			hideTabs: true
 		})
@@ -90,8 +91,8 @@
 			void goto(backPath);
 		} catch (cause) {
 			console.error('Could not save the entry', cause);
-			error = 'Could not save. Try again.';
-			showFailure('Could not save. Try again.');
+			error = strings.concerns.errorSave;
+			showFailure(strings.concerns.errorSave);
 			saving = false;
 		}
 	}
@@ -103,7 +104,7 @@
 </script>
 
 {#if !concern}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -116,7 +117,7 @@
 
 		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] px-4 py-3">
 			<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-				Severity now
+				{strings.concerns.severityNow}
 			</span>
 			<div class="mt-2">
 				<SeverityPicker bind:value={severity} />
@@ -124,8 +125,17 @@
 		</section>
 
 		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<Field label="Note" bind:value={note} placeholder="Worse after walking." />
-			<Field label="Date" type="date" bind:value={date} hint="Optional." />
+			<Field
+				label={strings.concerns.entryNote}
+				bind:value={note}
+				placeholder={strings.concerns.entryNotePlaceholder}
+			/>
+			<Field
+				label={strings.concerns.entryDate}
+				type="date"
+				bind:value={date}
+				hint={strings.concerns.optional}
+			/>
 		</section>
 
 		{#if error}
@@ -133,7 +143,7 @@
 		{/if}
 
 		<p class="px-1 text-[12px] mt-muted flex items-center gap-1.5">
-			<Icon name="note" size={13} /> Entries stay. You cannot edit or delete one.
+			<Icon name="note" size={13} /> {strings.concerns.entryHint}
 		</p>
 	</form>
 {/if}

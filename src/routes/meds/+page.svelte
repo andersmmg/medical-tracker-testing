@@ -6,6 +6,7 @@
 	import { app } from '$lib/jazz.generated.ts';
 	import { isCurrent, viewLabel, viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
 
 	const medications = new QuerySubscription(() =>
@@ -33,21 +34,22 @@
 
 <div class="flex items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
-		{#if rows === undefined}Loading…{:else}{current.length}
-			{current.length === 1 ? 'medicine' : 'medicines'}{/if}
+		{#if rows === undefined}{strings.medications.loadingCount}{:else}{strings.medications.medicineCount(
+				current.length
+			)}{/if}
 	</p>
 	{#if appState.canEdit}
 		<button type="button"
 			onclick={() => goto('/meds/new')}
 			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
-			<Icon name="plus" size={16} /> New medication
+			<Icon name="plus" size={16} /> {strings.medications.newMedication}
 		</button>
 	{/if}
 </div>
 
 {#if rows === undefined}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.medications.loadingAria}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -55,10 +57,10 @@
 {:else if rows.length === 0}
 	<EmptyState
 		icon="meds"
-		title="Nothing here yet"
+		title={strings.medications.emptyTitle}
 		text={appState.canEdit
-			? 'Add a medicine. Copy the prescription from the label.'
-			: 'No medications have been added to this profile.'}
+			? strings.medications.emptyAddText
+			: strings.medications.emptyNoMeds}
 	/>
 {:else}
 	<div class="px-4">
@@ -68,17 +70,17 @@
 					<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[15px] font-medium text-black dark:text-white truncate">
-								{med.name}{med.strength ? ` ${med.strength}` : ''}
+								{strings.medications.nameWithStrength(med.name, med.strength)}
 							</span>
 							<span class="block text-[13px] mt-muted truncate">
-								{med.dosage} · {med.frequency}
+								{strings.medications.doseLine(med.dosage, med.frequency)}
 							</span>
 						</span>
 						{#if viewStatus(med) === 'paused'}
 							<span
 								class="shrink-0 text-[11px] font-medium text-black/50 dark:text-white/55 bg-black/[0.05] dark:bg-white/[0.08] rounded-full px-2 py-0.5"
 							>
-								Paused
+								{strings.medications.statusPaused}
 							</span>
 						{/if}
 						<span class="shrink-0 text-icon-disabled">
@@ -88,7 +90,7 @@
 				{/each}
 			</div>
 		{:else}
-			<p class="px-1 py-3 text-[14px] mt-muted">No active medicines.</p>
+			<p class="px-1 py-3 text-[14px] mt-muted">{strings.medications.noActiveMedicines}</p>
 		{/if}
 
 		{#if stopped.length > 0}
@@ -96,9 +98,9 @@
 				class="mt-4 w-full flex items-center justify-between px-1 py-2 text-[13px] mt-muted"
 				onclick={() => (showStopped = !showStopped)}
 			>
-				<span>Stopped ({stopped.length})</span>
+				<span>{strings.medications.stoppedToggle(stopped.length)}</span>
 				<span class="flex items-center gap-1">
-					{showStopped ? 'Hide' : 'Show'}
+					{showStopped ? strings.medications.hide : strings.medications.show}
 					<span
 						class="transition-transform {showStopped ? 'rotate-180' : ''} inline-flex"
 					>
@@ -115,10 +117,10 @@
 						<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[15px] font-medium text-black dark:text-white truncate">
-									{med.name}{med.strength ? ` ${med.strength}` : ''}
+									{strings.medications.nameWithStrength(med.name, med.strength)}
 								</span>
 								<span class="block text-[13px] mt-muted truncate">
-									{med.dosage} · {med.frequency}
+									{strings.medications.doseLine(med.dosage, med.frequency)}
 								</span>
 							</span>
 							<span class="shrink-0 text-[11px] mt-muted">{viewLabel(viewStatus(med))}</span>

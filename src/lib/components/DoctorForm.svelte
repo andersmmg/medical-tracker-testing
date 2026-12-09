@@ -5,6 +5,7 @@
 	import { createDoctor, updateDoctor, type DoctorFields } from '$lib/data/doctors.ts';
 	import { cleanPhone, formatPhone } from '$lib/format/phone.ts';
 	import type { Doctor } from '$lib/jazz.generated.ts';
+	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -39,9 +40,9 @@
 
 	onMount(() =>
 		ui.set({
-			title: editing ? 'Edit doctor' : 'New doctor',
+			title: editing ? strings.doctors.editTitle : strings.doctors.newDoctor,
 			back: backPath,
-			actionLabel: 'Save',
+			actionLabel: strings.doctors.save,
 			action: save,
 			hideTabs: true
 		})
@@ -87,14 +88,14 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!form.name.trim()) {
-			error = 'Set a name';
+			error = strings.doctors.errorName;
 			invalid = true;
-			showFailure('Set a name', nameInput);
+			showFailure(strings.doctors.errorName, nameInput);
 			return;
 		}
 		if (!profileIdAtStart) {
-			error = 'Choose a profile first.';
-			showFailure('Choose a profile first');
+			error = strings.doctors.errorNoProfile;
+			showFailure(strings.doctors.errorNoProfileToast);
 			return;
 		}
 		error = null;
@@ -112,8 +113,8 @@
 			}
 		} catch (cause) {
 			console.error('Could not save the doctor', cause);
-			error = 'Could not save. Try again.';
-			showFailure('Could not save. Try again.');
+			error = strings.doctors.errorSave;
+			showFailure(strings.doctors.errorSave);
 			saving = false;
 		}
 	}
@@ -125,7 +126,7 @@
 </script>
 
 {#if !loaded}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.doctors.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -133,60 +134,68 @@
 {:else}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
 		<p class="px-1 text-[13px] mt-muted">
-			Only the name is needed. Fill the rest when you have it.
+			{strings.doctors.formHint}
 		</p>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<Field
-				label="Name"
+				label={strings.doctors.nameLabel}
 				bind:value={form.name}
 				bind:element={nameInput}
 				invalid={invalid}
-				placeholder="Dr Ana Ruiz"
+				placeholder={strings.doctors.namePlaceholder}
 				required
 			/>
-			<Field label="Specialty" bind:value={form.specialty} placeholder="Cardiology" />
 			<Field
-				label="Clinic or hospital"
+				label={strings.doctors.specialtyLabel}
+				bind:value={form.specialty}
+				placeholder={strings.doctors.specialtyPlaceholder}
+			/>
+			<Field
+				label={strings.doctors.clinicLabel}
 				bind:value={form.organisation}
-				placeholder="Riverside Clinic"
+				placeholder={strings.doctors.clinicPlaceholder}
 			/>
 		</section>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<Field
-				label="Phone"
+				label={strings.doctors.phoneLabel}
 				type="tel"
 				inputmode="tel"
 				phone
 				bind:value={form.phone}
-				placeholder="+1 555 010 2233"
+				placeholder={strings.doctors.phonePlaceholder}
 			/>
 			<Field
-				label="Email"
+				label={strings.doctors.email}
 				type="email"
 				inputmode="email"
 				bind:value={form.email}
-				placeholder="desk@clinic.example"
+				placeholder={strings.doctors.emailPlaceholder}
 			/>
-			<Field label="Address" bind:value={form.address} placeholder="Street, city" />
 			<Field
-				label="Portal link"
+				label={strings.doctors.addressLabel}
+				bind:value={form.address}
+				placeholder={strings.doctors.addressPlaceholder}
+			/>
+			<Field
+				label={strings.doctors.portalLabel}
 				type="url"
 				inputmode="url"
 				bind:value={form.portal_url}
-				placeholder="clinic.example/book"
-				hint="A booking page or patient portal."
+				placeholder={strings.doctors.portalPlaceholder}
+				hint={strings.doctors.portalHint}
 			/>
 		</section>
 
 		<section class={CARD_CLASS}>
 			<Field
-				label="Practice notes"
+				label={strings.doctors.notesLabel}
 				multiline
 				rows={5}
 				bind:value={form.notes}
-				placeholder="Always runs 20 minutes late."
+				placeholder={strings.doctors.notesPlaceholder}
 			/>
 		</section>
 

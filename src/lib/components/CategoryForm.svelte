@@ -10,6 +10,7 @@
 	} from '$lib/data/concerns.ts';
 	import type { ConcernCategory } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
@@ -43,9 +44,9 @@
 
 	onMount(() =>
 		ui.set({
-			title: editing ? 'Edit category' : 'New category',
+			title: editing ? strings.concerns.categoryEditTitle : strings.concerns.categoryNewTitle,
 			back: backPath,
-			actionLabel: 'Save',
+			actionLabel: strings.concerns.save,
 			action: save,
 			hideTabs: true
 		})
@@ -83,14 +84,14 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!name.trim()) {
-			error = 'Enter a name';
+			error = strings.concerns.errorName;
 			invalid = true;
-			showFailure('Enter a name', nameInput);
+			showFailure(strings.concerns.errorName, nameInput);
 			return;
 		}
 		if (!profileIdAtStart) {
-			error = 'Choose a profile first';
-			showFailure('Choose a profile first');
+			error = strings.concerns.errorProfile;
+			showFailure(strings.concerns.errorProfile);
 			return;
 		}
 		error = null;
@@ -107,8 +108,8 @@
 			void goto(backPath, { replaceState: editing });
 		} catch (cause) {
 			console.error('Could not save the category', cause);
-			error = 'Could not save. Try again.';
-			showFailure('Could not save. Try again.');
+			error = strings.concerns.errorSave;
+			showFailure(strings.concerns.errorSave);
 			saving = false;
 		}
 	}
@@ -121,8 +122,8 @@
 			void goto(backPath, { replaceState: true });
 		} catch (cause) {
 			console.error('Could not delete the category', cause);
-			error = 'Could not delete. Try again.';
-			showFailure('Could not delete. Try again.');
+			error = strings.concerns.errorDelete;
+			showFailure(strings.concerns.errorDelete);
 			deleting = false;
 		}
 	}
@@ -134,7 +135,7 @@
 </script>
 
 {#if !loaded}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -143,16 +144,16 @@
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
 		<section class="{CARD_CLASS}">
 			<Field
-				label="Name"
+				label={strings.concerns.categoryName}
 				bind:value={name}
 				bind:element={nameInput}
 				invalid={invalid}
-				placeholder="Pain"
+				placeholder={strings.concerns.categoryNamePlaceholder}
 				required
 			/>
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Colour
+					{strings.concerns.categoryColour}
 				</span>
 				<div class="mt-2 flex flex-wrap gap-2.5">
 					{#each CONCERN_COLOURS as option (option)}
@@ -163,7 +164,7 @@
 								? 'ring-black/60 dark:ring-white/70'
 								: 'ring-transparent'}"
 							style="background-color: {option}"
-							aria-label="Colour {option}"
+							aria-label={strings.concerns.categoryColourLabel(option)}
 							aria-pressed={colour === option}
 							onclick={() => (colour = option)}
 						></button>
@@ -176,11 +177,13 @@
 			<section class={CARD_CLASS}>
 				<div class="px-4 py-3.5 flex items-center justify-between gap-3">
 					<div>
-						<p class="text-[14px] font-medium text-black dark:text-white">Delete category</p>
+						<p class="text-[14px] font-medium text-black dark:text-white">
+							{strings.concerns.categoryDeleteTitle}
+						</p>
 						<p class="text-[12px] mt-muted">
 							{concernCount > 0
-								? `It has ${concernCount} ${concernCount === 1 ? 'concern' : 'concerns'}. Move them to another category first, then delete this one.`
-								: 'It has no concerns. This cannot be undone.'}
+								? strings.concerns.categoryDeleteBlocked(concernCount)
+								: strings.concerns.categoryDeleteFree}
 						</p>
 					</div>
 					<button
@@ -189,7 +192,7 @@
 						disabled={concernCount > 0 || deleting}
 						onclick={remove}
 					>
-						Delete
+						{strings.concerns.categoryDelete}
 					</button>
 				</div>
 			</section>

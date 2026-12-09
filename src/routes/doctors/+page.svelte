@@ -3,6 +3,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { byName, CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
+	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { app } from '$lib/jazz.generated.ts';
@@ -10,7 +11,7 @@
 	import { onMount } from 'svelte';
 
 	// Doctors sit off the tab bar, so the list needs its own way back.
-	onMount(() => ui.set({ title: 'Doctors', back: '/' }));
+	onMount(() => ui.set({ title: strings.doctors.title, back: '/' }));
 
 	const doctors = new QuerySubscription(() =>
 		appState.activeProfileId
@@ -27,21 +28,20 @@
 
 <div class="flex items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
-		{#if rows === undefined}Loading…{:else}{active.length}
-			{active.length === 1 ? 'doctor' : 'doctors'}{/if}
+		{rows === undefined ? strings.doctors.loadingText : strings.doctors.doctorCount(active.length)}
 	</p>
 	{#if appState.canEdit}
 		<button type="button"
 			onclick={() => goto('/doctors/new')}
 			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
-			<Icon name="plus" size={16} /> New doctor
+			<Icon name="plus" size={16} /> {strings.doctors.newDoctor}
 		</button>
 	{/if}
 </div>
 
 {#if rows === undefined}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.doctors.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -49,10 +49,10 @@
 {:else if active.length === 0 && archived.length === 0}
 	<EmptyState
 		icon="doctors"
-		title="No doctors yet"
+		title={strings.doctors.emptyNoDoctors}
 		text={appState.canEdit
-			? 'Add the doctor or clinic you see. Each visit links to one.'
-			: 'This profile has no doctors.'}
+			? strings.doctors.emptyNoDoctorsHint
+			: strings.doctors.emptyNoDoctorsViewer}
 	/>
 {:else}
 	<div class="px-4">
@@ -80,7 +80,7 @@
 				</button>
 			{/each}
 			{#if active.length === 0}
-				<p class="px-4 py-5 text-[14px] mt-muted">No active doctors.</p>
+				<p class="px-4 py-5 text-[14px] mt-muted">{strings.doctors.emptyNoActive}</p>
 			{/if}
 		</div>
 
@@ -89,7 +89,7 @@
 				class="mt-3 w-full text-center text-[13px] mt-muted py-2"
 				onclick={() => (showArchived = !showArchived)}
 			>
-				{showArchived ? 'Hide' : 'Show'} archived ({archived.length})
+				{strings.doctors.archivedToggle(archived.length, showArchived)}
 			</button>
 
 			{#if showArchived}
@@ -107,7 +107,7 @@
 								<span class="block text-[15px] font-medium text-black dark:text-white truncate">
 									{doctor.name}
 								</span>
-								<span class="block text-[12px] mt-muted">Archived</span>
+								<span class="block text-[12px] mt-muted">{strings.doctors.archived}</span>
 							</span>
 						</button>
 					{/each}

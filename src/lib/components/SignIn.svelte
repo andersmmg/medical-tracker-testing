@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client.ts';
+	import { strings } from '$lib/strings.ts';
 	import { getJazzSession } from 'jazz-tools/svelte';
 	import { Button } from 'konsta/svelte';
 
@@ -20,9 +21,9 @@
 
 		const cleanEmail = email.trim();
 		try {
-			if (!cleanEmail || !password) throw new Error('Enter your email and password.');
+			if (!cleanEmail || !password) throw new Error(strings.auth.errorEmailPassword);
 			if (mode === 'signup' && password.length < 8) {
-				throw new Error('Use at least 8 characters for your password.');
+				throw new Error(strings.auth.errorPasswordShort);
 			}
 
 			const result =
@@ -34,12 +35,12 @@
 							name: name.trim() || cleanEmail.split('@')[0]
 						});
 
-			if (result.error) throw new Error(result.error.message ?? 'That did not work.');
+			if (result.error) throw new Error(result.error.message ?? strings.auth.errorUnknown);
 
 			// The backend now knows this user. Ask Jazz to follow the new session.
 			await session.refresh();
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : 'Something went wrong. Try again.';
+			error = cause instanceof Error ? cause.message : strings.auth.errorGeneric;
 		} finally {
 			busy = false;
 		}
@@ -68,58 +69,58 @@
 			</div>
 			<div>
 				<h1 class="text-[22px] font-semibold tracking-tight text-black dark:text-white">
-					Medical Tracker
+					{strings.app.name}
 				</h1>
-				<p class="text-[13px] mt-muted">Your health records, in one place.</p>
+				<p class="text-[13px] mt-muted">{strings.auth.tagline}</p>
 			</div>
 		</div>
 
 		<div class="mt-9">
 			<h2 class="text-[17px] font-semibold text-black dark:text-white">
-				{mode === 'signin' ? 'Welcome back' : 'Create your account'}
+				{mode === 'signin' ? strings.auth.welcomeBack : strings.auth.createHeading}
 			</h2>
 			<p class="text-[13px] mt-muted mt-1">
-				{mode === 'signin'
-					? 'Sign in to open your charts.'
-					: 'Add the people you care for next.'}
+				{mode === 'signin' ? strings.auth.signInHint : strings.auth.signUpHint}
 			</p>
 		</div>
 
 		<form class="mt-6 space-y-3" onsubmit={submit}>
 			{#if mode === 'signup'}
 				<label class="block">
-					<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Your name</span>
+					<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">{strings.auth.name}</span>
 					<input
 						class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent"
 						type="text"
 						bind:value={name}
 						autocomplete="name"
-						placeholder="Alex"
+						placeholder={strings.auth.namePlaceholder}
 					/>
 				</label>
 			{/if}
 
 			<label class="block">
-				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Email</span>
+				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">{strings.auth.email}</span>
 				<input
 					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent"
 					type="email"
 					bind:value={email}
 					autocomplete="email"
 					inputmode="email"
-					placeholder="you@example.com"
+					placeholder={strings.auth.emailPlaceholder}
 					required
 				/>
 			</label>
 
 			<label class="block">
-				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Password</span>
+				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">{strings.auth.password}</span>
 				<input
 					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent"
 					type="password"
 					bind:value={password}
 					autocomplete={mode === 'signin' ? 'current-password' : 'new-password'}
-					placeholder={mode === 'signup' ? 'At least 8 characters' : 'Your password'}
+					placeholder={mode === 'signup'
+						? strings.auth.passwordPlaceholderNew
+						: strings.auth.passwordPlaceholder}
 					required
 				/>
 			</label>
@@ -136,26 +137,30 @@
 				disabled={busy}
 				onClick={() => {}}
 			>
-				{busy ? 'One moment…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+				{busy
+					? strings.auth.submitting
+					: mode === 'signin'
+						? strings.auth.signIn
+						: strings.auth.createAccount}
 			</Button>
 		</form>
 
 		<p class="mt-6 text-center text-[13px] mt-muted">
 			{#if mode === 'signin'}
-				New here?
+				{strings.auth.newHere}
 				<button class="text-accent font-medium" onclick={() => switchMode('signup')}>
-					Create an account
+					{strings.auth.createAccountLink}
 				</button>
 			{:else}
-				Already have one?
+				{strings.auth.alreadyHave}
 				<button class="text-accent font-medium" onclick={() => switchMode('signin')}>
-					Sign in
+					{strings.auth.signIn}
 				</button>
 			{/if}
 		</p>
 
 		<p class="mt-10 text-center text-[11px] mt-muted leading-relaxed">
-			Private by design. Your records stay on your own server.
+			{strings.auth.privacy}
 		</p>
 	</div>
 </div>

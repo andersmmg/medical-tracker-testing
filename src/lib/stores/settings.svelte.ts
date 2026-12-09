@@ -1,26 +1,27 @@
 import { browser } from '$app/environment';
+import { strings } from '$lib/strings.ts';
 
 export const ACCENTS = [
-	{ key: 'green', label: 'Green', hex: '#2f7d75' },
-	{ key: 'blue', label: 'Blue', hex: '#2b6c98' },
-	{ key: 'plum', label: 'Plum', hex: '#7a4d7c' },
-	{ key: 'amber', label: 'Amber', hex: '#96631c' },
-	{ key: 'slate', label: 'Slate', hex: '#4b5a66' }
+	{ key: 'green', label: strings.settings.accentGreen, hex: '#2f7d75' },
+	{ key: 'blue', label: strings.settings.accentBlue, hex: '#2b6c98' },
+	{ key: 'plum', label: strings.settings.accentPlum, hex: '#7a4d7c' },
+	{ key: 'amber', label: strings.settings.accentAmber, hex: '#96631c' },
+	{ key: 'slate', label: strings.settings.accentSlate, hex: '#4b5a66' }
 ] as const;
 
 export type AccentKey = (typeof ACCENTS)[number]['key'];
 
 /** The four tabs that can sit in the bar. Home is fixed and is not in this list. */
 export const TABS = [
-	{ href: '/visits', label: 'Visits', icon: 'visits' },
-	{ href: '/meds', label: 'Meds', icon: 'meds' },
-	{ href: '/concerns', label: 'Concerns', icon: 'concerns' },
-	{ href: '/doctors', label: 'Doctors', icon: 'doctors' }
+	{ href: '/visits', label: strings.settings.tabVisits, icon: 'visits' },
+	{ href: '/meds', label: strings.settings.tabMeds, icon: 'meds' },
+	{ href: '/concerns', label: strings.settings.tabConcerns, icon: 'concerns' },
+	{ href: '/doctors', label: strings.settings.tabDoctors, icon: 'doctors' }
 ] as const;
 
 export type TabHref = (typeof TABS)[number]['href'];
 
-export const HOME_TAB = { href: '/', label: 'Home', icon: 'home' } as const;
+export const HOME_TAB = { href: '/', label: strings.settings.tabHome, icon: 'home' } as const;
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type StyleMode = 'auto' | 'ios' | 'material';

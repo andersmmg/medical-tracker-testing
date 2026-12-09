@@ -1,10 +1,11 @@
 import type { Concern, ConcernEntry, ConcernStatus } from '$lib/jazz.generated.ts';
 import { daysFromToday } from '$lib/dates.ts';
+import { strings } from '$lib/strings.ts';
 
 export const CONCERN_STATUS_LABELS: Record<ConcernStatus, string> = {
-	active: 'Active',
-	watching: 'Watching',
-	resolved: 'Resolved'
+	active: strings.concerns.statusActive,
+	watching: strings.concerns.statusWatching,
+	resolved: strings.concerns.statusResolved
 };
 
 export const CONCERN_STATUSES = [
@@ -15,11 +16,11 @@ export const CONCERN_STATUSES = [
 
 /** Five steps. Only 1, 3 and 5 carry a word; 2 and 4 are just numbers. */
 export const SEVERITY_STEPS = [
-	{ value: 1, word: 'Mild' },
+	{ value: 1, word: strings.concerns.severityMild },
 	{ value: 2, word: '' },
-	{ value: 3, word: 'Moderate' },
+	{ value: 3, word: strings.concerns.severityModerate },
 	{ value: 4, word: '' },
-	{ value: 5, word: 'Severe' }
+	{ value: 5, word: strings.concerns.severitySevere }
 ] as const;
 
 export function severityWord(severity: number): string {
@@ -44,12 +45,12 @@ export const CONCERN_COLOURS = [
 
 /** The list each profile starts with. Names are plain and short. */
 export const DEFAULT_CATEGORIES = [
-	{ name: 'Pain', colour: '#a2674c' },
-	{ name: 'Sleep', colour: '#4a6fa5' },
-	{ name: 'Mood', colour: '#7a6a9c' },
-	{ name: 'Stomach', colour: '#8a7a2f' },
-	{ name: 'Skin', colour: '#a2506a' },
-	{ name: 'Other', colour: '#6b7271' }
+	{ name: strings.concerns.defaultCategoryPain, colour: '#a2674c' },
+	{ name: strings.concerns.defaultCategorySleep, colour: '#4a6fa5' },
+	{ name: strings.concerns.defaultCategoryMood, colour: '#7a6a9c' },
+	{ name: strings.concerns.defaultCategoryStomach, colour: '#8a7a2f' },
+	{ name: strings.concerns.defaultCategorySkin, colour: '#a2506a' },
+	{ name: strings.concerns.defaultCategoryOther, colour: '#6b7271' }
 ] as const;
 
 /** The newest entry, or null when the story is empty. An entry without a date counts as newest. */
@@ -94,13 +95,12 @@ export function lastEntryText(
 	entries: Pick<ConcernEntry, 'occurred_on' | 'severity' | 'no_date'>[]
 ): string {
 	const latest = latestEntry(entries);
-	if (!latest) return 'No entries yet';
+	if (!latest) return strings.concerns.noEntriesYet;
 	const day = entryDate(latest);
-	if (!day) return 'Entry added';
+	if (!day) return strings.concerns.entryAdded;
 	const days = -daysFromToday(day);
-	if (days <= 0) return 'Entry today';
-	if (days === 1) return '1 day since the last entry';
-	return `${days} days since the last entry`;
+	if (days <= 0) return strings.concerns.entryToday;
+	return strings.concerns.entryDays(days);
 }
 
 export function isOpen(concern: Pick<Concern, 'status'>): boolean {

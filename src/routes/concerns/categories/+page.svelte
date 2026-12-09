@@ -6,6 +6,7 @@
 	import { ensureDefaultCategories, moveCategory } from '$lib/data/concerns.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -23,11 +24,11 @@
 			: undefined
 	);
 
-	onMount(() => ui.set({ title: 'Categories', back: '/concerns' }));
+	onMount(() => ui.set({ title: strings.concerns.categories, back: '/concerns' }));
 
 	$effect(() => {
 		if (!ui.nav) return;
-		ui.nav.actionLabel = appState.canEdit ? 'New' : undefined;
+		ui.nav.actionLabel = appState.canEdit ? strings.concerns.newCategory : undefined;
 		ui.nav.action = appState.canEdit ? () => goto('/concerns/categories/new') : undefined;
 	});
 
@@ -62,18 +63,20 @@
 </script>
 
 <div class="px-4 space-y-3">
-	<p class="px-1 text-[13px] mt-muted">
-		This order sets the groups on the Concerns tab.
-	</p>
+	<p class="px-1 text-[13px] mt-muted">{strings.concerns.categoriesHelp}</p>
 
 	{#if categories.current === undefined}
-		<div class="space-y-2 px-4" role="status" aria-label="Loading">
+		<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 </div>
 	{:else if rows.length === 0}
-		<EmptyState icon="concerns" title="No categories" text="Add one to group concerns." />
+		<EmptyState
+			icon="concerns"
+			title={strings.concerns.noCategories}
+			text={strings.concerns.noCategoriesText}
+		/>
 	{:else}
 		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			{#each rows as category, index (category.id)}
@@ -85,8 +88,7 @@
 								{category.name}
 							</span>
 							<span class="block text-[12px] mt-muted">
-								{countFor(category.id)}
-								{countFor(category.id) === 1 ? 'concern' : 'concerns'}
+								{strings.concerns.concernCount(countFor(category.id))}
 							</span>
 						</span>
 					</button>
@@ -94,7 +96,7 @@
 						<div class="flex items-center gap-1 shrink-0">
 							<button
 								class="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.07] flex items-center justify-center text-icon-muted disabled:text-icon-disabled"
-								aria-label="Move {category.name} up"
+								aria-label={strings.concerns.moveUp(category.name)}
 								disabled={index === 0}
 								onclick={() => move(index, -1)}
 							>
@@ -102,7 +104,7 @@
 							</button>
 							<button
 								class="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.07] flex items-center justify-center text-icon-muted disabled:text-icon-disabled"
-								aria-label="Move {category.name} down"
+								aria-label={strings.concerns.moveDown(category.name)}
 								disabled={index === rows.length - 1}
 								onclick={() => move(index, 1)}
 							>

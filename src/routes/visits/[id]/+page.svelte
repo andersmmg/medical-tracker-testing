@@ -23,6 +23,7 @@
 	import type { AppointmentStatus } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { CHANGE_KIND_LABELS, isCurrent } from '$lib/medications.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -132,17 +133,20 @@
 	);
 
 	function medName(medId: string): string {
-		return medications.current?.find((med) => med.id === medId)?.name ?? 'Medication';
+		return medications.current?.find((med) => med.id === medId)?.name ?? strings.visits.medicationFallback;
 	}
 
 	function itemLabel(item: (typeof bringUps)[number]): string {
 		if (item.kind === 'concern') {
 			return (
-				concerns.current?.find((concern) => concern.id === item.concern_id)?.title ?? 'Concern'
+				concerns.current?.find((concern) => concern.id === item.concern_id)?.title ??
+				strings.visits.concernFallback
 			);
 		}
 		const med = medications.current?.find((row) => row.id === item.medication_id);
-		return med ? `${med.name}${med.strength ? ` ${med.strength}` : ''}` : 'Medication';
+		return med
+			? `${med.name}${med.strength ? ` ${med.strength}` : ''}`
+			: strings.visits.medicationFallback;
 	}
 
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -159,13 +163,13 @@
 		void goto(`/visits/${id}/edit`, { replaceState: true });
 	}
 
-	onMount(() => ui.set({ title: 'Visit', back: '/visits' }));
+	onMount(() => ui.set({ title: strings.visits.title, back: '/visits' }));
 
 	$effect(() => {
 		if (!ui.nav) return;
-		ui.nav.title = visit ? formatDate(visit.starts_at) : 'Visit';
+		ui.nav.title = visit ? formatDate(visit.starts_at) : strings.visits.title;
 		const canEdit = appState.canEdit;
-		ui.nav.actionLabel = canEdit ? 'Edit' : undefined;
+		ui.nav.actionLabel = canEdit ? strings.visits.edit : undefined;
 		ui.nav.action = canEdit ? openEdit : undefined;
 	});
 
@@ -187,7 +191,7 @@
 		} catch (cause) {
 			console.error('Could not change the visit status', cause);
 			saved = 'error';
-			toast.show('Could not change the status. Try again.');
+			toast.show(strings.visits.couldNotChangeStatus);
 		}
 	}
 
@@ -200,7 +204,7 @@
 		} catch (cause) {
 			console.error('Could not delete the visit', cause);
 			confirming = false;
-			toast.show('Could not delete the visit. Try again.');
+			toast.show(strings.visits.couldNotDelete);
 		}
 	}
 
@@ -251,7 +255,7 @@
 </script>
 
 {#if appointments.current === undefined}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.visits.loadingLabel}>
 		<div class="mt-skel h-16 rounded-2xl"></div>
 		<div class="mt-skel h-16 rounded-2xl"></div>
 		<div class="mt-skel h-16 rounded-2xl"></div>
@@ -259,8 +263,8 @@
 {:else if !visit}
 	<EmptyState
 		icon="visits"
-		title="Visit not found"
-		text="This visit is not in this profile."
+		title={strings.visits.emptyVisitMissingTitle}
+		text={strings.visits.emptyVisitMissing}
 	/>
 {:else}
 	<div class="px-4 space-y-4">
@@ -268,11 +272,11 @@
 			<section>
 				<div class="flex items-center justify-between px-1 pb-2">
 					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-						Bring this up
+						{strings.visits.bringThisUp}
 					</p>
 					{#if bringUps.length > 0}
 						<p class="text-[12px] mt-muted">
-							{bringUps.length} {bringUps.length === 1 ? 'item' : 'items'}
+							{strings.visits.itemCount(bringUps.length)}
 						</p>
 					{/if}
 				</div>
@@ -280,7 +284,7 @@
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#if bringUps.length === 0}
 						<p class="px-4 py-3.5 text-[13px] mt-muted">
-							Nothing marked yet. Pick from the list below.
+							{strings.visits.emptyNotMarked}
 						</p>
 					{:else}
 						{#each bringUps as item (item.id)}
@@ -294,7 +298,7 @@
 								{#if appState.canEdit}
 									<button
 										class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
-										aria-label="Remove {itemLabel(item)} from this list"
+										aria-label={strings.visits.removeFromList(itemLabel(item))}
 										onclick={() =>
 											item.kind === 'concern'
 												? toggleConcernItem(item.concern_id ?? '')
@@ -312,13 +316,15 @@
 					<div class="mt-3 space-y-3">
 						<div>
 							<p class="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-								{doctor ? `Open concerns with ${doctor.name}` : 'Open concerns'}
+								{doctor
+									? strings.visits.openConcernsWith(doctor.name)
+									: strings.visits.openConcerns}
 							</p>
 							{#if doctorConcerns.length === 0}
 								<p class="px-1 text-[13px] mt-muted">
 									{doctor
-										? 'No open concerns with this doctor.'
-										: 'This visit has no doctor.'}
+										? strings.visits.emptyNoDoctorConcerns
+										: strings.visits.noDoctorOnVisit}
 								</p>
 							{:else}
 								<div class="flex flex-wrap gap-2">
@@ -342,10 +348,10 @@
 
 						<div>
 							<p class="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-								Current medications
+								{strings.visits.currentMedications}
 							</p>
 							{#if currentMedications.length === 0}
-								<p class="px-1 text-[13px] mt-muted">No current medications.</p>
+								<p class="px-1 text-[13px] mt-muted">{strings.visits.emptyNoCurrentMeds}</p>
 							{:else}
 								<div class="flex flex-wrap gap-2">
 									{#each currentMedications as med (med.id)}
@@ -386,7 +392,7 @@
 					<p class="mt-0.5 text-[15px] text-black/70 dark:text-white/75">
 						{formatTime(visit.starts_at)}
 						{#if visit.duration_minutes}
-							· {visit.duration_minutes} min
+							· {strings.visits.minutes(visit.duration_minutes)}
 						{/if}
 						· {VISIT_KIND_LABELS[visit.kind]}
 					</p>
@@ -419,7 +425,7 @@
 
 		<div>
 			<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-				Reason
+				{strings.visits.reason}
 			</p>
 			<div class="{CARD_CLASS} p-4">
 				<p class="text-[15px] leading-relaxed text-black dark:text-white">{visit.reason}</p>
@@ -429,7 +435,7 @@
 		{#if visit.notes}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Notes
+					{strings.visits.notes}
 				</p>
 				<div class="{CARD_CLASS} p-4">
 					<p class="text-[14px] leading-relaxed text-black dark:text-white whitespace-pre-line">
@@ -443,7 +449,7 @@
 			<div class="{CARD_CLASS} flex items-center justify-between px-4 py-3.5">
 				<span class="flex items-center gap-2 text-[14px] text-black dark:text-white">
 					<span class="text-icon-muted"><Icon name="calendar" size={17} /></span>
-					Follow-up
+					{strings.visits.followUp}
 				</span>
 				<span class="text-[14px] mt-muted">{formatDate(visit.follow_up_on)}</span>
 			</div>
@@ -452,7 +458,7 @@
 		{#if appState.canEdit}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Status
+					{strings.visits.status}
 				</p>
 				<div class="grid grid-cols-2 gap-2">
 					{#each statuses as option (option.value)}
@@ -474,7 +480,7 @@
 		<div>
 			<div class="flex items-center justify-between px-1 pb-2">
 				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Concerns discussed
+					{strings.visits.concernsDiscussed}
 				</p>
 				{#if discussedHere.length > 0}
 					<p class="text-[12px] mt-muted">{discussedHere.length}</p>
@@ -483,7 +489,7 @@
 
 			{#if appState.canEdit}
 				{#if allConcerns.length === 0}
-					<p class="px-1 text-[13px] mt-muted">No concerns in this chart yet.</p>
+					<p class="px-1 text-[13px] mt-muted">{strings.visits.emptyNoConcerns}</p>
 				{:else}
 					<div class="flex flex-wrap gap-2">
 						{#each allConcerns as concern (concern.id)}
@@ -502,11 +508,11 @@
 						{/each}
 					</div>
 					<p class="mt-2 px-1 text-[11px] mt-muted">
-						Tap a concern to mark it. Tap again to remove it.
+						{strings.visits.tapToMark}
 					</p>
 				{/if}
 			{:else if discussedHere.length === 0}
-				<p class="px-1 text-[13px] mt-muted">No concerns marked.</p>
+				<p class="px-1 text-[13px] mt-muted">{strings.visits.emptyNoConcernsMarked}</p>
 			{:else}
 				<div class="flex flex-wrap gap-2">
 					{#each discussedHere as row (row.id)}
@@ -525,19 +531,19 @@
 		<div>
 			<div class="flex items-center justify-between px-1 pb-2">
 				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Medication changes
+					{strings.visits.medicationChanges}
 				</p>
 				{#if appState.canEdit}
 					<button type="button"
 						onclick={() => goto(`/visits/${visit.id}/changes/new`)}
 						class="text-[13px] text-accent"
 					>
-						Add change
+						{strings.visits.addChange}
 					</button>
 				{/if}
 			</div>
 			{#if visitChanges.length === 0}
-				<p class="px-1 text-[13px] mt-muted">No changes at this visit.</p>
+				<p class="px-1 text-[13px] mt-muted">{strings.visits.emptyNoChanges}</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each visitChanges as change (change.id)}
@@ -567,7 +573,7 @@
 					class="w-full h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] text-[15px] font-medium text-[#c2564b]"
 					onclick={() => (confirming = true)}
 				>
-					Delete visit
+					{strings.visits.deleteVisit}
 				</button>
 			</div>
 		{/if}
@@ -578,25 +584,27 @@
 			class="fixed inset-0 z-40 bg-black/40 flex items-center justify-center px-6"
 			role="dialog"
 			aria-modal="true"
-			aria-label="Delete this visit?"
+			aria-label={strings.visits.deleteConfirmTitle}
 		>
 			<div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1c1f1e] p-5 shadow-xl">
-				<p class="text-[17px] font-semibold text-black dark:text-white">Delete this visit?</p>
+				<p class="text-[17px] font-semibold text-black dark:text-white">
+					{strings.visits.deleteConfirmTitle}
+				</p>
 				<p class="mt-1 text-[14px] leading-relaxed mt-muted">
-					This deletes the visit and its notes. You cannot undo it.
+					{strings.visits.deleteConfirmBody}
 				</p>
 				<div class="flex gap-2 mt-5">
 					<button
 						class="flex-1 h-11 rounded-xl bg-black/[0.05] dark:bg-white/[0.09] text-[15px] font-medium text-black dark:text-white"
 						onclick={() => (confirming = false)}
 					>
-						Cancel
+						{strings.visits.cancel}
 					</button>
 					<button
 						class="flex-1 h-11 rounded-xl bg-[#c2564b] text-white text-[15px] font-medium"
 						onclick={remove}
 					>
-						Delete
+						{strings.visits.delete}
 					</button>
 				</div>
 			</div>

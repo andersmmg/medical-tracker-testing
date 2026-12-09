@@ -5,6 +5,7 @@
 	import { JazzProvider, type JazzClientConfig } from 'jazz-tools/svelte';
 	import { preloadCode } from '$app/navigation';
 	import { update } from '$lib/stores/update.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { onMount, type Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
@@ -75,19 +76,19 @@
 					/>
 				</svg>
 			</div>
-			<p class="text-[13px] mt-muted">Opening your charts…</p>
+			<p class="text-[13px] mt-muted">{strings.app.opening}</p>
 		</div>
 	{/snippet}
 
 	{#snippet error({ error, retry })}
 		<div class="min-h-screen flex flex-col items-center justify-center gap-3 px-8 text-center">
-			<p class="text-[15px] font-medium text-black dark:text-white">Could not open the app</p>
+			<p class="text-[15px] font-medium text-black dark:text-white">{strings.app.openFailed}</p>
 			<p class="text-[13px] mt-muted max-w-xs">{error.message}</p>
 			<button
 				class="mt-2 rounded-full bg-accent-fill text-white text-[14px] font-medium px-5 py-2.5"
 				onclick={retry}
 			>
-				Try again
+				{strings.app.tryAgain}
 			</button>
 		</div>
 	{/snippet}

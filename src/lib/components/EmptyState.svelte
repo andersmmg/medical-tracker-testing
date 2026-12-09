@@ -1,9 +1,10 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
+	import { strings } from '$lib/strings.ts';
 
 	let {
 		icon = 'home',
-		title = 'Nothing here yet',
+		title = strings.common.nothingHereYet,
 		text = ''
 	}: { icon?: string; title?: string; text?: string } = $props();
 </script>

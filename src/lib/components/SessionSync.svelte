@@ -4,6 +4,7 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { settings } from '$lib/stores/settings.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { getDb, getJazzSession, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -79,7 +80,7 @@
 		appState.bootstrapping = true;
 		try {
 			const { data } = await authClient.getSession();
-			const name = data?.user?.name?.trim() || 'My health';
+			const name = data?.user?.name?.trim() || strings.common.myHealth;
 			const profile = await createProfile(db, {
 				name,
 				colour: settings.accentHex,
@@ -97,6 +98,7 @@
 </script>
 
 <p class="sr-only" aria-live="polite">
-	{#if profiles.isLoading}Loading profiles{:else}{appState.profiles.length}
-		{appState.profiles.length === 1 ? 'profile' : 'profiles'}{/if}
+	{#if profiles.isLoading}{strings.a11y.loadingProfiles}{:else}{strings.common.profileCount(
+			appState.profiles.length
+		)}{/if}
 </p>

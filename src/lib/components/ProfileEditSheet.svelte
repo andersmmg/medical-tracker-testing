@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { app } from '$lib/jazz.generated.ts';
 	import { PROFILE_COLOURS } from '$lib/profiles.ts';
+	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
@@ -46,7 +47,7 @@
 		if (!profile || !appState.isOwner || saved === 'saving') return;
 		const clean = name.trim();
 		if (!clean) {
-			error = 'Enter a name.';
+			error = strings.profile.nameRequired;
 			saved = 'idle';
 			return;
 		}
@@ -62,7 +63,7 @@
 			}, 600);
 		} catch {
 			saved = 'error';
-			error = 'Could not save. Try again.';
+			error = strings.errors.save;
 		}
 	}
 </script>
@@ -75,35 +76,35 @@
 		</div>
 
 		<div class="flex items-center justify-between px-5 pt-1 pb-3">
-			<h2 class="text-[17px] font-semibold text-black dark:text-white">Name and colour</h2>
+			<h2 class="text-[17px] font-semibold text-black dark:text-white">{strings.profile.editTitle}</h2>
 			<Saved state={saved} />
 		</div>
 
 		<form class="px-4 pb-6" onsubmit={save}>
 			<p class="px-1 pb-4 text-[12px] mt-muted">
-				The name and colour show on the profile button and in the switcher.
+				{strings.profile.editHint}
 			</p>
 
 			<label class="block">
-				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Profile name</span>
+				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">{strings.profile.nameLabel}</span>
 				<input
 					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent"
 					type="text"
 					bind:value={name}
-					placeholder="e.g. Mia"
+					placeholder={strings.profile.namePlaceholder}
 					autocomplete="off"
 					maxlength="60"
 				/>
 			</label>
 
-			<p class="block text-[12px] font-medium mt-muted mt-4 mb-2 px-1">Colour</p>
+			<p class="block text-[12px] font-medium mt-muted mt-4 mb-2 px-1">{strings.profile.colour}</p>
 			<div class="flex gap-3 px-1">
 				{#each PROFILE_COLOURS as option (option)}
 					<button
 						type="button"
 						class="w-9 h-9 rounded-full flex items-center justify-center"
 						style="background-color: {option}"
-						aria-label="Use colour {option}"
+						aria-label={strings.profile.colourLabel(option)}
 						aria-pressed={colour === option}
 						onclick={() => (colour = option)}
 					>
@@ -119,7 +120,7 @@
 			{/if}
 
 			<AppButton type="submit" class="w-full mt-5" disabled={saved === 'saving'}>
-				{saved === 'saving' ? 'Saving…' : 'Save'}
+				{saved === 'saving' ? strings.common.saving : strings.nav.save}
 			</AppButton>
 		</form>
 		</div>

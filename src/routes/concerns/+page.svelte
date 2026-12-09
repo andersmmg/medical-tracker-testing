@@ -13,6 +13,7 @@
 	import { daysFromToday } from '$lib/dates.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 
 	const db = getDb();
@@ -94,14 +95,13 @@
 	);
 
 	function severityText(severity: number): string {
-		const word = severityWord(severity);
-		return word ? `${severity} · ${word}` : String(severity);
+		return strings.concerns.severityText(severity, severityWord(severity));
 	}
 
 	function daysText(concernId: string): string {
 		const entryList = entriesFor(concernId);
 		if (entryList.length > 0) return lastEntryText(entryList);
-		return 'No entries';
+		return strings.concerns.noEntries;
 	}
 
 	function ageColour(concernId: string): string {
@@ -118,15 +118,16 @@
 
 <div class="flex h-[52px] items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
-		{#if concerns.current === undefined}Loading…{:else}{active.length}
-			{active.length === 1 ? 'concern' : 'concerns'} open{/if}
+		{#if concerns.current === undefined}{strings.concerns.loadingText}{:else}{strings.concerns.openCount(
+				active.length
+			)}{/if}
 	</p>
 	{#if appState.canEdit}
 		<button type="button"
 			onclick={() => goto('/concerns/new')}
 			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
-			<Icon name="plus" size={16} /> New concern
+			<Icon name="plus" size={16} /> {strings.concerns.newConcern}
 		</button>
 	{/if}
 </div>
@@ -158,7 +159,7 @@
 			: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60'}"
 		onclick={() => (filter = 'all')}
 	>
-		All
+		{strings.concerns.all}
 	</button>
 	{#if categories.current === undefined}
 		{#each [1, 2, 3, 4] as slot (slot)}
@@ -171,12 +172,12 @@
 		onclick={() => goto('/concerns/categories')}
 		class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
 	>
-		Categories
+		{strings.concerns.categories}
 	</button>
 </div>
 
 {#if concerns.current === undefined}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -184,13 +185,11 @@
 {:else if allConcerns.length === 0}
 	<EmptyState
 		icon="concerns"
-		title="Nothing here yet"
-		text={appState.canEdit
-			? 'Add a symptom, a question or a worry. Follow it over time.'
-			: 'No concerns have been added to this profile.'}
+		title={strings.concerns.emptyTitle}
+		text={appState.canEdit ? strings.concerns.emptyText : strings.concerns.emptyTextReadOnly}
 	/>
 {:else if active.length === 0 && closed.length === 0}
-	<p class="px-4 py-8 text-center text-[14px] mt-muted">Nothing in this category yet.</p>
+	<p class="px-4 py-8 text-center text-[14px] mt-muted">{strings.concerns.noneInCategory}</p>
 {:else}
 	<div class="px-4 space-y-4" data-concerns-list>
 		{#each groups as group (group.category.id)}
@@ -251,9 +250,9 @@
 				class="w-full flex items-center justify-between px-1 py-2 text-[13px] mt-muted"
 				onclick={() => (showClosed = !showClosed)}
 			>
-				<span>Watching and resolved ({closed.length})</span>
+				<span>{strings.concerns.closedGroup(closed.length)}</span>
 				<span class="flex items-center gap-1">
-					{showClosed ? 'Hide' : 'Show'}
+					{showClosed ? strings.concerns.hide : strings.concerns.show}
 					<span class="transition-transform {showClosed ? 'rotate-180' : ''} inline-flex">
 						<Icon name="chevron-down" size={15} />
 					</span>
@@ -273,9 +272,9 @@
 									{concern.title}
 								</span>
 								<span class="block text-[12px] mt-muted">
-									{concern.status === 'watching' ? 'Watching' : 'Resolved'} · {daysText(
-										concern.id
-									)}
+									{concern.status === 'watching'
+										? strings.concerns.statusWatching
+										: strings.concerns.statusResolved} · {daysText(concern.id)}
 								</span>
 							</span>
 							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">

@@ -4,6 +4,7 @@
 	import Saved from '$lib/components/Saved.svelte';
 	import { app } from '$lib/jazz.generated.ts';
 	import { formatShareCode, newShareCode } from '$lib/profiles.ts';
+	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, getJazzSession, QuerySubscription } from 'jazz-tools/svelte';
@@ -73,8 +74,8 @@
 	);
 
 	function displayName(member: { member_account_id: string; member_name?: string | null }): string {
-		if (member.member_account_id === accountId) return me.name || 'You';
-		return member.member_name?.trim() || 'Member';
+		if (member.member_account_id === accountId) return me.name || strings.profile.you;
+		return member.member_name?.trim() || strings.profile.memberFallback;
 	}
 
 	function displayEmail(member: {
@@ -118,7 +119,7 @@
 		try {
 			await db.update(app.profileMembers, memberId, { role }).wait({ tier: 'global' });
 		} catch {
-			actionError = 'Could not change that role. Try again.';
+			actionError = strings.errors.roleChange;
 		} finally {
 			roleBusy = null;
 		}
@@ -132,7 +133,7 @@
 			await db.delete(app.profileMembers, removing.id).wait({ tier: 'global' });
 			removing = null;
 		} catch {
-			actionError = 'Could not remove that member. Try again.';
+			actionError = strings.errors.removeMember;
 		} finally {
 			removeBusy = false;
 		}
@@ -151,7 +152,7 @@
 						{active.name}
 					</h1>
 					<p class="text-[12px] mt-muted">
-						{active.is_self ? 'Your chart' : 'A profile you track'}
+						{active.is_self ? strings.profile.yourChart : strings.profile.trackedProfile}
 					</p>
 				</div>
 				{#if isOwner}
@@ -160,7 +161,7 @@
 						class="-mr-2 flex h-11 shrink-0 items-center gap-1 rounded-full px-2 text-[14px] font-medium text-accent"
 						onclick={() => ui.editProfile(active.id)}
 					>
-						<Icon name="edit" size={16} /> Edit
+						<Icon name="edit" size={16} /> {strings.profile.edit}
 					</button>
 				{/if}
 			</div>
@@ -173,7 +174,7 @@
 				<div class="flex items-center justify-between">
 					<div class="flex items-center gap-2 text-black/50 dark:text-white/60">
 						<Icon name="key" size={18} class="text-icon-muted" />
-						<h2 class="text-[13px] font-medium">Share code</h2>
+						<h2 class="text-[13px] font-medium">{strings.profile.shareCode}</h2>
 					</div>
 					<Saved state={codeState} />
 				</div>
@@ -182,7 +183,7 @@
 					{formatShareCode(active.share_code)}
 				</p>
 				<p class="mt-1 text-[12px] mt-muted">
-					Anyone with this code can join this profile as a viewer.
+					{strings.profile.shareCodeHint}
 				</p>
 
 				<div class="mt-4 flex gap-2">
@@ -191,7 +192,7 @@
 						onclick={copyCode}
 					>
 						<Icon name="copy" size={16} />
-						{copied ? 'Copied' : 'Copy'}
+						{copied ? strings.profile.copied : strings.profile.copy}
 					</button>
 					<button
 						class="flex-1 h-10 rounded-xl bg-accent-fill text-white text-[14px] font-medium flex items-center justify-center gap-1.5 disabled:opacity-60"
@@ -199,12 +200,12 @@
 						disabled={codeState === 'saving'}
 					>
 						<Icon name="refresh" size={16} />
-						New code
+						{strings.profile.newCode}
 					</button>
 				</div>
 
 				<p class="mt-3 text-[11px] mt-muted">
-					A new code cancels the old one. The old code stops working.
+					{strings.profile.newCodeHint}
 				</p>
 			</section>
 
@@ -213,7 +214,7 @@
 			>
 				<div class="flex items-center gap-2 px-5 pt-4 pb-2 text-black/50 dark:text-white/60">
 					<Icon name="users" size={18} class="text-icon-muted" />
-					<h2 class="text-[13px] font-medium">Members</h2>
+					<h2 class="text-[13px] font-medium">{strings.profile.members}</h2>
 					<span class="ml-auto text-[12px] mt-muted">{rows.length}</span>
 				</div>
 
@@ -234,7 +235,7 @@
 								{/if}
 							</div>
 							{#if member.role === 'owner'}
-								<span class="text-[12px] font-medium text-black/50 dark:text-white/55">Owner</span>
+								<span class="text-[12px] font-medium text-black/50 dark:text-white/55">{strings.profile.owner}</span>
 							{/if}
 						</div>
 
@@ -253,7 +254,7 @@
 											disabled={roleBusy === member.id}
 											aria-pressed={member.role === role}
 										>
-											{role}
+											{role === 'editor' ? strings.profile.roleEditor : strings.profile.roleViewer}
 										</button>
 									{/each}
 								</div>
@@ -261,13 +262,13 @@
 									class="h-8 px-2 text-[13px] font-medium text-[#c2564b] disabled:opacity-50"
 									onclick={() => (removing = { id: member.id, name })}
 								>
-									Remove
+									{strings.profile.memberRemove}
 								</button>
 							</div>
 						{/if}
 					</div>
 				{:else}
-					<p class="px-5 pb-4 text-[13px] mt-muted">No one else has joined yet.</p>
+					<p class="px-5 pb-4 text-[13px] mt-muted">{strings.profile.membersEmpty}</p>
 				{/each}
 
 				{#if actionError}
@@ -280,15 +281,15 @@
 			>
 				<div class="flex items-center gap-2 text-black/50 dark:text-white/60">
 					<Icon name="users" size={18} class="text-icon-muted" />
-					<h2 class="text-[13px] font-medium">Sharing</h2>
+					<h2 class="text-[13px] font-medium">{strings.profile.sharing}</h2>
 				</div>
-				<p class="mt-2 text-[13px] mt-muted">The owner decides who can see this profile.</p>
+				<p class="mt-2 text-[13px] mt-muted">{strings.profile.sharingHint}</p>
 			</section>
 		{/if}
 	{:else}
 		<div class="px-2 py-10 text-center">
-			<p class="text-[15px] font-medium text-black dark:text-white">No profile selected</p>
-			<p class="mt-1 text-[13px] mt-muted">Pick a profile from the top bar.</p>
+			<p class="text-[15px] font-medium text-black dark:text-white">{strings.profile.noProfile}</p>
+			<p class="mt-1 text-[13px] mt-muted">{strings.profile.noProfileHint}</p>
 		</div>
 	{/if}
 </div>
@@ -314,10 +315,10 @@
 
 			<div class="px-5 pt-2 pb-1">
 				<h2 class="text-[17px] font-semibold text-black dark:text-white">
-					Remove {removing.name}?
+					{strings.profile.memberRemoveTitle(removing.name)}
 				</h2>
 				<p class="mt-2 text-[13px] mt-muted">
-					{removing.name} loses access at once, on every device.
+					{strings.profile.memberRemoveBody(removing.name)}
 				</p>
 			</div>
 
@@ -327,14 +328,14 @@
 					onclick={confirmRemove}
 					disabled={removeBusy}
 				>
-					{removeBusy ? 'Removing…' : 'Remove member'}
+					{removeBusy ? strings.profile.memberRemoveBusy : strings.profile.memberRemoveConfirm}
 				</button>
 				<button
 					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white"
 					onclick={() => (removing = null)}
 					disabled={removeBusy}
 				>
-					Keep {removing.name}
+					{strings.profile.keepMember(removing.name)}
 				</button>
 			</div>
 			</div>

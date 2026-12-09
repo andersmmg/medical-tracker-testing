@@ -18,6 +18,7 @@
 	import type { Concern } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
@@ -77,9 +78,9 @@
 
 	onMount(() =>
 		ui.set({
-			title: editing ? 'Edit concern' : 'New concern',
+			title: editing ? strings.concerns.editTitle : strings.concerns.newTitle,
 			back: backPath,
-			actionLabel: 'Save',
+			actionLabel: strings.concerns.save,
 			action: save,
 			hideTabs: true
 		})
@@ -133,19 +134,19 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!form.title.trim()) {
-			error = 'Enter a title';
+			error = strings.concerns.errorTitle;
 			invalid = true;
-			showFailure('Enter a title', titleInput);
+			showFailure(strings.concerns.errorTitle, titleInput);
 			return;
 		}
 		if (!form.category_id) {
-			error = 'Choose a category';
-			showFailure('Choose a category');
+			error = strings.concerns.errorCategory;
+			showFailure(strings.concerns.errorCategory);
 			return;
 		}
 		if (!profileIdAtStart) {
-			error = 'Choose a profile first';
-			showFailure('Choose a profile first');
+			error = strings.concerns.errorProfile;
+			showFailure(strings.concerns.errorProfile);
 			return;
 		}
 		invalid = false;
@@ -171,8 +172,8 @@
 			}
 		} catch (cause) {
 			console.error('Could not save the concern', cause);
-			error = 'Could not save. Try again.';
-			showFailure('Could not save. Try again.');
+			error = strings.concerns.errorSave;
+			showFailure(strings.concerns.errorSave);
 			saving = false;
 		}
 	}
@@ -198,7 +199,7 @@
 </script>
 
 {#if !loaded}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -207,16 +208,16 @@
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<Field
-				label="Title"
+				label={strings.concerns.title}
 				bind:value={form.title}
 				bind:element={titleInput}
 				invalid={invalid}
-				placeholder="Knee pain"
+				placeholder={strings.concerns.titlePlaceholder}
 				required
 			/>
 			<label class="block px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Category
+					{strings.concerns.category}
 				</span>
 				<select
 					class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
@@ -233,7 +234,7 @@
 
 		<section class="{CARD_CLASS} px-4 py-3">
 			<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-				Severity now
+				{strings.concerns.severityNow}
 			</span>
 			<div class="mt-2">
 				<SeverityPicker bind:value={form.severity} />
@@ -243,7 +244,7 @@
 		{#if editing}
 			<section class="{CARD_CLASS} px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Status
+					{strings.concerns.status}
 				</span>
 				<div class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]">
 					{#each CONCERN_STATUSES as option (option.value)}
@@ -261,22 +262,27 @@
 		{/if}
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<Field label="Started" type="date" bind:value={started} hint="Optional." />
 			<Field
-				label="Notes"
+				label={strings.concerns.started}
+				type="date"
+				bind:value={started}
+				hint={strings.concerns.optional}
+			/>
+			<Field
+				label={strings.concerns.notes}
 				multiline
 				rows={4}
 				bind:value={form.notes}
-				placeholder="When it started. What makes it worse."
+				placeholder={strings.concerns.notesPlaceholder}
 			/>
 		</section>
 
 		<section class="{CARD_CLASS} px-4 py-3">
 			<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-				Doctors
+				{strings.concerns.doctors}
 			</span>
 			{#if doctorOptions.length === 0}
-				<p class="mt-2 text-[13px] mt-muted">No doctors in this chart yet.</p>
+				<p class="mt-2 text-[13px] mt-muted">{strings.concerns.noDoctors}</p>
 			{:else}
 				<div class="mt-2 flex flex-wrap gap-2">
 					{#each doctorOptions as doctor (doctor.id)}
@@ -294,7 +300,7 @@
 						</button>
 					{/each}
 				</div>
-				<p class="mt-2 text-[11px] mt-muted">Optional. Choose the doctors involved.</p>
+				<p class="mt-2 text-[11px] mt-muted">{strings.concerns.optionalDoctors}</p>
 			{/if}
 		</section>
 

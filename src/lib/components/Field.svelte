@@ -2,6 +2,7 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import { formatPhone } from '$lib/format/phone.ts';
 	import Icon from './Icon.svelte';
+	import { strings } from '$lib/strings.ts';
 
 	let {
 		label,
@@ -122,7 +123,7 @@
 				<button
 					type="button"
 					class="-my-2 -mr-2 w-11 h-11 shrink-0 flex items-center justify-center rounded-full text-icon-muted active:bg-black/[0.06] dark:active:bg-white/[0.1]"
-					aria-label="Clear {label.toLowerCase()}"
+					aria-label={strings.a11y.clearField(label)}
 					onclick={() => (value = '')}
 				>
 					<Icon name="close" size={16} />

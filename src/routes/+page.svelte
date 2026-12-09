@@ -9,6 +9,7 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { app } from '$lib/jazz.generated.ts';
+	import { strings } from '$lib/strings.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
 
 	const appointments = new QuerySubscription(() =>
@@ -98,19 +99,18 @@
 	}
 
 	function severityText(value: number): string {
-		const word = severityWord(value);
-		return word ? `${value} · ${word}` : String(value);
+		return strings.home.severityText(value, severityWord(value));
 	}
 </script>
 
 <div class="space-y-4 px-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
 	<div>
 	<div class="flex items-center justify-between px-1 pb-2">
-		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
-		<button type="button" onclick={() => goto('/visits')} class="text-[13px] text-accent">See all</button>
+		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionNextVisit}</p>
+		<button type="button" onclick={() => goto('/visits')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 	</div>
 	{#if appointments.current === undefined}
-		<Card class="min-h-[148px] p-4" role="status" aria-label="Loading the next visit">
+		<Card class="min-h-[148px] p-4" role="status" aria-label={strings.home.loadingNextVisit}>
 			<div class="mt-skel h-3 w-20"></div>
 			<div class="mt-skel mt-4 h-[22px] w-48"></div>
 			<div class="mt-skel mt-3 h-3.5 w-28"></div>
@@ -143,9 +143,9 @@
 					</span>
 					<span class="mt-2 block text-[12px] mt-muted">
 						{#if nextBringUps > 0}
-							{nextBringUps} {nextBringUps === 1 ? 'item' : 'items'} to bring up
+							{strings.home.toBringUp(nextBringUps)}
 						{:else}
-							Nothing to bring up yet
+							{strings.home.nextVisitNothingToBring}
 						{/if}
 					</span>
 				</span>
@@ -156,19 +156,19 @@
 		</Card>
 	{:else}
 		<Card class="min-h-[148px] p-4">
-			<p class="text-[15px] font-medium mt-muted">No visits booked</p>
-			<p class="text-[13px] mt-muted">Add one when you book the appointment.</p>
+			<p class="text-[15px] font-medium mt-muted">{strings.home.visitsEmpty}</p>
+			<p class="text-[13px] mt-muted">{strings.home.visitsEmptyHint}</p>
 		</Card>
 	{/if}
 	</div>
 
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
-			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Medications</p>
-			<button type="button" onclick={() => goto('/meds')} class="text-[13px] text-accent">See all</button>
+			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionMedications}</p>
+			<button type="button" onclick={() => goto('/meds')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 		</div>
 		{#if medications.current === undefined}
-			<Card class="px-4 py-3.5" role="status" aria-label="Loading medications">
+			<Card class="px-4 py-3.5" role="status" aria-label={strings.home.loadingMedications}>
 				<div class="mt-skel h-3.5 w-40"></div>
 				<div class="mt-skel mt-2 h-3 w-24"></div>
 			</Card>
@@ -176,8 +176,8 @@
 			<Card>
 				<Row onclick={() => goto('/meds')}>
 					<span class="min-w-0 flex-1">
-						<span class="block text-[14px] font-medium mt-muted">No active medications</span>
-						<span class="block text-[12px] mt-muted">Add a medicine to list it here.</span>
+						<span class="block text-[14px] font-medium mt-muted">{strings.home.medicationsEmpty}</span>
+						<span class="block text-[12px] mt-muted">{strings.home.medicationsEmptyHint}</span>
 					</span>
 					<span class="text-icon-disabled shrink-0">
 						<Icon name="chevron-right" size={17} />
@@ -207,11 +207,11 @@
 
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
-			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Concerns</p>
-			<button type="button" onclick={() => goto('/concerns')} class="text-[13px] text-accent">See all</button>
+			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionConcerns}</p>
+			<button type="button" onclick={() => goto('/concerns')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 		</div>
 		{#if concerns.current === undefined}
-			<Card class="px-4 py-3.5" role="status" aria-label="Loading concerns">
+			<Card class="px-4 py-3.5" role="status" aria-label={strings.home.loadingConcerns}>
 				<div class="mt-skel h-3.5 w-36"></div>
 				<div class="mt-skel mt-2 h-3 w-20"></div>
 			</Card>
@@ -219,8 +219,8 @@
 			<Card>
 				<Row onclick={() => goto('/concerns')}>
 					<span class="min-w-0 flex-1">
-						<span class="block text-[14px] font-medium mt-muted">No open concerns</span>
-						<span class="block text-[12px] mt-muted">Add a symptom or worry to follow it.</span>
+						<span class="block text-[14px] font-medium mt-muted">{strings.home.concernsEmpty}</span>
+						<span class="block text-[12px] mt-muted">{strings.home.concernsEmptyHint}</span>
 					</span>
 					<span class="text-icon-disabled shrink-0">
 						<Icon name="chevron-right" size={17} />
@@ -236,7 +236,7 @@
 								{concern.title}
 							</span>
 							<span class="block text-[12px] mt-muted truncate">
-								{concern.status === 'watching' ? 'Watching' : 'Active'}
+								{concern.status === 'watching' ? strings.home.statusWatching : strings.home.statusActive}
 							</span>
 						</span>
 						<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
@@ -253,11 +253,11 @@
 
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
-			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Doctors</p>
-			<button type="button" onclick={() => goto('/doctors')} class="text-[13px] text-accent">See all</button>
+			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionDoctors}</p>
+			<button type="button" onclick={() => goto('/doctors')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 		</div>
 		{#if doctors.current === undefined}
-			<Card class="px-4 py-3.5" role="status" aria-label="Loading doctors">
+			<Card class="px-4 py-3.5" role="status" aria-label={strings.home.loadingDoctors}>
 				<div class="mt-skel h-3.5 w-32"></div>
 				<div class="mt-skel mt-2 h-3 w-20"></div>
 			</Card>
@@ -265,8 +265,8 @@
 			<Card>
 				<Row onclick={() => goto('/doctors')}>
 					<span class="min-w-0 flex-1">
-						<span class="block text-[14px] font-medium mt-muted">No doctors yet</span>
-						<span class="block text-[12px] mt-muted">Add the doctor or clinic you see.</span>
+						<span class="block text-[14px] font-medium mt-muted">{strings.home.doctorsEmpty}</span>
+						<span class="block text-[12px] mt-muted">{strings.home.doctorsEmptyHint}</span>
 					</span>
 					<span class="text-icon-disabled shrink-0">
 						<Icon name="chevron-right" size={17} />
@@ -305,8 +305,8 @@
 					<Icon name="users" size={18} />
 				</span>
 				<span class="min-w-0 flex-1">
-					<span class="block text-[14px] font-medium text-black dark:text-white">Join a profile</span>
-					<span class="block text-[12px] mt-muted">Enter the code you were given.</span>
+					<span class="block text-[14px] font-medium text-black dark:text-white">{strings.home.joinTitle}</span>
+					<span class="block text-[12px] mt-muted">{strings.home.joinHint}</span>
 				</span>
 				<span class="text-icon-disabled shrink-0">
 					<Icon name="chevron-right" size={17} />
@@ -317,7 +317,7 @@
 
 	{#if !appState.canEdit && appointments.current && (appointments.current.length > 0 || activeDoctors.length > 0)}
 		<p class="px-4 text-center text-[12px] mt-muted lg:col-span-2">
-			This chart is read only. Ask the owner for editor access to add records.
+			{strings.errors.readOnlyChart}
 		</p>
 	{/if}
 </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { Button, Sheet } from 'konsta/svelte';
@@ -56,15 +57,15 @@
 			if (!response.ok) {
 				fail(
 					data.error === 'own_profile'
-						? 'This is your own profile.'
+						? strings.errors.joinOwn
 						: data.error === 'signed_out'
-							? 'Sign in again to join.'
-							: 'That code does not work. Check it and try again.'
+							? strings.errors.joinSignedOut
+							: strings.errors.joinCode
 				);
 				return;
 			}
 			if (!(await waitForProfile(data.profileId))) {
-				fail('The profile is slow to arrive. Check your connection and try again.');
+				fail(strings.errors.joinSlow);
 				return;
 			}
 			appState.setActive(data.profileId);
@@ -73,7 +74,7 @@
 			onClose?.();
 			await goto('/');
 		} catch {
-			fail('Could not join. Check your connection and try again.');
+			fail(strings.errors.joinFailed);
 		} finally {
 			busy = false;
 		}
@@ -93,24 +94,24 @@
 	</div>
 
 	<div class="flex items-center justify-between px-5 pt-1 pb-3">
-		<h2 class="text-[17px] font-semibold text-black dark:text-white">Join a profile</h2>
+		<h2 class="text-[17px] font-semibold text-black dark:text-white">{strings.profile.joinTitle}</h2>
 		<button
 			class="text-[15px] font-medium text-accent disabled:opacity-50"
 			onclick={close}
 			disabled={busy}
 		>
-			Close
+			{strings.profile.close}
 		</button>
 	</div>
 
 	<form class="px-4 pb-6" onsubmit={join}>
 		<div class="flex items-center gap-2 px-1 text-black/50 dark:text-white/60">
 			<span class="text-icon-muted"><Icon name="users" size={18} /></span>
-			<p class="text-[12px]">Enter the code from the owner.</p>
+			<p class="text-[12px]">{strings.profile.joinCodeHint}</p>
 		</div>
 
 		<label class="mt-4 block">
-			<span class="sr-only">Share code</span>
+			<span class="sr-only">{strings.profile.joinCodeLabel}</span>
 			<input
 				class="w-full rounded-xl bg-white dark:bg-white/[0.07] border px-4 py-3.5 text-center text-[19px] mt-code text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent placeholder:tracking-normal placeholder:text-[15px] placeholder:font-sans placeholder:text-black/30 dark:placeholder:text-white/30 disabled:opacity-60 {failed
 					? 'border-[#c2564b]/60'
@@ -118,7 +119,7 @@
 				type="text"
 				value={code}
 				oninput={onInput}
-				placeholder="ABCD 2345"
+				placeholder={strings.profile.joinPlaceholder}
 				inputmode="text"
 				autocapitalize="characters"
 				autocomplete="off"
@@ -134,7 +135,7 @@
 		{/if}
 
 		<Button large rounded type="submit" class="w-full mt-5" disabled={busy || !ready}>
-			{busy ? 'Joining…' : 'Join'}
+			{busy ? strings.profile.joinSubmitting : strings.profile.joinSubmit}
 		</Button>
 	</form>
 	</div>

@@ -3,6 +3,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import { createProfile, PROFILE_COLOURS } from '$lib/profiles.ts';
+	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { forgetIdentity, readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
@@ -73,7 +74,7 @@
 		if (busy || !accountId) return;
 		const clean = name.trim();
 		if (!clean) {
-			error = 'Give the profile a name.';
+			error = strings.profile.nameRequired;
 			return;
 		}
 
@@ -93,7 +94,7 @@
 			view = 'list';
 		} catch (cause) {
 			saved = 'error';
-			error = cause instanceof Error ? cause.message : 'Could not create the profile.';
+			error = cause instanceof Error ? cause.message : strings.errors.createProfile;
 		} finally {
 			busy = false;
 		}
@@ -137,23 +138,23 @@
 				class="flex items-center gap-1 -ml-1 text-[15px] font-medium text-accent"
 				onclick={() => (view = 'list')}
 			>
-				<Icon name="back" size={17} /> Profiles
+				<Icon name="back" size={17} /> {strings.profile.profiles}
 			</button>
 			<Saved state={saved} />
 		{:else}
-			<h2 class="text-[17px] font-semibold text-black dark:text-white">Profiles</h2>
+			<h2 class="text-[17px] font-semibold text-black dark:text-white">{strings.profile.profiles}</h2>
 			<button
 				class="text-[15px] font-medium text-accent"
 				onclick={close}
 			>
-				Done
+				{strings.profile.done}
 			</button>
 		{/if}
 	</div>
 
 	{#if view === 'list'}
 		<div class="px-4 pb-2">
-			<p class="text-[12px] mt-muted px-1 mb-2">New records go to the profile you pick.</p>
+			<p class="text-[12px] mt-muted px-1 mb-2">{strings.profile.newProfileHint}</p>
 
 			<div
 				class="rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] divide-y divide-black/[0.05] dark:divide-white/[0.07] overflow-hidden"
@@ -172,14 +173,16 @@
 								{profile.name}
 							</span>
 													<span class="block text-[12px] mt-muted">
-							{profile.owner_account_id === accountId ? 'Your chart' : 'Shared with you'}
+							{profile.owner_account_id === accountId
+								? strings.profile.yourChart
+								: strings.profile.sharedWithYou}
 						</span>
 					</span>
 					{#if profile.owner_account_id !== accountId}
 						<span
 							class="shrink-0 rounded-full bg-black/[0.05] dark:bg-white/[0.08] px-2 py-0.5 text-[11px] font-medium text-black/55 dark:text-white/60"
 						>
-							Shared
+							{strings.profile.shared}
 						</span>
 					{/if}
 					{#if appState.activeProfileId === profile.id}
@@ -191,9 +194,9 @@
 				{/each}
 
 				{#if appState.loading || appState.bootstrapping}
-					<div class="px-4 py-4 text-[14px] mt-muted">Loading profiles…</div>
+					<div class="px-4 py-4 text-[14px] mt-muted">{strings.profile.loadingProfiles}</div>
 				{:else if appState.profiles.length === 0}
-					<div class="px-4 py-4 text-[14px] mt-muted">No profiles yet.</div>
+					<div class="px-4 py-4 text-[14px] mt-muted">{strings.profile.noProfiles}</div>
 				{/if}
 			</div>
 
@@ -206,7 +209,7 @@
 				>
 					<Icon name="plus" size={18} />
 				</span>
-				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">New profile</span>
+				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">{strings.profile.addProfile}</span>
 				<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
 			</button>
 
@@ -225,7 +228,7 @@
 						<Icon name="edit" size={17} />
 					</span>
 					<span class="flex-1 text-[15px] font-medium text-black dark:text-white">
-						Name and colour
+						{strings.profile.editTitle}
 					</span>
 					<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
 				</button>
@@ -240,7 +243,7 @@
 				>
 					<Icon name="users" size={18} />
 				</span>
-				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">Join a profile</span>
+				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">{strings.profile.joinAction}</span>
 				<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
 			</button>
 
@@ -251,7 +254,7 @@
 				>
 					<span class="text-icon-muted"><Icon name="settings" /></span>
 					<span class="flex-1 text-[15px] font-medium text-black dark:text-white">
-						Profile settings
+						{strings.profile.settings}
 					</span>
 					<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
 				</button>
@@ -264,36 +267,36 @@
 			>
 				<span class="text-[#c2564b]"><Icon name="logout" /></span>
 				<span class="flex-1 text-[15px] font-medium text-[#c2564b]">
-					{signingOut ? 'Signing out…' : 'Sign out'}
+					{signingOut ? strings.profile.signingOut : strings.profile.signOut}
 				</span>
 			</button>
 
 							<p class="text-[11px] mt-muted text-center mt-4">
-				Signed in as {accountEmail ?? 'your account'}
+				{strings.profile.signedInAs(accountEmail ?? strings.profile.accountFallback)}
 				</p>
 		</div>
 	{:else}
 		<form class="px-4 pb-4" onsubmit={createNewProfile}>
 			<label class="block">
-				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Profile name</span>
+				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">{strings.profile.nameLabel}</span>
 				<input
 					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent"
 					type="text"
 					bind:value={name}
-					placeholder="e.g. Mia"
+					placeholder={strings.profile.namePlaceholder}
 					autocomplete="off"
 					required
 				/>
 			</label>
 
-			<p class="block text-[12px] font-medium mt-muted mt-4 mb-2 px-1">Colour</p>
+			<p class="block text-[12px] font-medium mt-muted mt-4 mb-2 px-1">{strings.profile.colour}</p>
 			<div class="flex gap-3 px-1">
 				{#each PROFILE_COLOURS as option (option)}
 					<button
 						type="button"
 						class="w-9 h-9 rounded-full flex items-center justify-center"
 						style="background-color: {option}"
-						aria-label="Use colour {option}"
+						aria-label={strings.profile.colourLabel(option)}
 						aria-pressed={colour === option}
 						onclick={() => (colour = option)}
 					>
@@ -309,10 +312,10 @@
 			{/if}
 
 			<Button large rounded type="submit" class="w-full mt-5" disabled={busy}>
-				{busy ? 'Creating…' : 'Create profile'}
+				{busy ? strings.profile.creating : strings.profile.create}
 			</Button>
 			<p class="text-[11px] mt-muted text-center mt-3">
-				You own this profile.
+				{strings.profile.owned}
 			</p>
 		</form>
 	{/if}

@@ -7,6 +7,7 @@
 	import Icon from './Icon.svelte';
 	import Skeleton from './Skeleton.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
+	import { strings } from '$lib/strings.ts';
 
 	let {
 		open = $bindable(false),
@@ -38,14 +39,39 @@
 	);
 
 	const actions = [
-		{ href: '/visits/new', icon: 'visits', label: 'New visit', hint: 'A date with a doctor.' },
-		{ href: '/doctors/new', icon: 'doctors', label: 'New doctor', hint: 'A person or clinic.' },
-		{ href: '/meds/new', icon: 'meds', label: 'New medication', hint: 'Copy the label.' }
+		{
+			href: '/visits/new',
+			icon: 'visits',
+			label: strings.app.newVisit,
+			hint: strings.app.newVisitHint
+		},
+		{
+			href: '/doctors/new',
+			icon: 'doctors',
+			label: strings.app.newDoctor,
+			hint: strings.app.newDoctorHint
+		},
+		{
+			href: '/meds/new',
+			icon: 'meds',
+			label: strings.app.newMedication,
+			hint: strings.app.newMedicationHint
+		}
 	] as const;
 
 	const laterActions = [
-		{ href: '/concerns/new', icon: 'concerns', label: 'New concern', hint: 'A symptom to follow.' },
-		{ href: '/concerns/categories/new', icon: 'tag', label: 'New category', hint: 'Group concerns by kind.' }
+		{
+			href: '/concerns/new',
+			icon: 'concerns',
+			label: strings.app.newConcern,
+			hint: strings.app.newConcernHint
+		},
+		{
+			href: '/concerns/categories/new',
+			icon: 'tag',
+			label: strings.app.newCategory,
+			hint: strings.app.newCategoryHint
+		}
 	] as const;
 
 	function close() {
@@ -68,19 +94,19 @@
 
 		<div class="flex items-center justify-between px-5 pt-3 pb-1">
 			{#if mode === 'main'}
-				<p class="text-[13px] mt-muted">Add to {profileName || 'this profile'}</p>
+				<p class="text-[13px] mt-muted">{strings.app.addToProfile(profileName)}</p>
 				<button class="-mr-1 h-11 px-2 text-[15px] font-medium text-accent" onclick={close}>
-					Close
+					{strings.nav.close}
 				</button>
 			{:else}
 				<button
 					class="-ml-2 flex h-11 items-center gap-1 pl-2 pr-1 text-[15px] font-medium text-accent"
 					onclick={() => (mode = 'main')}
 				>
-					<Icon name="back" size={17} /> Add
+					<Icon name="back" size={17} /> {strings.nav.add}
 				</button>
 				<button class="-mr-1 h-11 px-2 text-[15px] font-medium text-accent" onclick={close}>
-					Close
+					{strings.nav.close}
 				</button>
 			{/if}
 		</div>
@@ -88,7 +114,7 @@
 		<div class="mt-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-2">
 			{#if mode === 'main'}
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Record
+					{strings.app.sheetRecord}
 				</p>
 				<div class="space-y-2">
 					{#each actions as action (action.href)}
@@ -117,7 +143,7 @@
 				</div>
 
 				<p class="px-1 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Follow a medicine
+					{strings.app.sheetFollowMedicine}
 				</p>
 				<button
 					class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"
@@ -129,14 +155,16 @@
 						<Icon name="refresh" size={20} />
 					</span>
 					<span class="flex-1">
-						<span class="block text-[16px] font-medium text-black dark:text-white">Add change</span>
-						<span class="block text-[12px] mt-muted">New dose, refill, side effect.</span>
+						<span class="block text-[16px] font-medium text-black dark:text-white">
+							{strings.app.addChange}
+						</span>
+						<span class="block text-[12px] mt-muted">{strings.app.addChangeHint}</span>
 					</span>
 					<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
 				</button>
 
 				<p class="px-1 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Concerns
+					{strings.nav.concerns}
 				</p>
 				<div class="space-y-2">
 					{#each laterActions as action (action.href)}
@@ -172,15 +200,17 @@
 							<Icon name="note" size={20} />
 						</span>
 						<span class="flex-1">
-							<span class="block text-[16px] font-medium text-black dark:text-white">Log entry</span>
-							<span class="block text-[12px] mt-muted">Pick a severity and add a line.</span>
+							<span class="block text-[16px] font-medium text-black dark:text-white">
+								{strings.app.logEntry}
+							</span>
+							<span class="block text-[12px] mt-muted">{strings.app.logEntryHint}</span>
 						</span>
 						<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
 					</button>
 				</div>
 
 				<p class="px-1 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Chart
+					{strings.app.sheetChart}
 				</p>
 				<button
 					class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"
@@ -192,13 +222,15 @@
 						<Icon name="users" size={20} />
 					</span>
 					<span class="flex-1">
-						<span class="block text-[16px] font-medium text-black dark:text-white">New profile</span>
-						<span class="block text-[12px] mt-muted">A chart for someone you care for.</span>
+						<span class="block text-[16px] font-medium text-black dark:text-white">
+							{strings.app.newProfile}
+						</span>
+						<span class="block text-[12px] mt-muted">{strings.app.newProfileHint}</span>
 					</span>
 					<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
 				</button>
 			{:else if mode === 'meds'}
-				<p class="px-1 pb-2 text-[13px] mt-muted">Which medicine?</p>
+				<p class="px-1 pb-2 text-[13px] mt-muted">{strings.app.whichMedicine}</p>
 				{#if medications.current === undefined}
 					<div class="space-y-2">
 						{#each [0, 1] as row (row)}
@@ -207,7 +239,9 @@
 					</div>
 				{:else if medList.length === 0}
 					<div class="rounded-2xl bg-black/[0.035] px-4 py-4 dark:bg-white/[0.06]">
-						<p class="text-[14px] font-medium text-black dark:text-white">No medications yet</p>
+						<p class="text-[14px] font-medium text-black dark:text-white">
+							{strings.app.noMedicationsYet}
+						</p>
 						<button
 							type="button"
 							onclick={() => {
@@ -216,7 +250,7 @@
 							}}
 							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent"
 						>
-							<Icon name="plus" size={16} /> Add the first one
+							<Icon name="plus" size={16} /> {strings.app.addFirstOne}
 						</button>
 					</div>
 				{:else}
@@ -240,7 +274,7 @@
 					</div>
 				{/if}
 			{:else}
-				<p class="px-1 pb-2 text-[13px] mt-muted">Which concern?</p>
+				<p class="px-1 pb-2 text-[13px] mt-muted">{strings.app.whichConcern}</p>
 				{#if concerns.current === undefined}
 					<div class="space-y-2">
 						{#each [0, 1] as row (row)}
@@ -249,7 +283,9 @@
 					</div>
 				{:else if concernList.length === 0}
 					<div class="rounded-2xl bg-black/[0.035] px-4 py-4 dark:bg-white/[0.06]">
-						<p class="text-[14px] font-medium text-black dark:text-white">No concerns yet</p>
+						<p class="text-[14px] font-medium text-black dark:text-white">
+							{strings.app.noConcernsYet}
+						</p>
 						<button type="button"
 							onclick={() => {
 								close();
@@ -257,7 +293,7 @@
 							}}
 							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent"
 						>
-							<Icon name="plus" size={16} /> Add the first one
+							<Icon name="plus" size={16} /> {strings.app.addFirstOne}
 						</button>
 					</div>
 				{:else}

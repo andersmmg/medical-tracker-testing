@@ -1,20 +1,21 @@
 import type { Medication, MedicationChangeKind, MedicationForm } from '$lib/jazz.generated.ts';
 import { daysFromToday } from '$lib/dates.ts';
+import { strings } from '$lib/strings.ts';
 
 export const MED_FORM_LABELS: Record<MedicationForm, string> = {
-	tablet: 'Tablet',
-	capsule: 'Capsule',
-	liquid: 'Liquid',
-	inhaler: 'Inhaler',
-	patch: 'Patch',
-	injection: 'Injection',
-	other: 'Other'
+	tablet: strings.medications.formTablet,
+	capsule: strings.medications.formCapsule,
+	liquid: strings.medications.formLiquid,
+	inhaler: strings.medications.formInhaler,
+	patch: strings.medications.formPatch,
+	injection: strings.medications.formInjection,
+	other: strings.medications.formOther
 };
 
 export const MED_STATUS_LABELS = {
-	active: 'Active',
-	paused: 'Paused',
-	stopped: 'Stopped'
+	active: strings.medications.statusActive,
+	paused: strings.medications.statusPaused,
+	stopped: strings.medications.statusStopped
 } as const;
 
 export const MED_STATUSES = [
@@ -34,12 +35,12 @@ export const MED_FORMS = [
 ] as const;
 
 export const CHANGE_KIND_LABELS: Record<MedicationChangeKind, string> = {
-	started: 'Started',
-	stopped: 'Stopped',
-	dose_changed: 'New dose',
-	refilled: 'Refilled',
-	discussed: 'Discussed',
-	side_effect: 'Side effect'
+	started: strings.medications.changeStarted,
+	stopped: strings.medications.changeStopped,
+	dose_changed: strings.medications.changeDoseChanged,
+	refilled: strings.medications.changeRefilled,
+	discussed: strings.medications.changeDiscussed,
+	side_effect: strings.medications.changeSideEffect
 };
 
 export const CHANGE_KINDS = [
@@ -64,7 +65,7 @@ export function viewStatus(med: Pick<Medication, 'status' | 'end_date'>): Medica
 }
 
 export function viewLabel(status: MedicationView): string {
-	if (status === 'ended') return 'Ended';
+	if (status === 'ended') return strings.medications.statusEnded;
 	return MED_STATUS_LABELS[status];
 }
 

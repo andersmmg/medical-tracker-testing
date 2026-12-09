@@ -20,6 +20,7 @@
 	import type { Appointment, AppointmentStatus } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
@@ -72,9 +73,9 @@
 
 	onMount(() =>
 		ui.set({
-			title: editing ? 'Edit visit' : 'New visit',
+			title: editing ? strings.visits.editTitle : strings.visits.newVisit,
 			back: backPath,
-			actionLabel: 'Save',
+			actionLabel: strings.visits.save,
 			action: save,
 			hideTabs: true
 		})
@@ -133,26 +134,26 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!doctorId) {
-			fail('Pick a doctor', 'doctor', doctorSelect);
+			fail(strings.visits.pickADoctor, 'doctor', doctorSelect);
 			return;
 		}
 		const startsAt = combineDateTime(date, time);
 		if (!startsAt) {
-			fail('Pick a date', 'date', dateInput);
+			fail(strings.visits.pickADate, 'date', dateInput);
 			return;
 		}
 		if (!reason.trim()) {
-			fail('Set a reason', 'reason', reasonInput);
+			fail(strings.visits.setAReason, 'reason', reasonInput);
 			return;
 		}
 		const minutes = duration.trim() ? Number.parseInt(duration, 10) : null;
 		if (minutes !== null && (!Number.isFinite(minutes) || minutes <= 0)) {
-			fail('Set the minutes as a number', 'duration', null);
+			fail(strings.visits.setMinutes, 'duration', null);
 			return;
 		}
 		if (!profileIdAtStart) {
-			error = 'Choose a profile first.';
-			showFailure('Choose a profile first');
+			error = strings.visits.chooseProfileFirst;
+			showFailure(strings.visits.chooseProfileFirstShort);
 			return;
 		}
 		invalid = null;
@@ -181,8 +182,8 @@
 			}
 		} catch (cause) {
 			console.error('Could not save the visit', cause);
-			error = 'Could not save. Try again.';
-			showFailure('Could not save. Try again.');
+			error = strings.visits.couldNotSave;
+			showFailure(strings.visits.couldNotSave);
 			saving = false;
 		}
 	}
@@ -215,7 +216,7 @@
 </script>
 
 {#if !loaded}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.visits.loadingLabel}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -227,13 +228,15 @@
 		>
 			<Icon name="doctors" size={26} />
 		</div>
-		<p class="mt-4 text-[15px] font-medium text-black dark:text-white">Add a doctor first</p>
-		<p class="mt-1 text-[13px] mt-muted">A visit links to the person or clinic you see.</p>
+		<p class="mt-4 text-[15px] font-medium text-black dark:text-white">
+			{strings.visits.addDoctorFirst}
+		</p>
+		<p class="mt-1 text-[13px] mt-muted">{strings.visits.visitHint}</p>
 		<button type="button"
 			onclick={() => goto('/doctors/new')}
 			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-accent-fill text-white text-[15px] font-medium"
 		>
-			<Icon name="plus" size={17} /> New doctor
+			<Icon name="plus" size={17} /> {strings.visits.newDoctor}
 		</button>
 	</div>
 {:else}
@@ -247,7 +250,7 @@
 						? 'text-[#c2564b]'
 						: 'mt-muted'}"
 				>
-					Doctor
+					{strings.visits.doctor}
 				</span>
 				<select
 					class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
@@ -255,7 +258,7 @@
 					bind:this={doctorSelect}
 					aria-invalid={invalid === 'doctor' || undefined}
 				>
-					<option value="" disabled>Choose a doctor</option>
+					<option value="" disabled>{strings.visits.chooseDoctor}</option>
 					{#each options as doctor (doctor.id)}
 						<option value={doctor.id} class="bg-white dark:bg-[#1c1f1e]">
 							{doctor.name}{doctor.specialty ? ` · ${doctor.specialty}` : ''}
@@ -264,24 +267,24 @@
 				</select>
 			</label>
 			<Field
-				label="Date"
+				label={strings.visits.date}
 				type="date"
 				bind:value={date}
 				bind:element={dateInput}
 				invalid={invalid === 'date'}
 				required
 			/>
-			<Field label="Time" type="time" bind:value={time} required />
+			<Field label={strings.visits.time} type="time" bind:value={time} required />
 			<Field
-				label="Duration (minutes)"
+				label={strings.visits.duration}
 				type="number"
 				inputmode="numeric"
 				bind:value={duration}
-				placeholder="30"
+				placeholder={strings.visits.durationPlaceholder}
 			/>
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Kind
+					{strings.visits.kind}
 				</span>
 				<div
 					class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
@@ -302,16 +305,16 @@
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<Field
-				label="Reason"
+				label={strings.visits.reason}
 				bind:value={reason}
 				bind:element={reasonInput}
 				invalid={invalid === 'reason'}
-				placeholder="Follow-up on blood test"
+				placeholder={strings.visits.reasonPlaceholder}
 				required
 			/>
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Status
+					{strings.visits.status}
 				</span>
 				<div
 					class="mt-2 grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
@@ -328,16 +331,21 @@
 					{/each}
 				</div>
 			</div>
-			<Field label="Follow-up date" type="date" bind:value={followUp} hint="Optional." />
+			<Field
+				label={strings.visits.followUpDate}
+				type="date"
+				bind:value={followUp}
+				hint={strings.visits.optional}
+			/>
 		</section>
 
 		<section class={CARD_CLASS}>
 			<Field
-				label="Notes"
+				label={strings.visits.notes}
 				multiline
 				rows={8}
 				bind:value={notes}
-				placeholder="What you want to remember or ask."
+				placeholder={strings.visits.notesPlaceholder}
 			/>
 		</section>
 

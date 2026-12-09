@@ -14,7 +14,7 @@
 	import Toast from './Toast.svelte';
 	import UpdateBanner from './UpdateBanner.svelte';
 	import { appState } from '$lib/stores/app.svelte.ts';
-	import { possessive } from '$lib/format/name.ts';
+	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { update } from '$lib/stores/update.svelte.ts';
 	import { HOME_TAB, settings, TABS } from '$lib/stores/settings.svelte.ts';
@@ -23,7 +23,10 @@
 	let { children }: { children: Snippet } = $props();
 
 	// Screens outside the bar still need a title; doctors keep their own pages.
-	const screenTitles: Record<string, string> = { '/doctors': 'Doctors', '/profile': 'Profile' };
+	const screenTitles: Record<string, string> = {
+		'/doctors': strings.nav.doctors,
+		'/profile': strings.nav.profile
+	};
 
 	let switcherOpen = $state(false);
 	let switcherView = $state<'list' | 'new'>('list');
@@ -46,7 +49,7 @@
 		nav?.title ??
 			screenTitles[path] ??
 			barTabs.find((tab) => tab.href === path)?.label ??
-			'Medical Tracker'
+			strings.app.name
 	);
 	const barTextColour = $derived(contrastText(appState.activeProfile?.colour ?? '#4b5a66'));
 	const searchable = $derived(!nav?.hideTabs && !nav?.back);
@@ -240,7 +243,7 @@
 					class="truncate text-[10px] font-semibold uppercase tracking-[0.14em]"
 					style="color: {barTextColour}"
 				>
-					{possessive(appState.activeProfile.name)} chart
+					{strings.app.chartStrip(appState.activeProfile.name)}
 				</span>
 			</div>
 		{/if}
@@ -264,7 +267,7 @@
 	</div>
 
 	{#if !nav?.hideTabs}
-		<Tabbar class="mt-tabbar" innerClass="mt-tabbar-inner" aria-label="Main">
+		<Tabbar class="mt-tabbar" innerClass="mt-tabbar-inner" aria-label={strings.a11y.mainNav}>
 			<div class="mx-auto grid h-[var(--tabbar-h)] w-full max-w-2xl grid-cols-5 lg:max-w-3xl">
 				{#each [barTabs[0], barTabs[1]] as tab (tab.href)}
 					<button
@@ -287,7 +290,7 @@
 						<button
 							class="absolute -top-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent-fill text-white shadow-[0_6px_16px_rgba(24,40,38,0.28)] transition-transform active:scale-95"
 							onclick={() => (addOpen = true)}
-							aria-label="Add"
+							aria-label={strings.a11y.add}
 							aria-haspopup="dialog"
 						>
 							<Icon name="plus" size={26} />
@@ -297,9 +300,8 @@
 						<button
 							type="button"
 							class="absolute -top-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#e5e7e5] text-[#9aa1a0] transition-transform active:scale-95 dark:bg-[#222725] dark:text-[#69726f]"
-							onclick={() =>
-								toast.show('You can only view this chart. Ask the owner for edit access.')}
-							aria-label="Add, not available on this chart"
+							onclick={() => toast.show(strings.errors.viewerAdd)}
+							aria-label={strings.a11y.addUnavailable}
 							aria-disabled="true"
 						>
 							<Icon name="plus" size={22} />

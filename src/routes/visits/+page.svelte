@@ -4,6 +4,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { byName, CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { formatTime, relativeDays, VISIT_STATUS_LABELS } from '$lib/dates.ts';
+	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
@@ -41,7 +42,7 @@
 	);
 
 	function doctorName(id: string): string {
-		return doctorRows.find((doctor) => doctor.id === id)?.name ?? 'Doctor';
+		return doctorRows.find((doctor) => doctor.id === id)?.name ?? strings.visits.doctor;
 	}
 
 	function month(date: Date): string {
@@ -51,8 +52,9 @@
 
 <div class="flex items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
-		{#if appointments.current === undefined}Loading…{:else}{upcoming.length} upcoming
-			{upcoming.length === 1 ? 'visit' : 'visits'}{/if}
+		{#if appointments.current === undefined}{strings.visits.loading}{:else}{strings.visits.upcomingCount(
+				upcoming.length
+			)}{/if}
 	</p>
 	{#if appState.canEdit}
 		<button
@@ -60,7 +62,7 @@
 			onclick={() => goto(doctorFilter ? `/visits/new?doctor=${doctorFilter}` : '/visits/new')}
 			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
-			<Icon name="plus" size={16} /> New visit
+			<Icon name="plus" size={16} /> {strings.visits.newVisit}
 		</button>
 	{/if}
 </div>
@@ -74,7 +76,7 @@
 				: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08]'}"
 			onclick={() => (doctorFilter = null)}
 		>
-			All
+			{strings.visits.all}
 		</button>
 		{#each chips as doctor (doctor.id)}
 			<button
@@ -93,7 +95,7 @@
 {/if}
 
 {#if appointments.current === undefined}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.visits.loadingLabel}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
@@ -101,19 +103,21 @@
 {:else if all.length === 0}
 	<EmptyState
 		icon="visits"
-		title="No visits yet"
-		text={appState.canEdit
-			? 'Add the first visit and link it to a doctor. Past visits stay here too.'
-			: 'This profile has no visits.'}
+		title={strings.visits.emptyNoVisits}
+		text={appState.canEdit ? strings.visits.addFirstHint : strings.visits.emptyNoVisitsViewer}
 	/>
 {:else if visible.length === 0}
-	<EmptyState icon="visits" title="No visits with this doctor" text="Pick another doctor, or pick All." />
+	<EmptyState
+		icon="visits"
+		title={strings.visits.emptyNoVisitsDoctor}
+		text={strings.visits.emptyNoVisitsDoctorHint}
+	/>
 {:else}
 	<div class="px-4 space-y-5">
 		{#if upcoming.length > 0}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Upcoming
+					{strings.visits.upcoming}
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each upcoming as visit (visit.id)}
@@ -147,7 +151,7 @@
 		{#if past.length > 0}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Past
+					{strings.visits.past}
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each past as visit (visit.id)}

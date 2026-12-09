@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Navbar } from 'konsta/svelte';
 	import type { NavConfig } from '$lib/stores/ui.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import Icon from './Icon.svelte';
 
 	let {
@@ -49,8 +50,8 @@
 				<input
 					class="min-w-0 flex-1 bg-transparent text-[16px] text-black placeholder:text-black/35 focus:outline-none dark:text-white dark:placeholder:text-white/35"
 					type="text"
-					placeholder="Search this chart"
-					aria-label="Search this chart"
+					placeholder={strings.nav.searchPlaceholder}
+					aria-label={strings.a11y.searchField}
 					enterkeyhint="search"
 					autocomplete="off"
 					spellcheck="false"
@@ -64,7 +65,7 @@
 			<button
 				class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.06] dark:active:bg-white/[0.1]"
 				onclick={onCloseSearch}
-				aria-label="Close search"
+				aria-label={strings.a11y.closeSearch}
 			>
 				<Icon name="close" size={20} />
 			</button>
@@ -78,7 +79,7 @@
 					<button
 						class="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-accent active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 						onclick={onBack}
-						aria-label="Back"
+						aria-label={strings.a11y.back}
 					>
 						<Icon name="back" size={24} />
 					</button>
@@ -86,7 +87,7 @@
 					<button
 						class="-ml-2 flex h-11 min-w-0 items-center rounded-full"
 						onclick={onSwitchProfile}
-						aria-label="Switch profile, {profile.name}"
+						aria-label={strings.a11y.switchProfile(profile.name)}
 					>
 						<span
 							class="flex min-w-0 items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.035] p-2 dark:border-white/[0.12] dark:bg-white/[0.06]"
@@ -119,14 +120,14 @@
 						onclick={() => nav?.action?.()}
 						disabled={nav.actionBusy}
 					>
-						{nav.actionBusy ? 'Saving…' : nav.actionLabel}
+						{nav.actionBusy ? strings.common.saving : nav.actionLabel}
 					</button>
 				{:else}
 					{#if searchable}
 						<button
 							class="flex h-11 w-11 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 							onclick={onOpenSearch}
-							aria-label="Search"
+							aria-label={strings.a11y.search}
 						>
 							<Icon name="search" size={21} />
 						</button>
@@ -135,7 +136,7 @@
 						<button
 							class="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 							onclick={onSettings}
-							aria-label="App settings"
+							aria-label={strings.a11y.appSettings}
 						>
 							<Icon name="settings" size={21} />
 						</button>

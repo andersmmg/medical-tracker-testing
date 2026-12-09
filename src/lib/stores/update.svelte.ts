@@ -1,4 +1,5 @@
 import { browser } from '$app/environment';
+import { strings } from '$lib/strings.ts';
 import { APP_VERSION, BUILD_COMMIT } from '$lib/version.ts';
 
 export type CheckResult = 'idle' | 'checking' | 'current' | 'found' | 'offline' | 'error';
@@ -87,7 +88,7 @@ class UpdateService {
 	}
 
 	get latestLabel(): string {
-		if (!this.latest) return 'Not checked yet';
+		if (!this.latest) return strings.settings.notChecked;
 		return this.latestBuild && this.latestBuild !== 'dev'
 			? `${this.latest} · ${this.latestBuild}`
 			: this.latest;
@@ -96,17 +97,17 @@ class UpdateService {
 	get resultLabel(): string {
 		switch (this.result) {
 			case 'checking':
-				return 'Checking…';
+				return strings.settings.checking;
 			case 'current':
-				return 'Up to date';
+				return strings.settings.upToDate;
 			case 'found':
-				return 'New version found';
+				return strings.settings.newVersionFound;
 			case 'offline':
-				return 'Could not check, you are offline';
+				return strings.settings.checkOffline;
 			case 'error':
-				return 'Could not check. Try again.';
+				return strings.settings.checkFailed;
 			default:
-				return 'Not checked yet';
+				return strings.settings.notChecked;
 		}
 	}
 

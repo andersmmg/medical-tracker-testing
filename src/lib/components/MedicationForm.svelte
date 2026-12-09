@@ -12,6 +12,7 @@
 	import { app } from '$lib/jazz.generated.ts';
 	import { MED_FORMS, MED_STATUSES } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
@@ -66,9 +67,9 @@
 
 	onMount(() =>
 		ui.set({
-			title: editing ? 'Edit medication' : 'New medication',
+			title: editing ? strings.medications.editMedication : strings.medications.newMedication,
 			back: backPath,
-			actionLabel: 'Save',
+			actionLabel: strings.nav.save,
 			action: save,
 			hideTabs: true
 		})
@@ -119,36 +120,36 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!form.name.trim()) {
-			error = 'Enter a name';
+			error = strings.medications.errorName;
 			invalid = 'name';
-			showFailure('Enter a name', nameInput);
+			showFailure(strings.medications.errorName, nameInput);
 			return;
 		}
 		if (!form.dosage.trim()) {
-			error = 'Enter the dosage';
+			error = strings.medications.errorDosage;
 			invalid = 'dosage';
-			showFailure('Enter the dosage', dosageInput);
+			showFailure(strings.medications.errorDosage, dosageInput);
 			return;
 		}
 		if (!form.frequency.trim()) {
-			error = 'Enter how often you take it';
+			error = strings.medications.errorFrequency;
 			invalid = 'frequency';
-			showFailure('Enter how often you take it', frequencyInput);
+			showFailure(strings.medications.errorFrequency, frequencyInput);
 			return;
 		}
 		let refillsLeft: number | null = null;
 		if (refills.trim()) {
 			refillsLeft = Number.parseInt(refills, 10);
 			if (!Number.isFinite(refillsLeft) || refillsLeft < 0) {
-				error = 'Enter refills as a whole number';
+				error = strings.medications.errorRefills;
 				invalid = null;
-				showFailure('Enter refills as a whole number');
+				showFailure(strings.medications.errorRefills);
 				return;
 			}
 		}
 		if (!profileIdAtStart) {
-			error = 'Choose a profile first';
-			showFailure('Choose a profile first');
+			error = strings.medications.errorChooseProfile;
+			showFailure(strings.medications.errorChooseProfile);
 			return;
 		}
 		invalid = null;
@@ -176,8 +177,8 @@
 			}
 		} catch (cause) {
 			console.error('Could not save the medication', cause);
-			error = 'Could not save. Try again.';
-			showFailure('Could not save. Try again.');
+			error = strings.medications.errorSave;
+			showFailure(strings.medications.errorSave);
 			saving = false;
 		}
 	}
@@ -202,28 +203,32 @@
 </script>
 
 {#if !loaded}
-	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="space-y-2 px-4" role="status" aria-label={strings.medications.loadingAria}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 </div>
 {:else}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
-		<p class="px-1 text-[13px] mt-muted">Copy the prescription from the label.</p>
+		<p class="px-1 text-[13px] mt-muted">{strings.medications.copyPrescription}</p>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<Field
-				label="Name"
+				label={strings.medications.nameLabel}
 				bind:value={form.name}
 				bind:element={nameInput}
 				invalid={invalid === 'name'}
-				placeholder="Salbutamol"
+				placeholder={strings.medications.namePlaceholder}
 				required
 			/>
-			<Field label="Strength" bind:value={form.strength} placeholder="100 micrograms" />
+			<Field
+				label={strings.medications.strengthLabel}
+				bind:value={form.strength}
+				placeholder={strings.medications.strengthPlaceholder}
+			/>
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Form
+					{strings.medications.formLabel}
 				</span>
 				<div
 					class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
@@ -244,59 +249,68 @@
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<Field
-				label="Dosage"
+				label={strings.medications.dosageLabel}
 				bind:value={form.dosage}
 				bind:element={dosageInput}
 				invalid={invalid === 'dosage'}
-				placeholder="2 puffs"
-				hint="Write the label text exactly."
+				placeholder={strings.medications.dosagePlaceholder}
+				hint={strings.medications.dosageHint}
 				required
 			/>
 			<Field
-				label="Frequency"
+				label={strings.medications.frequencyLabel}
 				bind:value={form.frequency}
 				bind:element={frequencyInput}
 				invalid={invalid === 'frequency'}
-				placeholder="twice a day"
+				placeholder={strings.medications.frequencyPlaceholder}
 				required
 			/>
 		</section>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<Field label="Start date" type="date" bind:value={start} hint="Optional." />
 			<Field
-				label="End date"
+				label={strings.medications.startDateLabel}
+				type="date"
+				bind:value={start}
+				hint={strings.medications.startDateHint}
+			/>
+			<Field
+				label={strings.medications.endDateLabel}
 				type="date"
 				bind:value={end}
-				hint="Optional. A past date ends the medicine."
+				hint={strings.medications.endDateHint}
 			/>
 		</section>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<label class="block px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					Prescriber
+					{strings.medications.prescriberLabel}
 				</span>
 				<select
 					class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
 					bind:value={form.prescriber_id}
 				>
-					<option value="">No prescriber</option>
+					<option value="">{strings.medications.noPrescriber}</option>
 					{#each doctorOptions as doctor (doctor.id)}
 						<option value={doctor.id} class="bg-white dark:bg-[#1c1f1e]">
-							{doctor.name}{doctor.specialty ? ` · ${doctor.specialty}` : ''}
+							{strings.medications.prescriberOption(doctor.name, doctor.specialty)}
 						</option>
 					{/each}
 				</select>
 			</label>
-			<Field label="Pharmacy" bind:value={form.pharmacy} placeholder="Riverside Pharmacy" />
 			<Field
-				label="Refills left"
+				label={strings.medications.pharmacyLabel}
+				bind:value={form.pharmacy}
+				placeholder={strings.medications.pharmacyPlaceholder}
+			/>
+			<Field
+				label={strings.medications.refillsLabel}
 				type="number"
 				inputmode="numeric"
 				bind:value={refills}
-				placeholder="3"
-				hint="Optional."
+				placeholder={strings.medications.refillsPlaceholder}
+				hint={strings.medications.refillsHint}
 			/>
 		</section>
 
@@ -304,7 +318,7 @@
 			<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				<div class="px-4 py-3">
 					<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-						Status
+						{strings.medications.statusLabel}
 					</span>
 					<div
 						class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
@@ -323,10 +337,10 @@
 				</div>
 				{#if form.status === 'stopped'}
 					<Field
-						label="Stop reason"
+						label={strings.medications.stopReasonLabel}
 						bind:value={form.stop_reason}
-						placeholder="Stomach upset"
-						hint="Optional."
+						placeholder={strings.medications.reasonPlaceholder}
+						hint={strings.medications.optionalHint}
 					/>
 				{/if}
 			</section>

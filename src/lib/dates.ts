@@ -1,3 +1,5 @@
+import { strings } from '$lib/strings.ts';
+
 const DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
 	weekday: 'short',
 	day: 'numeric',
@@ -48,7 +50,10 @@ export function formatDate(date: Date): string {
 }
 
 /** A stored date that may be empty, as text for a row. */
-export function formatDateMaybe(date: Date | null | undefined, fallback = 'No date'): string {
+export function formatDateMaybe(
+	date: Date | null | undefined,
+	fallback = strings.common.noDate
+): string {
 	return date ? formatDate(date) : fallback;
 }
 
@@ -74,22 +79,22 @@ export function daysFromToday(date: Date): number {
 
 export function relativeDays(date: Date): string {
 	const days = daysFromToday(date);
-	if (days === 0) return 'Today';
-	if (days === 1) return 'Tomorrow';
-	if (days === -1) return 'Yesterday';
-	if (days > 1) return `In ${days} days`;
-	return `${Math.abs(days)} days ago`;
+	if (days === 0) return strings.common.today;
+	if (days === 1) return strings.common.tomorrow;
+	if (days === -1) return strings.common.yesterday;
+	if (days > 1) return strings.common.inDays(days);
+	return strings.common.daysAgo(Math.abs(days));
 }
 
 export const VISIT_KIND_LABELS: Record<string, string> = {
-	in_person: 'In person',
-	video: 'Video',
-	phone: 'Phone'
+	in_person: strings.visits.kindInPerson,
+	video: strings.visits.kindVideo,
+	phone: strings.visits.kindPhone
 };
 
 export const VISIT_STATUS_LABELS: Record<string, string> = {
-	upcoming: 'Upcoming',
-	done: 'Done',
-	cancelled: 'Cancelled',
-	no_show: 'No-show'
+	upcoming: strings.visits.statusUpcoming,
+	done: strings.visits.statusDone,
+	cancelled: strings.visits.statusCancelled,
+	no_show: strings.visits.statusNoShow
 };
