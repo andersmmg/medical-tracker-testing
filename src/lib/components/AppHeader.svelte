@@ -77,7 +77,7 @@
 			<div class="flex min-w-0 items-center">
 				{#if nav?.back}
 					<button
-						class="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-[#2f7d75] active:bg-black/[0.05] dark:text-[#7fbdb4] dark:active:bg-white/[0.08]"
+						class="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-accent active:bg-black/[0.05] text-accent dark:active:bg-white/[0.08]"
 						onclick={onBack}
 						aria-label="Back"
 					>
@@ -85,19 +85,23 @@
 					</button>
 				{:else if profile}
 					<button
-						class="-ml-2 flex h-11 min-w-0 items-center gap-2 rounded-full px-2"
+						class="-ml-2 flex h-11 min-w-0 items-center rounded-full"
 						onclick={onSwitchProfile}
 						aria-label="Switch profile, {profile.name}"
 					>
 						<span
-							class="h-6 w-6 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/20"
-							style="background-color: {profile.colour}"
-						></span>
-						<span class="truncate text-[14px] font-medium text-black dark:text-white">
-							{profile.name}
-						</span>
-						<span class="shrink-0 text-black/35 dark:text-white/45">
-							<Icon name="chevron-down" size={14} />
+							class="flex h-9 min-w-0 items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.035] pl-1 pr-2.5 dark:border-white/[0.12] dark:bg-white/[0.06]"
+						>
+							<span
+								class="h-5 w-5 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/20"
+								style="background-color: {profile.colour}"
+							></span>
+							<span class="truncate text-[13px] font-medium text-black dark:text-white">
+								{profile.name}
+							</span>
+							<span class="shrink-0 text-black/40 dark:text-white/50">
+								<Icon name="chevron-down" size={13} />
+							</span>
 						</span>
 					</button>
 				{/if}
@@ -112,7 +116,7 @@
 			<div class="flex min-w-0 items-center justify-end">
 				{#if nav?.actionLabel}
 					<button
-						class="-mr-1 h-11 px-2 text-[15px] font-semibold text-[#2f7d75] disabled:opacity-40 dark:text-[#7fbdb4]"
+						class="-mr-1 h-11 px-2 text-[15px] font-semibold text-accent disabled:opacity-40 text-accent"
 						onclick={() => nav?.action?.()}
 						disabled={nav.actionBusy}
 					>
@@ -132,7 +136,7 @@
 						<button
 							class="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-black/55 active:bg-black/[0.05] dark:text-white/65 dark:active:bg-white/[0.08]"
 							onclick={onSettings}
-							aria-label="Profile settings"
+							aria-label="App settings"
 						>
 							<Icon name="settings" size={21} />
 						</button>

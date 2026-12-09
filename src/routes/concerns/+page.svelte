@@ -110,7 +110,7 @@
 		);
 		if (!latest) return 'text-black/40 dark:text-white/45';
 		const days = -daysFromToday(latest);
-		if (days <= 2) return 'text-[#2f7d75] dark:text-[#7fbdb4]';
+		if (days <= 2) return 'text-accent';
 		return 'text-black/45 dark:text-white/50';
 	}
 </script>
@@ -123,7 +123,7 @@
 	{#if appState.canEdit}
 		<a
 			href="/concerns/new"
-			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New concern
 		</a>

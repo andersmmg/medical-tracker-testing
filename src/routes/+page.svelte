@@ -95,6 +95,11 @@
 </script>
 
 <div class="space-y-4 px-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+	<div>
+	<div class="flex items-center justify-between px-1 pb-2">
+		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
+		<a href="/visits" class="text-[13px] text-accent">See all</a>
+	</div>
 	{#if appointments.current === undefined}
 		<div
 			class="{CARD_CLASS} min-h-[148px] p-5"
@@ -111,14 +116,9 @@
 			href="/visits/{next.id}"
 			class="block min-h-[148px] {CARD_CLASS} p-5 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
 		>
-			<div class="flex items-center justify-between gap-3">
-				<p
-					class="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#2f7d75] dark:text-[#7fbdb4]"
-				>
-					Next visit
-				</p>
+			<div class="flex items-center justify-end gap-3">
 				<span
-					class="text-[12px] font-medium text-[#2f7d75] dark:text-[#7fbdb4] bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 rounded-full px-2.5 py-1"
+					class="text-[12px] font-medium text-accent bg-accent/10 dark:bg-accent/[0.14] rounded-full px-2.5 py-1"
 				>
 					{relativeDays(next.starts_at)}
 				</span>
@@ -139,16 +139,16 @@
 		</a>
 	{:else}
 		<div class="min-h-[148px] {CARD_CLASS} p-5">
-			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
-			<p class="mt-2 text-[15px] font-medium text-black dark:text-white">No upcoming visits</p>
+			<p class="text-[15px] font-medium text-black dark:text-white">No upcoming visits</p>
 			<p class="text-[13px] mt-muted">Add one when you book an appointment.</p>
 		</div>
 	{/if}
+	</div>
 
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Medications</p>
-			<a href="/meds" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">See all</a>
+			<a href="/meds" class="text-[13px] text-accent">See all</a>
 		</div>
 		{#if medications.current === undefined}
 			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading medications">
@@ -184,7 +184,7 @@
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Concerns</p>
-			<a href="/concerns" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">See all</a>
+			<a href="/concerns" class="text-[13px] text-accent">See all</a>
 		</div>
 		{#if concerns.current === undefined}
 			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading concerns">
@@ -223,7 +223,7 @@
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Doctors</p>
-			<a href="/doctors" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">See all</a>
+			<a href="/doctors" class="text-[13px] text-accent">See all</a>
 		</div>
 		{#if doctors.current === undefined}
 			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading doctors">
@@ -264,7 +264,7 @@
 			onclick={() => ui.openJoin()}
 		>
 			<span
-				class="w-9 h-9 rounded-full shrink-0 bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center"
+				class="w-9 h-9 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
 			>
 				<Icon name="users" size={18} />
 			</span>

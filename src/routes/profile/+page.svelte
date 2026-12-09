@@ -140,7 +140,7 @@
 					<Saved state={codeState} />
 				</div>
 
-				<p class="mt-4 text-[24px] font-semibold mt-code text-black dark:text-white select-all">
+				<p class="mt-4 text-[24px] font-semibold mt-code text-black dark:text-white select-all mt-select">
 					{formatShareCode(active.share_code)}
 				</p>
 				<p class="mt-1 text-[12px] mt-muted">
@@ -156,7 +156,7 @@
 						{copied ? 'Copied' : 'Copy'}
 					</button>
 					<button
-						class="flex-1 h-10 rounded-xl bg-[#2f7d75] text-white text-[14px] font-medium flex items-center justify-center gap-1.5 disabled:opacity-60"
+						class="flex-1 h-10 rounded-xl bg-accent-fill text-white text-[14px] font-medium flex items-center justify-center gap-1.5 disabled:opacity-60"
 						onclick={regenerate}
 						disabled={codeState === 'saving'}
 					>

@@ -148,7 +148,7 @@
 			<div class="p-5">
 				<div class="flex items-start gap-3">
 					<span
-						class="w-11 h-11 rounded-full shrink-0 bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center text-[18px] font-semibold"
+						class="w-11 h-11 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center text-[18px] font-semibold"
 					>
 						{initial(doctor.name)}
 					</span>
@@ -222,7 +222,7 @@
 				<div class="flex items-center justify-between px-1 pb-2">
 					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
 					{#if appState.canEdit && !doctor.archived}
-						<a href="/visits/new?doctor={doctor.id}" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">
+						<a href="/visits/new?doctor={doctor.id}" class="text-[13px] text-accent">
 							New visit
 						</a>
 					{/if}
@@ -238,7 +238,7 @@
 							</p>
 							<p class="text-[13px] mt-muted truncate">{next.reason}</p>
 						</div>
-						<p class="text-[12px] text-[#2f7d75] dark:text-[#7fbdb4] shrink-0">
+						<p class="text-[12px] text-accent shrink-0">
 							{relativeDays(next.starts_at)}
 						</p>
 					</div>
@@ -248,7 +248,7 @@
 			<div class="flex items-center justify-between px-1">
 				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
 				{#if appState.canEdit && !doctor.archived}
-					<a href="/visits/new?doctor={doctor.id}" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">
+					<a href="/visits/new?doctor={doctor.id}" class="text-[13px] text-accent">
 						New visit
 					</a>
 				{/if}

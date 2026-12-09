@@ -56,7 +56,7 @@
 	{#if appState.canEdit}
 		<a
 			href={doctorFilter ? `/visits/new?doctor=${doctorFilter}` : '/visits/new'}
-			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New visit
 		</a>
@@ -68,7 +68,7 @@
 		<button
 			class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
 			null
-				? 'bg-[#2f7d75] text-white'
+				? 'bg-accent-fill text-white'
 				: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08]'}"
 			onclick={() => (doctorFilter = null)}
 		>
@@ -78,7 +78,7 @@
 			<button
 				class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
 				doctor.id
-					? 'bg-[#2f7d75] text-white'
+					? 'bg-accent-fill text-white'
 					: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08]'}"
 				onclick={() => (doctorFilter = doctorFilter === doctor.id ? null : doctor.id)}
 			>
@@ -132,7 +132,7 @@
 							</span>
 							<span class="text-right shrink-0">
 								<span class="block text-[12px] mt-muted">{formatTime(visit.starts_at)}</span>
-								<span class="block text-[11px] text-[#2f7d75] dark:text-[#7fbdb4]">
+								<span class="block text-[11px] text-accent">
 									{relativeDays(visit.starts_at)}
 								</span>
 							</span>

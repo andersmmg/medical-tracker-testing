@@ -12,6 +12,7 @@
 	import { app } from '$lib/jazz.generated.ts';
 	import { MED_FORMS, MED_STATUSES } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -50,7 +51,11 @@
 	let refills = $state('');
 	let loaded = $state(false);
 	let error = $state<string | null>(null);
+	let invalid = $state<string | null>(null);
 	let saving = $state(false);
+	let nameInput = $state<HTMLInputElement | null>(null);
+	let dosageInput = $state<HTMLInputElement | null>(null);
+	let frequencyInput = $state<HTMLInputElement | null>(null);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
 	const doctorOptions = $derived(
@@ -114,29 +119,39 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!form.name.trim()) {
-			error = 'Add the medicine name.';
+			error = 'Set a name';
+			invalid = 'name';
+			showFailure('Set a name', nameInput);
 			return;
 		}
 		if (!form.dosage.trim()) {
-			error = 'Add the dosage as written.';
+			error = 'Set the dosage';
+			invalid = 'dosage';
+			showFailure('Set the dosage', dosageInput);
 			return;
 		}
 		if (!form.frequency.trim()) {
-			error = 'Add how often it is taken, as written.';
+			error = 'Set how often it is taken';
+			invalid = 'frequency';
+			showFailure('Set how often it is taken', frequencyInput);
 			return;
 		}
 		let refillsLeft: number | null = null;
 		if (refills.trim()) {
 			refillsLeft = Number.parseInt(refills, 10);
 			if (!Number.isFinite(refillsLeft) || refillsLeft < 0) {
-				error = 'Refills left must be a whole number.';
+				error = 'Set refills as a whole number';
+				invalid = null;
+				showFailure('Set refills as a whole number');
 				return;
 			}
 		}
 		if (!profileIdAtStart) {
 			error = 'Choose a profile first.';
+			showFailure('Choose a profile first');
 			return;
 		}
+		invalid = null;
 
 		const fields: MedicationFields = {
 			...form,
@@ -162,6 +177,7 @@
 		} catch (cause) {
 			console.error('Could not save the medication', cause);
 			error = 'Could not save. Try again.';
+			showFailure('Could not save. Try again.');
 			saving = false;
 		}
 	}
@@ -196,7 +212,14 @@
 		<p class="px-1 text-[13px] mt-muted">Write the prescription as it appears on the label.</p>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<Field label="Name" bind:value={form.name} placeholder="Salbutamol" required />
+			<Field
+				label="Name"
+				bind:value={form.name}
+				bind:element={nameInput}
+				invalid={invalid === 'name'}
+				placeholder="Salbutamol"
+				required
+			/>
 			<Field label="Strength" bind:value={form.strength} placeholder="100 micrograms" />
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
@@ -223,11 +246,20 @@
 			<Field
 				label="Dosage"
 				bind:value={form.dosage}
+				bind:element={dosageInput}
+				invalid={invalid === 'dosage'}
 				placeholder="2 puffs"
 				hint="Exactly as written. No parsing."
 				required
 			/>
-			<Field label="Frequency" bind:value={form.frequency} placeholder="twice a day" required />
+			<Field
+				label="Frequency"
+				bind:value={form.frequency}
+				bind:element={frequencyInput}
+				invalid={invalid === 'frequency'}
+				placeholder="twice a day"
+				required
+			/>
 		</section>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">

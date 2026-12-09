@@ -55,7 +55,7 @@
 	<div class="mx-auto w-full max-w-sm">
 		<div class="flex items-center gap-3">
 			<div
-				class="w-12 h-12 rounded-2xl bg-[#2f7d75] text-white flex items-center justify-center shadow-sm"
+				class="w-12 h-12 rounded-2xl bg-accent-fill text-white flex items-center justify-center shadow-sm"
 			>
 				<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 					<path
@@ -90,7 +90,7 @@
 				<label class="block">
 					<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Your name</span>
 					<input
-						class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-[#2f7d75] dark:focus:border-[#7fbdb4]"
+						class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent"
 						type="text"
 						bind:value={name}
 						autocomplete="name"
@@ -102,7 +102,7 @@
 			<label class="block">
 				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Email</span>
 				<input
-					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-[#2f7d75] dark:focus:border-[#7fbdb4]"
+					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent"
 					type="email"
 					bind:value={email}
 					autocomplete="email"
@@ -115,7 +115,7 @@
 			<label class="block">
 				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Password</span>
 				<input
-					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-[#2f7d75] dark:focus:border-[#7fbdb4]"
+					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent"
 					type="password"
 					bind:value={password}
 					autocomplete={mode === 'signin' ? 'current-password' : 'new-password'}
@@ -143,12 +143,12 @@
 		<p class="mt-6 text-center text-[13px] mt-muted">
 			{#if mode === 'signin'}
 				New here?
-				<button class="text-[#2f7d75] dark:text-[#7fbdb4] font-medium" onclick={() => switchMode('signup')}>
+				<button class="text-accent font-medium" onclick={() => switchMode('signup')}>
 					Create an account
 				</button>
 			{:else}
 				Already have one?
-				<button class="text-[#2f7d75] dark:text-[#7fbdb4] font-medium" onclick={() => switchMode('signin')}>
+				<button class="text-accent font-medium" onclick={() => switchMode('signin')}>
 					Sign in
 				</button>
 			{/if}

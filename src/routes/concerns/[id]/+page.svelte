@@ -17,6 +17,7 @@
 	import type { ConcernStatus } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -129,8 +130,14 @@
 
 	function changeStatus(status: ConcernStatus) {
 		if (!concern || concern.status === status) return;
-		setConcernStatus(db, concern.id, status);
-		saved = 'saved';
+		try {
+			setConcernStatus(db, concern.id, status);
+			saved = 'saved';
+		} catch (cause) {
+			console.error('Could not change the concern status', cause);
+			saved = 'error';
+			toast.show('Could not change the status. Try again.');
+		}
 	}
 
 	function severityText(value: number): string {
@@ -225,7 +232,7 @@
 					{#each taggedDoctors as doctor (doctor.id)}
 						<a href="/doctors/{doctor.id}" class={ROW_CLASS}>
 							<span
-								class="w-8 h-8 rounded-full shrink-0 bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center text-[13px] font-semibold"
+								class="w-8 h-8 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center text-[13px] font-semibold"
 							>
 								{doctor.name.charAt(0).toUpperCase()}
 							</span>
@@ -272,7 +279,7 @@
 									<p class="text-[13px] mt-muted whitespace-pre-line">{entry.note}</p>
 								{/if}
 								{#if latestEntry(story)?.id === entry.id}
-									<p class="text-[11px] text-[#2f7d75] dark:text-[#7fbdb4]">Latest</p>
+									<p class="text-[11px] text-accent">Latest</p>
 								{/if}
 							</div>
 						</div>
@@ -309,7 +316,7 @@
 		{#if appState.canEdit}
 			<a
 				href="/concerns/{concern.id}/entries/new"
-				class="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-[#2f7d75] text-white text-[16px] font-medium"
+				class="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-accent-fill text-white text-[16px] font-medium"
 			>
 				<Icon name="plus" size={20} /> Add entry
 			</a>

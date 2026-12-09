@@ -20,6 +20,7 @@
 	import type { Appointment, AppointmentStatus } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -55,7 +56,11 @@
 	let followUp = $state('');
 	let loaded = $state(false);
 	let error = $state<string | null>(null);
+	let invalid = $state<string | null>(null);
 	let saving = $state(false);
+	let doctorSelect = $state<HTMLSelectElement | null>(null);
+	let dateInput = $state<HTMLInputElement | null>(null);
+	let reasonInput = $state<HTMLInputElement | null>(null);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
 	const options = $derived(
@@ -119,30 +124,38 @@
 		if (current && current !== profileIdAtStart) void goto(backPath);
 	});
 
+	function fail(message: string, field: string, element: HTMLElement | null) {
+		error = message;
+		invalid = field;
+		showFailure(message, element);
+	}
+
 	function save() {
 		if (saving || !loaded) return;
 		if (!doctorId) {
-			error = 'Choose a doctor.';
+			fail('Pick a doctor', 'doctor', doctorSelect);
 			return;
 		}
 		const startsAt = combineDateTime(date, time);
 		if (!startsAt) {
-			error = 'Add a date and a time.';
+			fail('Pick a date', 'date', dateInput);
 			return;
 		}
 		if (!reason.trim()) {
-			error = 'Add a reason for the visit.';
+			fail('Set a reason', 'reason', reasonInput);
 			return;
 		}
 		const minutes = duration.trim() ? Number.parseInt(duration, 10) : null;
 		if (minutes !== null && (!Number.isFinite(minutes) || minutes <= 0)) {
-			error = 'Duration must be a number of minutes.';
+			fail('Set the minutes as a number', 'duration', null);
 			return;
 		}
 		if (!profileIdAtStart) {
 			error = 'Choose a profile first.';
+			showFailure('Choose a profile first');
 			return;
 		}
+		invalid = null;
 
 		const fields: AppointmentFields = {
 			doctor_id: doctorId,
@@ -168,6 +181,7 @@
 		} catch (cause) {
 			console.error('Could not save the visit', cause);
 			error = 'Could not save. Try again.';
+			showFailure('Could not save. Try again.');
 			saving = false;
 		}
 	}
@@ -216,7 +230,7 @@
 		<p class="mt-1 text-[13px] mt-muted">A visit links to the person or clinic you see.</p>
 		<a
 			href="/doctors/new"
-			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-[#2f7d75] text-white text-[15px] font-medium"
+			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-accent-fill text-white text-[15px] font-medium"
 		>
 			<Icon name="plus" size={17} /> New doctor
 		</a>
@@ -224,13 +238,21 @@
 {:else}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<label class="block px-4 py-3">
-				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+			<label class="block px-4 py-3 {invalid === 'doctor'
+				? 'ring-1 ring-inset ring-[#c2564b]/50'
+				: ''}">
+				<span
+					class="block text-[11px] font-semibold uppercase tracking-[0.09em] {invalid === 'doctor'
+						? 'text-[#c2564b]'
+						: 'mt-muted'}"
+				>
 					Doctor
 				</span>
 				<select
 					class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
 					bind:value={doctorId}
+					bind:this={doctorSelect}
+					aria-invalid={invalid === 'doctor' || undefined}
 				>
 					<option value="" disabled>Choose a doctor</option>
 					{#each options as doctor (doctor.id)}
@@ -240,7 +262,14 @@
 					{/each}
 				</select>
 			</label>
-			<Field label="Date" type="date" bind:value={date} required />
+			<Field
+				label="Date"
+				type="date"
+				bind:value={date}
+				bind:element={dateInput}
+				invalid={invalid === 'date'}
+				required
+			/>
 			<Field label="Time" type="time" bind:value={time} required />
 			<Field
 				label="Duration (minutes)"
@@ -274,6 +303,8 @@
 			<Field
 				label="Reason"
 				bind:value={reason}
+				bind:element={reasonInput}
+				invalid={invalid === 'reason'}
 				placeholder="Follow-up on blood test"
 				required
 			/>

@@ -18,6 +18,7 @@
 	import type { Concern } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -59,7 +60,9 @@
 	let doctorIds = $state<string[]>([]);
 	let loaded = $state(false);
 	let error = $state<string | null>(null);
+	let invalid = $state(false);
 	let saving = $state(false);
+	let titleInput = $state<HTMLInputElement | null>(null);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
 	const categoryOptions = $derived(
@@ -130,17 +133,22 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!form.title.trim()) {
-			error = 'Add a title.';
+			error = 'Set a title';
+			invalid = true;
+			showFailure('Set a title', titleInput);
 			return;
 		}
 		if (!form.category_id) {
-			error = 'Choose a category.';
+			error = 'Pick a category';
+			showFailure('Pick a category');
 			return;
 		}
 		if (!profileIdAtStart) {
 			error = 'Choose a profile first.';
+			showFailure('Choose a profile first');
 			return;
 		}
+		invalid = false;
 		const fields: ConcernFields = {
 			...form,
 			severity: clampSeverity(form.severity),
@@ -164,6 +172,7 @@
 		} catch (cause) {
 			console.error('Could not save the concern', cause);
 			error = 'Could not save. Try again.';
+			showFailure('Could not save. Try again.');
 			saving = false;
 		}
 	}
@@ -197,7 +206,14 @@
 {:else}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<Field label="Title" bind:value={form.title} placeholder="Knee pain" required />
+			<Field
+				label="Title"
+				bind:value={form.title}
+				bind:element={titleInput}
+				invalid={invalid}
+				placeholder="Knee pain"
+				required
+			/>
 			<label class="block px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					Category
@@ -269,7 +285,7 @@
 							class="h-9 px-3 rounded-full text-[13px] font-medium border transition-colors {doctorIds.includes(
 							doctor.id
 						)
-								? 'bg-[#2f7d75] border-[#2f7d75] text-white'
+								? 'bg-accent-fill border-accent-fill text-white'
 								: 'border-black/[0.1] dark:border-white/[0.14] text-black/70 dark:text-white/75'}"
 							aria-pressed={doctorIds.includes(doctor.id)}
 							onclick={() => toggleDoctor(doctor.id)}

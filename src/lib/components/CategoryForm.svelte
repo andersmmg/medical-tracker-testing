@@ -10,6 +10,7 @@
 	} from '$lib/data/concerns.ts';
 	import type { ConcernCategory } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -35,8 +36,10 @@
 	let colour = $state<string>(CONCERN_COLOURS[0]);
 	let loaded = $state(false);
 	let error = $state<string | null>(null);
+	let invalid = $state(false);
 	let saving = $state(false);
 	let deleting = $state(false);
+	let nameInput = $state<HTMLInputElement | null>(null);
 
 	onMount(() =>
 		ui.set({
@@ -80,14 +83,18 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!name.trim()) {
-			error = 'Add a name.';
+			error = 'Set a name';
+			invalid = true;
+			showFailure('Set a name', nameInput);
 			return;
 		}
 		if (!profileIdAtStart) {
 			error = 'Choose a profile first.';
+			showFailure('Choose a profile first');
 			return;
 		}
 		error = null;
+		invalid = false;
 		saving = true;
 		try {
 			if (editing && id) {
@@ -99,6 +106,7 @@
 		} catch (cause) {
 			console.error('Could not save the category', cause);
 			error = 'Could not save. Try again.';
+			showFailure('Could not save. Try again.');
 			saving = false;
 		}
 	}
@@ -112,6 +120,7 @@
 		} catch (cause) {
 			console.error('Could not delete the category', cause);
 			error = 'Could not delete. Try again.';
+			showFailure('Could not delete. Try again.');
 			deleting = false;
 		}
 	}
@@ -131,7 +140,14 @@
 {:else}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
 		<section class="{CARD_CLASS}">
-			<Field label="Name" bind:value={name} placeholder="Pain" required />
+			<Field
+				label="Name"
+				bind:value={name}
+				bind:element={nameInput}
+				invalid={invalid}
+				placeholder="Pain"
+				required
+			/>
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					Colour

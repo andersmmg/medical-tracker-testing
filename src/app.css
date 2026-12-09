@@ -3,6 +3,24 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme inline {
+	--color-accent: var(--accent);
+	--color-accent-fill: var(--accent-fill);
+}
+
+:root {
+	/* The accent is set on the device and written to --accent-base before first paint. */
+	--accent-base: #2f7d75;
+	--accent: var(--accent-base);
+	--accent-fill: var(--accent-base);
+	--toast-h: 44px;
+}
+
+/* Text and rings lighten in dark; fills keep the base colour for white text. */
+html.dark {
+	--accent: color-mix(in srgb, var(--accent-base) 62%, white);
+}
+
 @theme {
 	--color-brand-primary: #2f7d75;
 	--color-brand-red: #c2564b;
@@ -48,6 +66,79 @@ html.dark body {
 
 body {
 	-webkit-tap-highlight-color: transparent;
+}
+
+/* The shell is an app, not a document: no word lookup on a tap and no callout on
+   a long press. Fields and anything marked .mt-select stay selectable. */
+body {
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable],
+.mt-select {
+	-webkit-user-select: text;
+	user-select: text;
+	-webkit-touch-callout: default;
+}
+
+/* A page slides in the way it was opened, in 220 ms. No out phase, so nothing
+   moves under the finger and nothing flashes. */
+.mt-page-fwd {
+	animation: mt-page-in-right 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.mt-page-back {
+	animation: mt-page-in-left 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.mt-toast {
+	animation: mt-toast-in 140ms ease-out both;
+}
+
+@keyframes mt-page-in-right {
+	from {
+		opacity: 0.35;
+		transform: translate3d(16px, 0, 0);
+	}
+	to {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+}
+
+@keyframes mt-page-in-left {
+	from {
+		opacity: 0.35;
+		transform: translate3d(-16px, 0, 0);
+	}
+	to {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+}
+
+@keyframes mt-toast-in {
+	from {
+		opacity: 0;
+		transform: translate3d(0, 6px, 0);
+	}
+	to {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mt-page-fwd,
+	.mt-page-back,
+	.mt-toast {
+		animation: none;
+	}
 }
 
 /* Small, calm type. Konsta sets sizes; these only soften the edges. */

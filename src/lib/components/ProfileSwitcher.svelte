@@ -121,7 +121,7 @@
 	<div class="flex items-center justify-between px-5 pt-1 pb-3">
 		{#if view === 'new'}
 			<button
-				class="flex items-center gap-1 -ml-1 text-[15px] font-medium text-[#2f7d75] dark:text-[#7fbdb4]"
+				class="flex items-center gap-1 -ml-1 text-[15px] font-medium text-accent"
 				onclick={() => (view = 'list')}
 			>
 				<Icon name="back" size={17} /> Profiles
@@ -130,7 +130,7 @@
 		{:else}
 			<h2 class="text-[17px] font-semibold text-black dark:text-white">Profiles</h2>
 			<button
-				class="text-[15px] font-medium text-[#2f7d75] dark:text-[#7fbdb4]"
+				class="text-[15px] font-medium text-accent"
 				onclick={close}
 			>
 				Done
@@ -163,7 +163,7 @@
 							</span>
 						</span>
 						{#if appState.activeProfileId === profile.id}
-							<span class="text-[#2f7d75] dark:text-[#7fbdb4]">
+							<span class="text-accent">
 								<Icon name="check" size={20} />
 							</span>
 						{/if}
@@ -182,7 +182,7 @@
 				onclick={startNew}
 			>
 				<span
-					class="w-8 h-8 rounded-full bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center"
+					class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
 				>
 					<Icon name="plus" size={18} />
 				</span>
@@ -195,7 +195,7 @@
 				onclick={startJoin}
 			>
 				<span
-					class="w-8 h-8 rounded-full bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center"
+					class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
 				>
 					<Icon name="users" size={18} />
 				</span>
@@ -236,7 +236,7 @@
 			<label class="block">
 				<span class="block text-[12px] font-medium mt-muted mb-1.5 px-1">Profile name</span>
 				<input
-					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-[#2f7d75] dark:focus:border-[#7fbdb4]"
+					class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3 text-[15px] text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent"
 					type="text"
 					bind:value={name}
 					placeholder="e.g. Mia"

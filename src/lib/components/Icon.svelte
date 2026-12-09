@@ -21,8 +21,9 @@
 	{#if name === 'home'}
 		<path d="M3 10.6 12 3l9 7.6V20a1 1 0 0 1-1 1h-5v-6.5H9V21H4a1 1 0 0 1-1-1z" />
 	{:else if name === 'visits' || name === 'calendar'}
-		<rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
-		<path d="M8 3v4M16 3v4M3.5 10h17" />
+		<rect x="4" y="5.5" width="16" height="14.5" rx="3" />
+		<path d="M8.5 3.5v3M15.5 3.5v3M4 10h16" />
+		<circle cx="12" cy="15" r="1.15" fill="currentColor" stroke="none" />
 	{:else if name === 'meds'}
 		<rect x="2.8" y="8.2" width="18.4" height="7.6" rx="3.8" transform="rotate(-40 12 12)" />
 		<path d="M8.2 15.8 15.8 8.2" />

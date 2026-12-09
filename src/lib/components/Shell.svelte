@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { beforeNavigate, goto } from '$app/navigation';
 	import { page } from '$app/stores';
-	import { goto } from '$app/navigation';
 	import { App } from 'konsta/svelte';
 	import { onMount, type Snippet } from 'svelte';
 	import AddSheet from './AddSheet.svelte';
@@ -10,42 +10,41 @@
 	import ProfileSwitcher from './ProfileSwitcher.svelte';
 	import SearchResults from './SearchResults.svelte';
 	import SessionSync from './SessionSync.svelte';
+	import Toast from './Toast.svelte';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { HOME_TAB, settings, TABS } from '$lib/stores/settings.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
 
-	const tabs = [
-		{ href: '/', label: 'Home', icon: 'home' },
-		{ href: '/visits', label: 'Visits', icon: 'visits' },
-		{ href: '/meds', label: 'Meds', icon: 'meds' },
-		{ href: '/concerns', label: 'Concerns', icon: 'concerns' }
-	] as const;
-	const leftTabs = tabs.slice(0, 2);
-	const rightTabs = tabs.slice(2);
 	// Screens outside the bar still need a title; doctors keep their own pages.
 	const screenTitles: Record<string, string> = { '/doctors': 'Doctors', '/profile': 'Profile' };
 
-	let theme = $state<'ios' | 'material'>('ios');
 	let switcherOpen = $state(false);
 	let switcherView = $state<'list' | 'new'>('list');
 	let addOpen = $state(false);
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
+	/** A pushed screen slides in one way, a step back the other. */
+	let direction = $state<'fwd' | 'back'>('fwd');
+	let forcedBack = false;
 
 	const path = $derived($page.url.pathname);
 	const nav = $derived(ui.nav);
+	const chosen = $derived(
+		settings.tabs.map((href) => TABS.find((tab) => tab.href === href) ?? TABS[0])
+	);
+	const barTabs = $derived([HOME_TAB, chosen[0], chosen[1], chosen[2]]);
 	const title = $derived(
 		nav?.title ??
 			screenTitles[path] ??
-			tabs.find((tab) => tab.href === path)?.label ??
+			barTabs.find((tab) => tab.href === path)?.label ??
 			'Medical Tracker'
 	);
 	const barTextColour = $derived(contrastText(appState.activeProfile?.colour ?? '#2f7d75'));
 	const searchable = $derived(!nav?.hideTabs && !nav?.back);
 
 	onMount(() => {
-		theme = /Android/i.test(navigator.userAgent) ? 'material' : 'ios';
 		// The back gesture closes search, so the page stays where it is.
 		const onPop = () => {
 			if (searchOpen) closeSearch(true);
@@ -80,11 +79,17 @@
 		}
 	});
 
+	beforeNavigate(({ type }) => {
+		direction = type === 'popstate' || forcedBack ? 'back' : 'fwd';
+		forcedBack = false;
+	});
+
 	function isActive(href: string) {
 		return href === '/' ? path === '/' : path.startsWith(href);
 	}
 
 	function goBack() {
+		forcedBack = true;
 		if (nav?.back) goto(nav.back);
 	}
 
@@ -107,19 +112,19 @@
 	}
 </script>
 
-<App {theme} class="bg-[#f7f7f5] dark:bg-[#121413]">
+<App theme={settings.theme_style} class="bg-[#f7f7f5] dark:bg-[#121413]">
 	<div class="min-h-dvh">
 		<AppHeader
 			{title}
 			{nav}
 			profile={appState.activeProfile}
-			showSettings={!!appState.activeProfile && path !== '/profile'}
-			searchable={searchable}
+			showSettings={!!appState.activeProfile && path !== '/settings'}
+			{searchable}
 			searching={searchOpen}
 			bind:query={searchQuery}
 			onBack={goBack}
 			onSwitchProfile={openSwitcher}
-			onSettings={() => goto('/profile')}
+			onSettings={() => goto('/settings')}
 			onOpenSearch={openSearch}
 			onCloseSearch={() => closeSearch()}
 			onEscape={() => closeSearch()}
@@ -143,7 +148,11 @@
 		<main class={nav?.hideTabs ? '' : 'pb-[calc(var(--tabbar-h)+var(--safe-b)+var(--page-bottom))]'}>
 			<div class="mx-auto w-full max-w-2xl pt-[var(--page-top)] lg:max-w-3xl">
 				<SessionSync />
-				{@render children()}
+				{#key path}
+					<div class={direction === 'back' ? 'mt-page-back' : 'mt-page-fwd'}>
+						{@render children()}
+					</div>
+				{/key}
 			</div>
 		</main>
 	</div>
@@ -154,14 +163,14 @@
 			aria-label="Main"
 		>
 			<div class="mx-auto grid h-[var(--tabbar-h)] w-full max-w-2xl grid-cols-5 lg:max-w-3xl">
-				{#each leftTabs as tab (tab.href)}
+				{#each [barTabs[0], barTabs[1]] as tab (tab.href)}
 					<a
 						href={tab.href}
-						class="flex min-h-11 flex-col items-center justify-center gap-1 text-[10px] font-medium {isActive(
+						class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium {isActive(
 							tab.href
 						)
-							? 'text-[#2f7d75] dark:text-[#7fbdb4]'
-							: 'text-black/45 dark:text-white/50'}"
+							? 'bg-accent/10 text-accent dark:bg-accent/[0.14]'
+							: 'text-[#7c8488] dark:text-[#8f989c]'}"
 						aria-current={isActive(tab.href) ? 'page' : undefined}
 					>
 						<Icon name={tab.icon} size={22} />
@@ -172,7 +181,7 @@
 				<div class="relative flex justify-center">
 					{#if appState.canEdit}
 						<button
-							class="absolute -top-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#2f7d75] text-white shadow-[0_6px_16px_rgba(24,40,38,0.28)] transition-transform active:scale-95"
+							class="absolute -top-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent-fill text-white shadow-[0_6px_16px_rgba(24,40,38,0.28)] transition-transform active:scale-95"
 							onclick={() => (addOpen = true)}
 							aria-label="Add"
 							aria-haspopup="dialog"
@@ -182,14 +191,14 @@
 					{/if}
 				</div>
 
-				{#each rightTabs as tab (tab.href)}
+				{#each [barTabs[2], barTabs[3]] as tab (tab.href)}
 					<a
 						href={tab.href}
-						class="flex min-h-11 flex-col items-center justify-center gap-1 text-[10px] font-medium {isActive(
+						class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium {isActive(
 							tab.href
 						)
-							? 'text-[#2f7d75] dark:text-[#7fbdb4]'
-							: 'text-black/45 dark:text-white/50'}"
+							? 'bg-accent/10 text-accent dark:bg-accent/[0.14]'
+							: 'text-[#7c8488] dark:text-[#8f989c]'}"
 						aria-current={isActive(tab.href) ? 'page' : undefined}
 					>
 						<Icon name={tab.icon} size={22} />
@@ -209,4 +218,5 @@
 	{/if}
 	<ProfileSwitcher bind:open={switcherOpen} bind:view={switcherView} />
 	<JoinSheet open={ui.joinOpen} onClose={() => ui.closeJoin()} />
+	<Toast compact={!!nav?.hideTabs} />
 </App>

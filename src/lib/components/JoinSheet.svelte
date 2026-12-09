@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { Button, Sheet } from 'konsta/svelte';
 	import Icon from './Icon.svelte';
 
@@ -13,6 +14,7 @@
 	let code = $state('');
 	let busy = $state(false);
 	let message = $state('');
+	let failed = $state(false);
 
 	const clean = $derived(code.toUpperCase().replace(/[^A-Z0-9]/g, ''));
 	const ready = $derived(clean.length === 8);
@@ -42,6 +44,7 @@
 		if (busy || !ready) return;
 		busy = true;
 		message = '';
+		failed = false;
 		try {
 			const response = await fetch('/api/join', {
 				method: 'POST',
@@ -50,16 +53,17 @@
 			});
 			const data = await response.json().catch(() => ({}));
 			if (!response.ok) {
-				message =
+				fail(
 					data.error === 'own_profile'
 						? 'That is your own profile.'
 						: data.error === 'signed_out'
 							? 'Sign in again to join a profile.'
-							: 'That code does not work. Check it and try again.';
+							: 'That code does not work. Check it and try again.'
+				);
 				return;
 			}
 			if (!(await waitForProfile(data.profileId))) {
-				message = 'The profile is taking a while. Check your connection and try again.';
+				fail('The profile is taking a while. Check your connection and try again.');
 				return;
 			}
 			appState.setActive(data.profileId);
@@ -67,10 +71,16 @@
 			onJoined?.(data.profileId);
 			await goto('/');
 		} catch {
-			message = 'Could not join. Check your connection and try again.';
+			fail('Could not join. Check your connection and try again.');
 		} finally {
 			busy = false;
 		}
+	}
+
+	function fail(text: string) {
+		message = text;
+		failed = true;
+		toast.show(text);
 	}
 </script>
 
@@ -82,7 +92,7 @@
 	<div class="flex items-center justify-between px-5 pt-1 pb-3">
 		<h2 class="text-[17px] font-semibold text-black dark:text-white">Join a profile</h2>
 		<button
-			class="text-[15px] font-medium text-[#2f7d75] dark:text-[#7fbdb4] disabled:opacity-50"
+			class="text-[15px] font-medium text-accent disabled:opacity-50"
 			onclick={close}
 			disabled={busy}
 		>
@@ -99,7 +109,9 @@
 		<label class="mt-4 block">
 			<span class="sr-only">Share code</span>
 			<input
-				class="w-full rounded-xl bg-white dark:bg-white/[0.07] border border-black/[0.08] dark:border-white/10 px-4 py-3.5 text-center text-[19px] mt-code text-black dark:text-white outline-none focus:border-[#2f7d75] dark:focus:border-[#7fbdb4] placeholder:tracking-normal placeholder:text-[15px] placeholder:font-sans placeholder:text-black/30 dark:placeholder:text-white/30 disabled:opacity-60"
+				class="w-full rounded-xl bg-white dark:bg-white/[0.07] border px-4 py-3.5 text-center text-[19px] mt-code text-black dark:text-white outline-none focus:border-accent dark:focus:border-accent placeholder:tracking-normal placeholder:text-[15px] placeholder:font-sans placeholder:text-black/30 dark:placeholder:text-white/30 disabled:opacity-60 {failed
+					? 'border-[#c2564b]/60'
+					: 'border-black/[0.08] dark:border-white/10'}"
 				type="text"
 				value={code}
 				oninput={onInput}

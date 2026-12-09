@@ -33,7 +33,7 @@
 	{#if appState.canEdit}
 		<a
 			href="/doctors/new"
-			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New doctor
 		</a>
@@ -60,7 +60,7 @@
 			{#each active as doctor (doctor.id)}
 				<a href="/doctors/{doctor.id}" class={ROW_CLASS}>
 					<span
-						class="w-9 h-9 rounded-full shrink-0 bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center text-[15px] font-semibold"
+						class="w-9 h-9 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center text-[15px] font-semibold"
 					>
 						{initial(doctor.name)}
 					</span>

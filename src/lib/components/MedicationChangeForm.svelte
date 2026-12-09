@@ -9,6 +9,7 @@
 	import { app } from '$lib/jazz.generated.ts';
 	import { CHANGE_KINDS, CHANGE_KIND_LABELS } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -42,7 +43,9 @@
 	let date = $state(dateInputValue(new Date()));
 	let loaded = $state(false);
 	let error = $state<string | null>(null);
+	let invalid = $state(false);
 	let saving = $state(false);
+	let medSelect = $state<HTMLSelectElement | null>(null);
 	let filledFromVisit = false;
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
@@ -103,12 +106,16 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!medId) {
-			error = 'Choose a medication.';
+			error = 'Pick a medication';
+			invalid = true;
+			showFailure('Pick a medication', medSelect);
 			return;
 		}
+		invalid = false;
 		const day = dateOnly(date);
 		if (!profileIdAtStart) {
 			error = 'Choose a profile first.';
+			showFailure('Choose a profile first');
 			return;
 		}
 		const fields: ChangeFields = {
@@ -127,6 +134,7 @@
 		} catch (cause) {
 			console.error('Could not save the change', cause);
 			error = 'Could not save. Try again.';
+			showFailure('Could not save. Try again.');
 			saving = false;
 		}
 	}
@@ -162,7 +170,7 @@
 		<p class="mt-1 text-[13px] mt-muted">A change points to one medicine.</p>
 		<a
 			href="/meds/new"
-			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-[#2f7d75] text-white text-[15px] font-medium"
+			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-accent-fill text-white text-[15px] font-medium"
 		>
 			<Icon name="plus" size={17} /> New medication
 		</a>
@@ -187,6 +195,8 @@
 					<select
 						class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
 						bind:value={medId}
+						bind:this={medSelect}
+						aria-invalid={invalid || undefined}
 					>
 						<option value="" disabled>Choose a medication</option>
 						{#each medicationOptions as med (med.id)}

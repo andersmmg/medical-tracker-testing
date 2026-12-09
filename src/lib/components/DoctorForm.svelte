@@ -5,6 +5,7 @@
 	import { createDoctor, updateDoctor, type DoctorFields } from '$lib/data/doctors.ts';
 	import type { Doctor } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -30,7 +31,9 @@
 	});
 	let loaded = $state(false);
 	let error = $state<string | null>(null);
+	let invalid = $state(false);
 	let saving = $state(false);
+	let nameInput = $state<HTMLInputElement | null>(null);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
 	onMount(() =>
@@ -83,14 +86,18 @@
 	function save() {
 		if (saving || !loaded) return;
 		if (!form.name.trim()) {
-			error = 'Add the doctor’s name.';
+			error = 'Set a name';
+			invalid = true;
+			showFailure('Set a name', nameInput);
 			return;
 		}
 		if (!profileIdAtStart) {
 			error = 'Choose a profile first.';
+			showFailure('Choose a profile first');
 			return;
 		}
 		error = null;
+		invalid = false;
 		saving = true;
 		try {
 			if (editing && id) {
@@ -103,6 +110,7 @@
 		} catch (cause) {
 			console.error('Could not save the doctor', cause);
 			error = 'Could not save. Try again.';
+			showFailure('Could not save. Try again.');
 			saving = false;
 		}
 	}
@@ -126,7 +134,14 @@
 		</p>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<Field label="Name" bind:value={form.name} placeholder="Dr Ana Ruiz" required />
+			<Field
+				label="Name"
+				bind:value={form.name}
+				bind:element={nameInput}
+				invalid={invalid}
+				placeholder="Dr Ana Ruiz"
+				required
+			/>
 			<Field label="Specialty" bind:value={form.specialty} placeholder="Cardiology" />
 			<Field
 				label="Clinic or hospital"

@@ -17,13 +17,35 @@
 		<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
 		<link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
 		<script>
+			/* Theme, accent and component style go on before the first paint, so the
+			   page never shows light for a dark choice. The settings page writes the
+			   same key and applies the same classes. */
 			(function () {
-				var media = window.matchMedia('(prefers-color-scheme: dark)');
-				var apply = function () {
-					document.documentElement.classList.toggle('dark', media.matches);
+				var accents = {
+					green: '#2f7d75',
+					blue: '#2b6c98',
+					plum: '#7a4d7c',
+					amber: '#96631c',
+					slate: '#4b5a66'
 				};
-				apply();
-				media.addEventListener('change', apply);
+				var stored = {};
+				try {
+					stored = JSON.parse(localStorage.getItem('mt.settings.v1') || '{}') || {};
+				} catch (error) {
+					stored = {};
+				}
+				var root = document.documentElement;
+				var media = window.matchMedia('(prefers-color-scheme: dark)');
+				var theme = stored.theme || 'system';
+				var applyTheme = function () {
+					root.classList.toggle('dark', theme === 'dark' || (theme === 'system' && media.matches));
+				};
+				applyTheme();
+				media.addEventListener('change', applyTheme);
+				root.style.setProperty('--accent-base', accents[stored.accent] || accents.green);
+				var style = stored.style === 'ios' || stored.style === 'material' ? stored.style : /Android/i.test(navigator.userAgent) ? 'material' : 'ios';
+				root.classList.toggle('k-ios', style === 'ios');
+				root.classList.toggle('k-material', style === 'material');
 			})();
 		</script>
 		%sveltekit.head%

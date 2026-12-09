@@ -38,7 +38,7 @@
 	{#if appState.canEdit}
 		<a
 			href="/meds/new"
-			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New medication
 		</a>

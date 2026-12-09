@@ -43,7 +43,8 @@
 				'/concerns/categories',
 				'/concerns/categories/new',
 				'/concerns/categories/1',
-				'/profile'
+				'/profile',
+				'/settings'
 			]) {
 				void preloadCode(path).catch(() => undefined);
 			}
@@ -63,7 +64,7 @@
 
 	{#snippet loading()}
 		<div class="min-h-screen flex flex-col items-center justify-center gap-3">
-			<div class="w-10 h-10 rounded-2xl bg-[#2f7d75] flex items-center justify-center">
+			<div class="w-10 h-10 rounded-2xl bg-accent-fill flex items-center justify-center">
 				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 					<path
 						d="M12 4v16M4 12h16"
@@ -82,7 +83,7 @@
 			<p class="text-[15px] font-medium text-black dark:text-white">Could not open the app</p>
 			<p class="text-[13px] mt-muted max-w-xs">{error.message}</p>
 			<button
-				class="mt-2 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium px-5 py-2.5"
+				class="mt-2 rounded-full bg-accent-fill text-white text-[14px] font-medium px-5 py-2.5"
 				onclick={retry}
 			>
 				Try again

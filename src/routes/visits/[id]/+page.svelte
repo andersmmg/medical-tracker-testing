@@ -23,6 +23,7 @@
 	import type { AppointmentStatus } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { CHANGE_KIND_LABELS, isCurrent } from '$lib/medications.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
@@ -180,15 +181,27 @@
 
 	function changeStatus(status: AppointmentStatus) {
 		if (!visit || visit.status === status) return;
-		setAppointmentStatus(db, visit.id, status);
-		saved = 'saved';
+		try {
+			setAppointmentStatus(db, visit.id, status);
+			saved = 'saved';
+		} catch (cause) {
+			console.error('Could not change the visit status', cause);
+			saved = 'error';
+			toast.show('Could not change the status. Try again.');
+		}
 	}
 
 	function remove() {
 		if (!visit) return;
-		deleteAppointment(db, visit.id);
-		confirming = false;
-		void goto('/visits');
+		try {
+			deleteAppointment(db, visit.id);
+			confirming = false;
+			void goto('/visits');
+		} catch (cause) {
+			console.error('Could not delete the visit', cause);
+			confirming = false;
+			toast.show('Could not delete the visit. Try again.');
+		}
 	}
 
 	function toggleConcernItem(concernId: string) {
@@ -314,7 +327,7 @@
 											class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors {concernIds.has(
 												concern.id
 											)
-												? 'border-[#2f7d75] bg-[#2f7d75]/10 text-[#2f7d75] dark:border-[#7fbdb4]/40 dark:text-[#7fbdb4]'
+												? 'border-accent bg-accent/10 text-accent dark:border-accent/40'
 												: 'border-black/[0.1] text-black/70 dark:border-white/[0.14] dark:text-white/75'}"
 											aria-pressed={concernIds.has(concern.id)}
 											onclick={() => toggleConcernItem(concern.id)}
@@ -340,7 +353,7 @@
 											class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors {medicationIds.has(
 												med.id
 											)
-												? 'border-[#2f7d75] bg-[#2f7d75]/10 text-[#2f7d75] dark:border-[#7fbdb4]/40 dark:text-[#7fbdb4]'
+												? 'border-accent bg-accent/10 text-accent dark:border-accent/40'
 												: 'border-black/[0.1] text-black/70 dark:border-white/[0.14] dark:text-white/75'}"
 											aria-pressed={medicationIds.has(med.id)}
 											onclick={() => toggleMedicationItem(med.id)}
@@ -360,9 +373,11 @@
 		<section class="{CARD_CLASS} p-5">
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">
-					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					<span
+						class="inline-flex items-center rounded-lg bg-black/[0.045] px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted dark:bg-white/[0.07]"
+					>
 						{VISIT_STATUS_LABELS[visit.status]}
-					</p>
+					</span>
 					<h1
 						class="mt-1 text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white"
 					>
@@ -385,7 +400,7 @@
 					class="mt-4 flex items-center gap-2.5 rounded-xl bg-black/[0.035] px-3 py-2.5 dark:bg-white/[0.06]"
 				>
 					<span
-						class="w-8 h-8 rounded-full shrink-0 bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center text-[13px] font-semibold"
+						class="w-8 h-8 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center text-[13px] font-semibold"
 					>
 						{doctor.name.charAt(0).toUpperCase()}
 					</span>
@@ -444,7 +459,7 @@
 						<button
 							class="h-11 rounded-xl text-[14px] font-medium transition-colors {visit.status ===
 							option.value
-								? 'bg-[#2f7d75] text-white'
+								? 'bg-accent-fill text-white'
 								: 'bg-white dark:bg-white/[0.06] text-black/70 dark:text-white/75 border border-black/[0.05] dark:border-white/[0.08]'}"
 							aria-pressed={visit.status === option.value}
 							onclick={() => changeStatus(option.value)}
@@ -476,7 +491,7 @@
 								class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors {discussedIds.has(
 									concern.id
 								)
-									? 'border-[#2f7d75] bg-[#2f7d75]/10 text-[#2f7d75] dark:border-[#7fbdb4]/40 dark:text-[#7fbdb4]'
+									? 'border-accent bg-accent/10 text-accent dark:border-accent/40'
 									: 'border-black/[0.1] text-black/70 dark:border-white/[0.14] dark:text-white/75'}"
 								aria-pressed={discussedIds.has(concern.id)}
 								onclick={() => toggleDiscussed(concern.id)}
@@ -515,7 +530,7 @@
 				{#if appState.canEdit}
 					<a
 						href="/visits/{visit.id}/changes/new"
-						class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]"
+						class="text-[13px] text-accent"
 					>
 						Add change
 					</a>

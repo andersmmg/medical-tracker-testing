@@ -11,7 +11,7 @@
 			type="button"
 			class="h-[62px] rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors {value ===
 			step.value
-				? 'bg-[#2f7d75] text-white'
+				? 'bg-accent-fill text-white'
 				: 'bg-black/[0.04] dark:bg-white/[0.07] text-black dark:text-white'}"
 			aria-pressed={value === step.value}
 			aria-label="{step.value}{step.word ? ` ${step.word}` : ''}"

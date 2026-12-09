@@ -15,6 +15,7 @@
 		viewStatus
 	} from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -92,10 +93,17 @@
 
 	function confirmStop() {
 		if (!med) return;
-		stopMedication(db, med.id, stopReason);
-		saved = 'saved';
-		stopping = false;
-		stopReason = '';
+		try {
+			stopMedication(db, med.id, stopReason);
+			saved = 'saved';
+			stopping = false;
+			stopReason = '';
+		} catch (cause) {
+			console.error('Could not stop the medication', cause);
+			saved = 'error';
+			stopping = false;
+			toast.show('Could not save. Try again.');
+		}
 	}
 </script>
 
@@ -129,7 +137,7 @@
 			<p
 				class="mt-3 inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-medium {status ===
 				'active'
-					? 'bg-[#2f7d75]/10 text-[#2f7d75] dark:bg-[#7fbdb4]/15 dark:text-[#7fbdb4]'
+					? 'bg-accent/10 text-accent dark:bg-accent/[0.14]'
 					: status === 'paused'
 						? 'bg-[#a2674c]/10 text-[#a2674c] dark:bg-[#d0a184]/15 dark:text-[#d0a184]'
 						: 'bg-black/[0.06] text-black/55 dark:bg-white/[0.09] dark:text-white/60'}"
@@ -201,7 +209,7 @@
 				{#if appState.canEdit}
 					<a
 						href="/meds/{med.id}/changes/new"
-						class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]"
+						class="text-[13px] text-accent"
 					>
 						Add change
 					</a>
@@ -229,7 +237,7 @@
 							{#if change.appointment_id}
 								<a
 									href="/visits/{change.appointment_id}"
-									class="mt-1.5 inline-flex items-center gap-1 text-[12px] text-[#2f7d75] dark:text-[#7fbdb4]"
+									class="mt-1.5 inline-flex items-center gap-1 text-[12px] text-accent"
 								>
 									<Icon name="visits" size={13} />
 									{visitLabel(change.appointment_id)}

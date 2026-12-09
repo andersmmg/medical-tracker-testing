@@ -68,6 +68,12 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   remembers it in `localStorage` across reloads. "New" creates another profile (name + colour).
 - **Off-profile bar**: when the active profile is not the account's own chart, a coloured bar with
   the profile name shows under the header, so a record cannot land in the wrong chart by accident.
+- **Motion**: a screen slides in 16 px from the side it was opened from, in 220 ms with ease-out,
+  and a step back slides the other way. There is no out phase and no bounce. A phone set to reduce
+  motion gets no slide at all.
+- **No word lookup**: a tap or a long press on the shell does not select text or open a lookup, so
+  the app behaves like an app when it is installed. The share code and every field stay
+  selectable.
 - **Roles**: owner and editor add and change records; a viewer reads only, with no add button and
   no edit or delete controls. The database enforces the same rules, so a viewer cannot write even
   with a hand-made request. Removing a member ends their read access at once, on their device too,
@@ -84,10 +90,21 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   The join runs as a short wait, then the profile appears in the switcher and opens as a viewer.
   A wrong code says so in one sentence, and the account's own code says that instead. The server
   checks the code, so a code is never shown or resolved for anyone outside the profile.
-- **The bar**: Home, Visits, the add button in the centre, Meds and Concerns. The add button offers
-  a new visit, a new doctor, a new medication or a new concern.
-- **Doctors** stay off the bar (`/doctors`) and open from the doctors section on Home, the add
-  sheet, a visit, a medicine and search. The tab bar is solid, so a page never shows through it.
+- **The bar**: Home on the left, the add button in the centre, and three tabs the account picks
+  in settings. Each tab draws solid: the current screen in the accent colour inside a faint
+  rounded background, the rest a calm grey. Home cannot move. A tab that is not in the bar keeps
+  its page and stays reachable from Home and from Add. The add button offers a new visit, a new
+  doctor, a new medication or a new concern.
+- **Doctors** keep their own page (`/doctors`), which opens from the doctors section on Home, the
+  add sheet, a visit, a medicine and search. The tab bar is solid, so a page never shows through
+  it.
+- **Settings** (`/settings`, from the controls icon in the top bar): theme (light, dark or follow
+  the phone), accent colour from five presets, component style (match the device, iOS, Material) and
+  the three bar tabs. All of it is saved on the device and put on the page before the first paint,
+  so a dark choice never flashes light. A change of component style reloads the page once.
+- **Save errors** show in two places: a short toast above the bar and the line under the form. The
+  screen scrolls to the bad field and marks it in red. The same toast reports a failed join, and a
+  delete or status change that fails.
 - **Home** shows the next visit with the doctor, the date, the days to go and how many items are
   marked to bring up, then the three most recent active medications, the three most recent open
   concerns and the doctors.

@@ -64,17 +64,17 @@
 		<div class="flex items-center justify-between px-5 pt-3 pb-1">
 			{#if mode === 'main'}
 				<p class="text-[13px] mt-muted">Add to {profileName || 'this profile'}</p>
-				<button class="-mr-1 h-11 px-2 text-[15px] font-medium text-[#2f7d75] dark:text-[#7fbdb4]" onclick={close}>
+				<button class="-mr-1 h-11 px-2 text-[15px] font-medium text-accent" onclick={close}>
 					Close
 				</button>
 			{:else}
 				<button
-					class="-ml-2 flex h-11 items-center gap-1 pl-2 pr-1 text-[15px] font-medium text-[#2f7d75] dark:text-[#7fbdb4]"
+					class="-ml-2 flex h-11 items-center gap-1 pl-2 pr-1 text-[15px] font-medium text-accent"
 					onclick={() => (mode = 'main')}
 				>
 					<Icon name="back" size={17} /> Add
 				</button>
-				<button class="-mr-1 h-11 px-2 text-[15px] font-medium text-[#2f7d75] dark:text-[#7fbdb4]" onclick={close}>
+				<button class="-mr-1 h-11 px-2 text-[15px] font-medium text-accent" onclick={close}>
 					Close
 				</button>
 			{/if}
@@ -93,7 +93,7 @@
 							class="flex items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 dark:bg-white/[0.06]"
 						>
 							<span
-								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2f7d75]/10 text-[#2f7d75] dark:bg-[#7fbdb4]/15 dark:text-[#7fbdb4]"
+								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
 							>
 								<Icon name={action.icon} size={20} />
 							</span>
@@ -116,7 +116,7 @@
 					onclick={() => (mode = 'meds')}
 				>
 					<span
-						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2f7d75]/10 text-[#2f7d75] dark:bg-[#7fbdb4]/15 dark:text-[#7fbdb4]"
+						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
 					>
 						<Icon name="refresh" size={20} />
 					</span>
@@ -138,7 +138,7 @@
 							class="flex items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 dark:bg-white/[0.06]"
 						>
 							<span
-								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2f7d75]/10 text-[#2f7d75] dark:bg-[#7fbdb4]/15 dark:text-[#7fbdb4]"
+								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
 							>
 								<Icon name={action.icon} size={20} />
 							</span>
@@ -156,7 +156,7 @@
 						onclick={() => (mode = 'concerns')}
 					>
 						<span
-							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2f7d75]/10 text-[#2f7d75] dark:bg-[#7fbdb4]/15 dark:text-[#7fbdb4]"
+							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
 						>
 							<Icon name="note" size={20} />
 						</span>
@@ -176,7 +176,7 @@
 					onclick={startNewProfile}
 				>
 					<span
-						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2f7d75]/10 text-[#2f7d75] dark:bg-[#7fbdb4]/15 dark:text-[#7fbdb4]"
+						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
 					>
 						<Icon name="users" size={20} />
 					</span>
@@ -200,7 +200,7 @@
 						<a
 							href="/meds/new"
 							onclick={close}
-							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-[#2f7d75] dark:text-[#7fbdb4]"
+							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent"
 						>
 							<Icon name="plus" size={16} /> Add the first one
 						</a>
@@ -237,7 +237,7 @@
 						<a
 							href="/concerns/new"
 							onclick={close}
-							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-[#2f7d75] dark:text-[#7fbdb4]"
+							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent"
 						>
 							<Icon name="plus" size={16} /> Add the first one
 						</a>
