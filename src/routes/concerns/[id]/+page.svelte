@@ -8,11 +8,12 @@
 	import {
 		CONCERN_STATUSES,
 		currentSeverity,
+		entryDate,
 		latestEntry,
 		severityWord
 	} from '$lib/concerns.ts';
 	import { ensureDefaultCategories, setConcernStatus } from '$lib/data/concerns.ts';
-	import { formatDate } from '$lib/dates.ts';
+	import { formatDate, formatDateMaybe } from '$lib/dates.ts';
 	import type { ConcernStatus } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
@@ -113,7 +114,11 @@
 </script>
 
 {#if concerns.current === undefined}
-	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading concern…</p>
+	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 {:else if !concern}
 	<EmptyState
 		icon="concerns"
@@ -121,7 +126,7 @@
 		text="It may belong to a different profile."
 	/>
 {:else}
-	<div class="px-4 pt-4 space-y-4">
+	<div class="px-4 space-y-4">
 		<section class="{CARD_CLASS} p-5">
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">
@@ -153,7 +158,7 @@
 			{#if concern.started_on}
 				<p class="mt-3 text-[12px] mt-muted">
 					Started {formatDate(concern.started_on)}{firstEntry
-						? ` · first entry ${formatDate(firstEntry.occurred_on)}`
+						? ` · first entry ${formatDateMaybe(entryDate(firstEntry))}`
 						: ''}
 				</p>
 			{/if}
@@ -235,7 +240,7 @@
 									<p class="text-[14px] font-medium text-black dark:text-white">
 										{severityWord(entry.severity) || `Level ${entry.severity}`}
 									</p>
-									<p class="text-[12px] mt-muted shrink-0">{formatDate(entry.occurred_on)}</p>
+									<p class="text-[12px] mt-muted shrink-0">{formatDateMaybe(entryDate(entry))}</p>
 								</div>
 								{#if entry.note}
 									<p class="text-[13px] mt-muted whitespace-pre-line">{entry.note}</p>

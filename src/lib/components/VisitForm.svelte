@@ -200,7 +200,11 @@
 </script>
 
 {#if !loaded}
-	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading visit…</p>
+	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 {:else if !editing && doctors.current !== undefined && !hasDoctors}
 	<div class="px-4 pt-6 text-center">
 		<div
@@ -218,7 +222,7 @@
 		</a>
 	</div>
 {:else}
-	<form class="px-4 pt-3 pb-8 space-y-4" onsubmit={onSubmit}>
+	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<label class="block px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">

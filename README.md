@@ -209,5 +209,6 @@ CLI and is not edited by hand. Regenerate it with `npm run auth:generate`.
 ## Out of scope (later phases)
 
 Search, joining by code, passkeys, calendar sync, dose schedules and reminders. Which concerns were
-discussed at a visit is phase 4. The share code and the regenerate action are real and persist;
+discussed at a visit is phase 4. Creating a doctor or a medication from inside the picker that
+selects one is not built yet; the pickers only choose from what the chart holds. The share code and the regenerate action are real and persist;
 the join flow is a later phase.

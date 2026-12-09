@@ -48,7 +48,7 @@
 	}
 </script>
 
-<div class="flex items-end justify-between gap-3 px-4 pt-4 pb-2">
+<div class="flex items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
 		{#if appointments.current === undefined}Loading…{:else}{upcoming.length} upcoming
 			{upcoming.length === 1 ? 'visit' : 'visits'}{/if}
@@ -56,7 +56,7 @@
 	{#if appState.canEdit}
 		<a
 			href={doctorFilter ? `/visits/new?doctor=${doctorFilter}` : '/visits/new'}
-			class="inline-flex items-center gap-1 h-9 px-3.5 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New visit
 		</a>
@@ -66,7 +66,7 @@
 {#if chips.length > 0}
 	<div class="chips flex gap-2 overflow-x-auto px-4 pb-3">
 		<button
-			class="shrink-0 h-8 px-3 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
+			class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
 			null
 				? 'bg-[#2f7d75] text-white'
 				: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08]'}"
@@ -76,7 +76,7 @@
 		</button>
 		{#each chips as doctor (doctor.id)}
 			<button
-				class="shrink-0 h-8 px-3 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
+				class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
 				doctor.id
 					? 'bg-[#2f7d75] text-white'
 					: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08]'}"
@@ -91,7 +91,11 @@
 {/if}
 
 {#if appointments.current === undefined}
-	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading visits…</p>
+	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 {:else if all.length === 0}
 	<EmptyState
 		icon="visits"

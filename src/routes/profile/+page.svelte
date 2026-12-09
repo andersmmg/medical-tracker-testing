@@ -54,7 +54,7 @@
 	}
 </script>
 
-<div class="px-4 pt-4 space-y-3">
+<div class="px-4 space-y-3">
 	{#if active}
 		<section
 			class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"

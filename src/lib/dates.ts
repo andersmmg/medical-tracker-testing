@@ -47,6 +47,11 @@ export function formatDate(date: Date): string {
 	return DATE_FORMAT.format(date);
 }
 
+/** A stored date that may be empty, as text for a row. */
+export function formatDateMaybe(date: Date | null | undefined, fallback = 'No date'): string {
+	return date ? formatDate(date) : fallback;
+}
+
 export function formatDateLong(date: Date): string {
 	return DATE_FORMAT_LONG.format(date);
 }

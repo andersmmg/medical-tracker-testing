@@ -120,7 +120,12 @@ export const schema = s.defineSchema({
 				change_text: s.string().optional(),
 				note: s.string().optional(),
 				/** Date only, at local midnight. */
-				occurred_on: s.timestamp()
+				occurred_on: s.timestamp(),
+				/**
+				 * True when the date was cleared before saving. occurred_on then holds the
+				 * time the row was written, and every screen shows no date.
+				 */
+				no_date: s.boolean().default(false)
 			},
 			{
 				profile: s.rel('profiles', 'profile_id'),
@@ -195,6 +200,8 @@ export const schema = s.defineSchema({
 				concern_id: s.uuid(),
 				/** Date only, at local midnight. */
 				occurred_on: s.timestamp(),
+				/** True when the date was cleared before saving; see medicationChanges.no_date. */
+				no_date: s.boolean().default(false),
 				severity: s.int(),
 				note: s.string().optional()
 			},

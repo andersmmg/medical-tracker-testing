@@ -100,7 +100,11 @@
 </script>
 
 {#if medications.current === undefined}
-	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading medication…</p>
+	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 {:else if !med}
 	<EmptyState
 		icon="meds"
@@ -108,7 +112,7 @@
 		text="It may belong to a different profile."
 	/>
 {:else}
-	<div class="px-4 pt-4 space-y-4">
+	<div class="px-4 space-y-4">
 		<section class="{CARD_CLASS} p-5">
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">
@@ -214,7 +218,7 @@
 								<p class="text-[14px] font-medium text-black dark:text-white">
 									{CHANGE_KIND_LABELS[change.kind]}
 								</p>
-								<p class="text-[12px] mt-muted shrink-0">{formatDate(change.occurred_on)}</p>
+								<p class="text-[12px] mt-muted shrink-0">{change.no_date ? 'No date' : formatDate(change.occurred_on)}</p>
 							</div>
 							{#if change.change_text}
 								<p class="text-[13px] mt-muted">{change.change_text}</p>

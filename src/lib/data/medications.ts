@@ -75,7 +75,7 @@ export type ChangeFields = {
 	kind: MedicationChangeKind;
 	change_text: string;
 	note: string;
-	occurred_on: Date;
+	occurred_on: Date | null;
 };
 
 /** One appended row. Changes are never edited in place. */
@@ -91,7 +91,9 @@ export function addMedicationChange(
 		kind: fields.kind,
 		change_text: clean(fields.change_text),
 		note: clean(fields.note),
-		occurred_on: fields.occurred_on
+		// The column is required, so a cleared date keeps the write time and is marked.
+		occurred_on: fields.occurred_on ?? new Date(),
+		no_date: !fields.occurred_on
 	});
 	return write.value;
 }

@@ -119,7 +119,11 @@
 </script>
 
 {#if doctors.current === undefined}
-	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading doctor…</p>
+	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 {:else if !doctor}
 	<EmptyState
 		icon="doctors"
@@ -127,7 +131,7 @@
 		text="It may belong to a different profile."
 	/>
 {:else}
-	<div class="px-4 pt-4 space-y-4">
+	<div class="px-4 space-y-4">
 		<section class={CARD_CLASS}>
 			<div class="p-5">
 				<div class="flex items-start gap-3">

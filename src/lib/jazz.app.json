@@ -2,7 +2,7 @@
   "$schema": "https://jazz.tools/schemas/jazz.app.v1.json",
   "$generated": {
     "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
-    "sha256": "00ce17b301ca4233d9d98f90051c017f57bbdc01a1d556108783d84bc376a37a"
+    "sha256": "af8322c66a88b6a46b835b38dd0c686c285d57ebcc5c60606167bf1ec17c009d"
   },
   "tables": {
     "appointments": {
@@ -90,6 +90,7 @@
         "profile_id": "uuid",
         "concern_id": "uuid",
         "occurred_on": "timestamp",
+        "no_date": { "type": "boolean", "default": false },
         "severity": "int",
         "note": "string?"
       },
@@ -141,7 +142,8 @@
         },
         "change_text": "string?",
         "note": "string?",
-        "occurred_on": "timestamp"
+        "occurred_on": "timestamp",
+        "no_date": { "type": "boolean", "default": false }
       },
       "relations": {
         "appointment": { "rel": "appointments", "column": "appointment_id" },
@@ -491,6 +493,176 @@
           "indexes": ["owner_account_id", "share_code"]
         }
       }
+    },
+    "9f5062753b8d": {
+      "tables": {
+        "appointments": {
+          "columns": {
+            "profile_id": { "type": "uuid", "references": "profiles" },
+            "doctor_id": { "type": "uuid", "references": "doctors" },
+            "starts_at": "timestamp",
+            "duration_minutes": "int?",
+            "kind": { "enum": ["in_person", "video", "phone"] },
+            "reason": "string",
+            "status": { "enum": ["upcoming", "done", "cancelled", "no_show"] },
+            "notes": "string?",
+            "follow_up_on": "timestamp?"
+          },
+          "indexes": [["profile_id", "starts_at"]]
+        },
+        "better_auth_account": {
+          "columns": {
+            "accountId": "string",
+            "providerId": "string",
+            "userId": { "type": "uuid", "references": "better_auth_user" },
+            "accessToken": "string?",
+            "refreshToken": "string?",
+            "idToken": "string?",
+            "accessTokenExpiresAt": "timestamp?",
+            "refreshTokenExpiresAt": "timestamp?",
+            "scope": "string?",
+            "password": "string?",
+            "createdAt": "timestamp",
+            "updatedAt": "timestamp"
+          }
+        },
+        "better_auth_session": {
+          "columns": {
+            "expiresAt": "timestamp",
+            "token": "string",
+            "createdAt": "timestamp",
+            "updatedAt": "timestamp",
+            "ipAddress": "string?",
+            "userAgent": "string?",
+            "userId": { "type": "uuid", "references": "better_auth_user" }
+          }
+        },
+        "better_auth_user": {
+          "columns": {
+            "name": "string",
+            "email": "string",
+            "emailVerified": "boolean",
+            "image": "string?",
+            "createdAt": "timestamp",
+            "updatedAt": "timestamp"
+          }
+        },
+        "better_auth_verification": {
+          "columns": {
+            "identifier": "string",
+            "value": "string",
+            "expiresAt": "timestamp",
+            "createdAt": "timestamp",
+            "updatedAt": "timestamp"
+          }
+        },
+        "concernCategories": {
+          "columns": {
+            "profile_id": { "type": "uuid", "references": "profiles" },
+            "name": "string",
+            "colour": "string",
+            "sort_order": "int"
+          },
+          "indexes": [["profile_id", "sort_order"]]
+        },
+        "concernDoctors": {
+          "columns": {
+            "profile_id": { "type": "uuid", "references": "profiles" },
+            "concern_id": { "type": "uuid", "references": "concerns" },
+            "doctor_id": { "type": "uuid", "references": "doctors" }
+          },
+          "indexes": [["profile_id", "doctor_id"]]
+        },
+        "concernEntries": {
+          "columns": {
+            "profile_id": { "type": "uuid", "references": "profiles" },
+            "concern_id": { "type": "uuid", "references": "concerns" },
+            "occurred_on": "timestamp",
+            "severity": "int",
+            "note": "string?"
+          },
+          "indexes": [["profile_id", "occurred_on"]]
+        },
+        "concerns": {
+          "columns": {
+            "profile_id": { "type": "uuid", "references": "profiles" },
+            "title": "string",
+            "category_id": { "type": "uuid", "references": "concernCategories" },
+            "severity": "int",
+            "status": { "enum": ["active", "watching", "resolved"] },
+            "started_on": "timestamp?",
+            "notes": "string?"
+          },
+          "indexes": [["profile_id", "status"]]
+        },
+        "doctors": {
+          "columns": {
+            "profile_id": { "type": "uuid", "references": "profiles" },
+            "name": "string",
+            "specialty": "string?",
+            "organisation": "string?",
+            "phone": "string?",
+            "email": "string?",
+            "address": "string?",
+            "portal_url": "string?",
+            "notes": "string?",
+            "archived": { "type": "boolean", "default": false }
+          },
+          "indexes": [["profile_id", "name"]]
+        },
+        "medicationChanges": {
+          "columns": {
+            "profile_id": { "type": "uuid", "references": "profiles" },
+            "medication_id": { "type": "uuid", "references": "medications" },
+            "appointment_id": { "type": "uuid", "optional": true, "references": "appointments" },
+            "kind": {
+              "enum": ["started", "stopped", "dose_changed", "refilled", "discussed", "side_effect"]
+            },
+            "change_text": "string?",
+            "note": "string?",
+            "occurred_on": "timestamp"
+          },
+          "indexes": [["profile_id", "occurred_on"]]
+        },
+        "medications": {
+          "columns": {
+            "profile_id": { "type": "uuid", "references": "profiles" },
+            "name": "string",
+            "strength": "string?",
+            "form": {
+              "enum": ["tablet", "capsule", "liquid", "inhaler", "patch", "injection", "other"]
+            },
+            "dosage": "string",
+            "frequency": "string",
+            "start_date": "timestamp?",
+            "end_date": "timestamp?",
+            "prescriber_id": { "type": "uuid", "optional": true, "references": "doctors" },
+            "pharmacy": "string?",
+            "refills_left": "int?",
+            "status": { "enum": ["active", "paused", "stopped"] },
+            "stop_reason": "string?"
+          },
+          "indexes": [["profile_id", "name"]]
+        },
+        "profileMembers": {
+          "columns": {
+            "profile_id": { "type": "uuid", "references": "profiles" },
+            "member_account_id": "uuid",
+            "role": { "enum": ["owner", "editor", "viewer"] }
+          },
+          "indexes": ["member_account_id"]
+        },
+        "profiles": {
+          "columns": {
+            "name": "string",
+            "colour": "string",
+            "share_code": "string",
+            "is_self": { "type": "boolean", "default": false },
+            "owner_account_id": "uuid"
+          },
+          "indexes": ["owner_account_id", "share_code"]
+        }
+      }
     }
   },
   "migrations": [
@@ -502,7 +674,15 @@
     },
     {
       "from": "cc56259b810e",
+      "to": "9f5062753b8d",
       "createTables": ["concernCategories", "concernDoctors", "concernEntries", "concerns"]
+    },
+    {
+      "from": "9f5062753b8d",
+      "migrate": {
+        "concernEntries": { "no_date": { "add": "boolean", "default": false } },
+        "medicationChanges": { "no_date": { "add": "boolean", "default": false } }
+      }
     }
   ]
 }

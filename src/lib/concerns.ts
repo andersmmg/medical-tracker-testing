@@ -52,7 +52,7 @@ export const DEFAULT_CATEGORIES = [
 	{ name: 'Other', colour: '#6b7271' }
 ] as const;
 
-/** The newest entry, or null when the story is empty. */
+/** The newest entry, or null when the story is empty. An entry without a date counts as newest. */
 export function latestEntry<T extends Pick<ConcernEntry, 'occurred_on' | 'severity'>>(
 	entries: T[]
 ): T | null {
@@ -61,6 +61,13 @@ export function latestEntry<T extends Pick<ConcernEntry, 'occurred_on' | 'severi
 		if (!latest || entry.occurred_on.getTime() > latest.occurred_on.getTime()) latest = entry;
 	}
 	return latest;
+}
+
+/** The date to show for an entry, or null when the owner left it empty. */
+export function entryDate(
+	entry: Pick<ConcernEntry, 'occurred_on' | 'no_date'>
+): Date | null {
+	return entry.no_date ? null : entry.occurred_on;
 }
 
 /** The severity to show now: the newest entry, else the value saved on the concern. */
@@ -76,14 +83,21 @@ export function lastActivity(
 	concern: Pick<Concern, 'started_on'>,
 	entries: Pick<ConcernEntry, 'occurred_on'>[]
 ): Date | null {
-	const latest = latestEntry(entries as Pick<ConcernEntry, 'occurred_on' | 'severity'>[]);
-	return latest?.occurred_on ?? concern.started_on ?? null;
+	const latest = latestEntry(
+		entries as Pick<ConcernEntry, 'occurred_on' | 'severity' | 'no_date'>[]
+	);
+	return (latest && entryDate(latest)) ?? concern.started_on ?? null;
 }
 
-export function lastEntryText(entries: Pick<ConcernEntry, 'occurred_on' | 'severity'>[]): string {
+/** Days since the newest entry, or a plain mark when that entry has no date. */
+export function lastEntryText(
+	entries: Pick<ConcernEntry, 'occurred_on' | 'severity' | 'no_date'>[]
+): string {
 	const latest = latestEntry(entries);
 	if (!latest) return 'No entries';
-	const days = -daysFromToday(latest.occurred_on);
+	const day = entryDate(latest);
+	if (!day) return 'Entry added';
+	const days = -daysFromToday(day);
 	if (days <= 0) return 'Entry today';
 	if (days === 1) return '1 day since entry';
 	return `${days} days since entry`;

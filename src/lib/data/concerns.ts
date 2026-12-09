@@ -52,7 +52,7 @@ export function setConcernStatus(db: Db, id: string, status: ConcernStatus) {
 
 export type EntryFields = {
 	concern_id: string;
-	occurred_on: Date;
+	occurred_on: Date | null;
 	severity: number;
 	note: string;
 };
@@ -62,7 +62,9 @@ export function addConcernEntry(db: Db, profileId: string, fields: EntryFields):
 	const write = db.insert(app.concernEntries, {
 		profile_id: profileId,
 		concern_id: fields.concern_id,
-		occurred_on: fields.occurred_on,
+		// The column is required, so a cleared date keeps the write time and is marked.
+		occurred_on: fields.occurred_on ?? new Date(),
+		no_date: !fields.occurred_on,
 		severity: fields.severity,
 		note: clean(fields.note)
 	});

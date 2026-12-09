@@ -115,7 +115,7 @@
 	}
 </script>
 
-<div class="flex items-end justify-between gap-3 px-4 pt-4 pb-2">
+<div class="flex items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
 		{#if concerns.current === undefined}Loading…{:else}{active.length}
 			{active.length === 1 ? 'concern' : 'concerns'} open{/if}
@@ -123,7 +123,7 @@
 	{#if appState.canEdit}
 		<a
 			href="/concerns/new"
-			class="inline-flex items-center gap-1 h-9 px-3.5 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New concern
 		</a>
@@ -133,7 +133,7 @@
 {#if categoryRows.length > 0}
 	<div class="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
 		<button
-			class="shrink-0 h-8 px-3 rounded-full text-[13px] font-medium {filter === 'all'
+			class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium {filter === 'all'
 				? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white'
 				: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60'}"
 			onclick={() => (filter = 'all')}
@@ -142,7 +142,7 @@
 		</button>
 		{#each categoryRows as category (category.id)}
 			<button
-				class="shrink-0 h-8 pl-2.5 pr-3 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 {filter ===
+				class="shrink-0 h-10 pl-2.5 pr-3.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 {filter ===
 				category.id
 					? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white'
 					: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60'}"
@@ -155,14 +155,14 @@
 		{#if appState.canEdit}
 			<a
 				href="/concerns/categories"
-				class="shrink-0 h-8 px-3 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
+				class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
 			>
 				Categories
 			</a>
 		{:else}
 			<a
 				href="/concerns/categories"
-				class="shrink-0 h-8 px-3 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
+				class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
 			>
 				Categories
 			</a>
@@ -171,7 +171,11 @@
 {/if}
 
 {#if concerns.current === undefined}
-	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading concerns…</p>
+	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 {:else if allConcerns.length === 0}
 	<EmptyState
 		icon="concerns"

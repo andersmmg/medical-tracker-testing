@@ -77,10 +77,6 @@
 	function save() {
 		if (saving || !profileIdAtStart) return;
 		const day = dateOnly(date);
-		if (!day) {
-			error = 'Add a date.';
-			return;
-		}
 		error = null;
 		saving = true;
 		try {
@@ -105,9 +101,13 @@
 </script>
 
 {#if !concern}
-	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading concern…</p>
+	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 {:else}
-	<form class="px-4 pt-3 pb-6 space-y-3" onsubmit={onSubmit}>
+	<form class="px-4 pb-6 space-y-3" onsubmit={onSubmit}>
 		<div class="px-1">
 			<p class="text-[13px] mt-muted">{concern.title}</p>
 		</div>
@@ -123,7 +123,7 @@
 
 		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<Field label="A line" bind:value={note} placeholder="Worse after walking." />
-			<Field label="Date" type="date" bind:value={date} />
+			<Field label="Date" type="date" bind:value={date} hint="Optional." />
 		</section>
 
 		{#if error}

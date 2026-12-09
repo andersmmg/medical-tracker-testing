@@ -61,13 +61,17 @@
 	}
 </script>
 
-<div class="px-4 pt-4 space-y-3">
+<div class="px-4 space-y-3">
 	<p class="px-1 text-[13px] mt-muted">
 		The order here sets the order of the groups on the Concerns tab.
 	</p>
 
 	{#if categories.current === undefined}
-		<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading categories…</p>
+		<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 	{:else if rows.length === 0}
 		<EmptyState icon="concerns" title="No categories" text="Add one to group concerns." />
 	{:else}

@@ -95,6 +95,11 @@
 	{:else if name === 'video'}
 		<rect x="3" y="6.5" width="12" height="11" rx="2.5" />
 		<path d="m15 10.5 5-2.5v8l-5-2.5z" />
+	{:else if name === 'close'}
+		<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />
+	{:else if name === 'tag'}
+		<path d="M12.4 3.5H20v7.6l-8.4 8.4a1.6 1.6 0 0 1-2.2 0l-5.4-5.4a1.6 1.6 0 0 1 0-2.2z" />
+		<circle cx="16.3" cy="7.4" r="1.3" />
 	{:else if name === 'alert'}
 		<path d="M12 4 21 20H3z" />
 		<path d="M12 10v4.5M12 17.5v.1" />

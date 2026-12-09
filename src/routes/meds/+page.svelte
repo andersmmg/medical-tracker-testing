@@ -30,7 +30,7 @@
 	);
 </script>
 
-<div class="flex items-end justify-between gap-3 px-4 pt-4 pb-2">
+<div class="flex items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
 		{#if rows === undefined}Loading…{:else}{current.length}
 			{current.length === 1 ? 'medicine' : 'medicines'}{/if}
@@ -38,7 +38,7 @@
 	{#if appState.canEdit}
 		<a
 			href="/meds/new"
-			class="inline-flex items-center gap-1 h-9 px-3.5 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-[#2f7d75] text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> New medication
 		</a>
@@ -46,7 +46,11 @@
 </div>
 
 {#if rows === undefined}
-	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading medications…</p>
+	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 {:else if rows.length === 0}
 	<EmptyState
 		icon="meds"

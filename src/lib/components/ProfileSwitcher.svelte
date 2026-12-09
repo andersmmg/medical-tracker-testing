@@ -9,12 +9,14 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 
-	let { open = $bindable(false) }: { open?: boolean } = $props();
+	let {
+		open = $bindable(false),
+		view = $bindable<'list' | 'new'>('list')
+	}: { open?: boolean; view?: 'list' | 'new' } = $props();
 
 	const db = getDb();
 	const session = getJazzSession();
 
-	let view = $state<'list' | 'new'>('list');
 	let name = $state('');
 	let colour = $state<string>(PROFILE_COLOURS[1]);
 	let busy = $state(false);

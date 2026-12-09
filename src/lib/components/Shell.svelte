@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
-	import { App, Navbar, Page, Tabbar, TabbarLink } from 'konsta/svelte';
+	import { App } from 'konsta/svelte';
 	import { onMount, type Snippet } from 'svelte';
+	import AddSheet from './AddSheet.svelte';
+	import AppHeader from './AppHeader.svelte';
 	import Icon from './Icon.svelte';
 	import ProfileSwitcher from './ProfileSwitcher.svelte';
 	import SessionSync from './SessionSync.svelte';
@@ -18,9 +20,13 @@
 		{ href: '/concerns', label: 'Concerns', icon: 'concerns' },
 		{ href: '/doctors', label: 'Doctors', icon: 'doctors' }
 	] as const;
+	const leftTabs = tabs.slice(0, 3);
+	const rightTabs = tabs.slice(3);
 
 	let theme = $state<'ios' | 'material'>('ios');
 	let switcherOpen = $state(false);
+	let switcherView = $state<'list' | 'new'>('list');
+	let addOpen = $state(false);
 
 	const path = $derived($page.url.pathname);
 	const nav = $derived(ui.nav);
@@ -44,6 +50,16 @@
 		if (nav?.back) goto(nav.back);
 	}
 
+	function openSwitcher() {
+		switcherView = 'list';
+		switcherOpen = true;
+	}
+
+	function openNewProfile() {
+		switcherView = 'new';
+		switcherOpen = true;
+	}
+
 	function contrastText(hex: string) {
 		const value = hex.replace('#', '');
 		const r = parseInt(value.slice(0, 2), 16);
@@ -54,97 +70,90 @@
 </script>
 
 <App {theme} class="bg-[#f7f7f5] dark:bg-[#121413]">
-	<Page>
-		<div class="sticky top-0 z-20">
-			<Navbar title={title} style="position: relative">
-				{#snippet left()}
-					{#if nav?.back}
-						<button
-							class="flex items-center gap-0.5 -ml-2 px-1 py-1 text-[#2f7d75] dark:text-[#7fbdb4]"
-							onclick={goBack}
-							aria-label="Back"
-						>
-							<Icon name="back" size={22} />
-							<span class="text-[15px]">Back</span>
-						</button>
-					{:else}
-						<button
-							class="flex items-center gap-2 min-w-0 max-w-[46vw] -ml-1 px-1 py-1"
-							onclick={() => (switcherOpen = true)}
-							aria-label="Switch profile"
-						>
-							{#if appState.activeProfile}
-								<span
-									class="w-6 h-6 rounded-full shrink-0 ring-1 ring-black/10 dark:ring-white/20"
-									style="background-color: {appState.activeProfile.colour}"
-								></span>
-							{/if}
-							<span class="text-[14px] font-medium text-black dark:text-white truncate">
-								{appState.activeProfile?.name ?? 'Profile'}
-							</span>
-							<span class="text-black/35 dark:text-white/45 shrink-0">
-								<Icon name="chevron-down" size={14} />
-							</span>
-						</button>
-					{/if}
-				{/snippet}
+	<div class="min-h-dvh">
+		<AppHeader
+			{title}
+			{nav}
+			profile={appState.activeProfile}
+			showSettings={!!appState.activeProfile && path !== '/profile'}
+			onBack={goBack}
+			onSwitchProfile={openSwitcher}
+			onSettings={() => goto('/profile')}
+		/>
 
-				{#snippet right()}
-					{#if nav?.actionLabel}
-						<button
-							class="px-1 py-1 text-[15px] font-semibold text-[#2f7d75] dark:text-[#7fbdb4] disabled:opacity-40"
-							onclick={() => nav?.action?.()}
-							disabled={nav.actionBusy}
-						>
-							{nav.actionBusy ? 'Saving…' : nav.actionLabel}
-						</button>
-					{:else if appState.activeProfile && path !== '/profile'}
-						<button
-							class="px-1 py-1 text-black/55 dark:text-white/65"
-							onclick={() => goto('/profile')}
-							aria-label="Profile settings"
-						>
-							<Icon name="settings" size={21} />
-						</button>
-					{/if}
-				{/snippet}
-			</Navbar>
-
-			{#if appState.showProfileBar && appState.activeProfile}
-				<div
-					class="h-[22px] flex items-center justify-center px-4"
-					style="background-color: {appState.activeProfile.colour}"
-					role="status"
+		{#if appState.showProfileBar && appState.activeProfile}
+			<div
+				class="flex h-[22px] items-center justify-center px-4"
+				style="background-color: {appState.activeProfile.colour}"
+				role="status"
+			>
+				<span
+					class="truncate text-[10px] font-semibold uppercase tracking-[0.14em]"
+					style="color: {barTextColour}"
 				>
-					<span
-						class="text-[10px] font-semibold uppercase tracking-[0.14em] truncate"
-						style="color: {barTextColour}"
-					>
-						{appState.activeProfile.name} · not your chart
-					</span>
-				</div>
-			{/if}
-		</div>
+					{appState.activeProfile.name} · not your chart
+				</span>
+			</div>
+		{/if}
 
-		<div class="pb-[calc(var(--k-safe-area-bottom)+96px)]">
-			<div class="mx-auto w-full max-w-2xl">
+		<main class={nav?.hideTabs ? '' : 'pb-[calc(var(--tabbar-h)+var(--safe-b)+var(--page-bottom))]'}>
+			<div class="mx-auto w-full max-w-2xl pt-[var(--page-top)] lg:max-w-3xl">
 				<SessionSync />
 				{@render children()}
 			</div>
-		</div>
-	</Page>
+		</main>
+	</div>
 
 	{#if !nav?.hideTabs}
-		<Tabbar icons labels class="fixed bottom-0 left-0 z-30">
-			{#each tabs as tab (tab.href)}
-				<TabbarLink href={tab.href} label={tab.label} active={isActive(tab.href)}>
-					{#snippet icon()}
+		<nav
+			class="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.07] bg-[#f7f7f5]/94 pb-[var(--safe-b)] backdrop-blur-md dark:border-white/[0.08] dark:bg-[#121413]/94"
+			aria-label="Main"
+		>
+			<div class="mx-auto grid h-[var(--tabbar-h)] w-full max-w-2xl grid-cols-6 lg:max-w-3xl">
+				{#each leftTabs as tab (tab.href)}
+					<a
+						href={tab.href}
+						class="flex min-h-11 flex-col items-center justify-center gap-1 text-[10px] font-medium {isActive(
+							tab.href
+						)
+							? 'text-[#2f7d75] dark:text-[#7fbdb4]'
+							: 'text-black/45 dark:text-white/50'}"
+						aria-current={isActive(tab.href) ? 'page' : undefined}
+					>
 						<Icon name={tab.icon} size={22} />
-					{/snippet}
-				</TabbarLink>
-			{/each}
-		</Tabbar>
+						<span>{tab.label}</span>
+					</a>
+				{/each}
+
+				<div class="relative flex justify-center">
+					<button
+						class="absolute -top-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#2f7d75] text-white shadow-[0_6px_16px_rgba(24,40,38,0.28)] transition-transform active:scale-95"
+						onclick={() => (addOpen = true)}
+						aria-label="Add"
+						aria-haspopup="dialog"
+					>
+						<Icon name="plus" size={26} />
+					</button>
+				</div>
+
+				{#each rightTabs as tab (tab.href)}
+					<a
+						href={tab.href}
+						class="flex min-h-11 flex-col items-center justify-center gap-1 text-[10px] font-medium {isActive(
+							tab.href
+						)
+							? 'text-[#2f7d75] dark:text-[#7fbdb4]'
+							: 'text-black/45 dark:text-white/50'}"
+						aria-current={isActive(tab.href) ? 'page' : undefined}
+					>
+						<Icon name={tab.icon} size={22} />
+						<span>{tab.label}</span>
+					</a>
+				{/each}
+			</div>
+		</nav>
 	{/if}
 
-	<ProfileSwitcher bind:open={switcherOpen} />
+	<AddSheet bind:open={addOpen} onNewProfile={openNewProfile} />
+	<ProfileSwitcher bind:open={switcherOpen} bind:view={switcherView} />
 </App>

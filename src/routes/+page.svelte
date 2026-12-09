@@ -1,5 +1,4 @@
 <script lang="ts">
-	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { formatDate, formatTime, relativeDays } from '$lib/dates.ts';
@@ -8,7 +7,6 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
-	import { Sheet } from 'konsta/svelte';
 
 	const appointments = new QuerySubscription(() =>
 		appState.activeProfileId
@@ -35,8 +33,6 @@
 			? app.concernEntries.where({ profile_id: appState.activeProfileId })
 			: undefined
 	);
-
-	let adding = $state(false);
 
 	const upcoming = $derived(
 		(appointments.current ?? [])
@@ -84,18 +80,29 @@
 	}
 </script>
 
-<div class="px-4 pt-4 space-y-4">
-	<div class="px-1">
+<div class="space-y-4 px-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+	<div class="px-1 lg:col-span-2">
 		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Active profile</p>
-		<h1 class="text-[21px] leading-tight font-semibold tracking-tight text-black dark:text-white">
-			{appState.loading ? 'Loading…' : profileName || 'No profile yet'}
-		</h1>
+		{#if appState.loading}
+			<div class="mt-skel mt-1.5 h-[26px] w-44"></div>
+		{:else}
+			<h1 class="text-[21px] leading-tight font-semibold tracking-tight text-black dark:text-white">
+				{profileName || 'No profile yet'}
+			</h1>
+		{/if}
 	</div>
 
 	{#if appointments.current === undefined}
-		<div class="{CARD_CLASS} p-5 text-[14px] mt-muted">Loading visits…</div>
+		<div class="{CARD_CLASS} min-h-[132px] p-5" role="status" aria-label="Loading the next visit">
+			<div class="mt-skel h-3 w-20"></div>
+			<div class="mt-skel mt-4 h-[22px] w-48"></div>
+			<div class="mt-skel mt-3 h-3.5 w-28"></div>
+		</div>
 	{:else if next}
-		<a href="/visits/{next.id}" class="block {CARD_CLASS} p-5 active:bg-black/[0.02] dark:active:bg-white/[0.04]">
+		<a
+			href="/visits/{next.id}"
+			class="block min-h-[132px] {CARD_CLASS} p-5 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
+		>
 			<div class="flex items-center justify-between gap-3">
 				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#2f7d75] dark:text-[#7fbdb4]">
 					Next visit
@@ -113,7 +120,7 @@
 			<p class="text-[13px] mt-muted truncate">{next.reason}</p>
 		</a>
 	{:else}
-		<div class="{CARD_CLASS} p-5">
+		<div class="min-h-[132px] {CARD_CLASS} p-5">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
 			<p class="mt-2 text-[15px] font-medium text-black dark:text-white">No upcoming visits</p>
 			<p class="text-[13px] mt-muted">Add one when you book an appointment.</p>
@@ -137,7 +144,10 @@
 			<a href="/concerns" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">All</a>
 		</div>
 		{#if concerns.current === undefined}
-			<div class="{CARD_CLASS} p-4 text-[14px] mt-muted">Loading concerns…</div>
+			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading concerns">
+				<div class="mt-skel h-3.5 w-36"></div>
+				<div class="mt-skel mt-2 h-3 w-20"></div>
+			</div>
 		{:else if openConcerns.length === 0}
 			<a href="/concerns" class="{CARD_CLASS} block p-4">
 				<p class="text-[14px] font-medium text-black dark:text-white">No open concerns</p>
@@ -173,7 +183,10 @@
 			<a href="/meds" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">All</a>
 		</div>
 		{#if medications.current === undefined}
-			<div class="{CARD_CLASS} p-4 text-[14px] mt-muted">Loading medications…</div>
+			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading medications">
+				<div class="mt-skel h-3.5 w-40"></div>
+				<div class="mt-skel mt-2 h-3 w-24"></div>
+			</div>
 		{:else if activeMeds.length === 0}
 			<a href="/meds" class="{CARD_CLASS} block p-4">
 				<p class="text-[14px] font-medium text-black dark:text-white">No active medications</p>
@@ -200,84 +213,9 @@
 		{/if}
 	</div>
 
-	{#if appState.canEdit}
-		<button
-			class="w-full h-14 rounded-2xl bg-[#2f7d75] text-white flex items-center justify-center gap-2 text-[16px] font-medium"
-			onclick={() => (adding = true)}
-		>
-			<Icon name="plus" size={20} /> Add
-		</button>
-	{:else if appointments.current && (appointments.current.length > 0 || doctorCount > 0)}
-		<p class="text-[12px] mt-muted text-center px-4">
+	{#if !appState.canEdit && appointments.current && (appointments.current.length > 0 || doctorCount > 0)}
+		<p class="px-4 text-center text-[12px] mt-muted lg:col-span-2">
 			You can read this chart. Ask the owner for editor access to add records.
 		</p>
-	{:else}
-		<EmptyState
-			icon="home"
-			title="Nothing here yet"
-			text="Visits and doctors will appear here once they are added."
-		/>
 	{/if}
 </div>
-
-<Sheet opened={adding} onBackdropClick={() => (adding = false)} class="pb-safe">
-	<div class="px-4 pt-3 pb-4">
-		<p class="px-1 pb-2 text-[12px] mt-muted">
-			Add to {profileName || 'this profile'}
-		</p>
-		<a
-			href="/visits/new"
-			onclick={() => (adding = false)}
-			class="w-full flex items-center gap-3 px-4 py-4 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] text-left"
-		>
-			<span
-				class="w-10 h-10 rounded-full bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center"
-			>
-				<Icon name="visits" size={20} />
-			</span>
-			<span class="flex-1">
-				<span class="block text-[16px] font-medium text-black dark:text-white">New visit</span>
-				<span class="block text-[12px] mt-muted">A date with a doctor, past or future.</span>
-			</span>
-			<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
-		</a>
-		<a
-			href="/doctors/new"
-			onclick={() => (adding = false)}
-			class="mt-2 w-full flex items-center gap-3 px-4 py-4 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] text-left"
-		>
-			<span
-				class="w-10 h-10 rounded-full bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center"
-			>
-				<Icon name="doctors" size={20} />
-			</span>
-			<span class="flex-1">
-				<span class="block text-[16px] font-medium text-black dark:text-white">New doctor</span>
-				<span class="block text-[12px] mt-muted">A person or clinic in this chart.</span>
-			</span>
-			<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
-		</a>
-		<a
-			href="/meds/new"
-			onclick={() => (adding = false)}
-			class="mt-2 w-full flex items-center gap-3 px-4 py-4 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] text-left"
-		>
-			<span
-				class="w-10 h-10 rounded-full bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center"
-			>
-				<Icon name="meds" size={20} />
-			</span>
-			<span class="flex-1">
-				<span class="block text-[16px] font-medium text-black dark:text-white">New medication</span>
-				<span class="block text-[12px] mt-muted">Write the prescription as it appears.</span>
-			</span>
-			<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
-		</a>
-		<button
-			class="mt-3 w-full h-12 rounded-2xl text-[15px] font-medium text-black/60 dark:text-white/65"
-			onclick={() => (adding = false)}
-		>
-			Cancel
-		</button>
-	</div>
-</Sheet>

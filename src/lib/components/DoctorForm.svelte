@@ -114,9 +114,13 @@
 </script>
 
 {#if !loaded}
-	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading doctor…</p>
+	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 {:else}
-	<form class="px-4 pt-3 pb-8 space-y-4" onsubmit={onSubmit}>
+	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
 		<p class="px-1 text-[13px] mt-muted">
 			Only the name is needed. Fill the rest when you have it.
 		</p>

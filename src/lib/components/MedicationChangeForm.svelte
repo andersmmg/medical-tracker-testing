@@ -107,10 +107,6 @@
 			return;
 		}
 		const day = dateOnly(date);
-		if (!day) {
-			error = 'Add a date.';
-			return;
-		}
 		if (!profileIdAtStart) {
 			error = 'Choose a profile first.';
 			return;
@@ -150,7 +146,11 @@
 </script>
 
 {#if !loaded}
-	<p class="px-4 py-12 text-center text-[14px] mt-muted">Loading…</p>
+	<div class="space-y-2 px-4" role="status" aria-label="Loading">
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+	<div class="mt-skel h-16 rounded-2xl"></div>
+</div>
 {:else if !medicationId && medications.current !== undefined && medicationOptions.length === 0}
 	<div class="px-4 pt-6 text-center">
 		<div
@@ -168,7 +168,7 @@
 		</a>
 	</div>
 {:else}
-	<form class="px-4 pt-3 pb-8 space-y-4" onsubmit={onSubmit}>
+	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			{#if medicationId}
 				<div class="px-4 py-3">
@@ -247,7 +247,7 @@
 					{/each}
 				</div>
 			</div>
-			<Field label="Date" type="date" bind:value={date} required />
+			<Field label="Date" type="date" bind:value={date} hint="Optional. Leave it empty if you are not sure." />
 			<Field
 				label="New dosage or frequency"
 				bind:value={changeText}
