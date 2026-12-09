@@ -115,7 +115,7 @@
 	}
 </script>
 
-<div class="flex items-center justify-between gap-3 px-4 pb-2">
+<div class="flex h-[52px] items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
 		{#if concerns.current === undefined}Loading…{:else}{active.length}
 			{active.length === 1 ? 'concern' : 'concerns'} open{/if}
@@ -130,45 +130,49 @@
 	{/if}
 </div>
 
-{#if categoryRows.length > 0}
-	<div class="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]">
+{#snippet categoryPills()}
+	{#each categoryRows as category (category.id)}
 		<button
-			class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium {filter === 'all'
+			class="shrink-0 h-10 pl-2.5 pr-3.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 {filter ===
+			category.id
 				? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white'
 				: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60'}"
-			onclick={() => (filter = 'all')}
+			onclick={() => (filter = category.id)}
 		>
-			All
+			<span class="w-2 h-2 rounded-full" style="background-color: {category.colour}"></span>
+			{category.name}
 		</button>
-		{#each categoryRows as category (category.id)}
-			<button
-				class="shrink-0 h-10 pl-2.5 pr-3.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 {filter ===
-				category.id
-					? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white'
-					: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60'}"
-				onclick={() => (filter = category.id)}
-			>
-				<span class="w-2 h-2 rounded-full" style="background-color: {category.colour}"></span>
-				{category.name}
-			</button>
+	{/each}
+{/snippet}
+
+<!-- The pill row keeps its 52px from the first frame: the pills fill it in
+     place, and a waiting profile shows pill-shaped placeholders. -->
+<div
+	class="flex h-[52px] items-start gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none]"
+	data-pill-row
+>
+	<button
+		class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium {filter === 'all'
+			? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white'
+			: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60'}"
+		onclick={() => (filter = 'all')}
+	>
+		All
+	</button>
+	{#if categories.current === undefined}
+		{#each [1, 2, 3, 4] as slot (slot)}
+			<div class="mt-skel h-10 w-20 shrink-0 rounded-full"></div>
 		{/each}
-		{#if appState.canEdit}
-			<a
-				href="/concerns/categories"
-				class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
-			>
-				Categories
-			</a>
-		{:else}
-			<a
-				href="/concerns/categories"
-				class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
-			>
-				Categories
-			</a>
-		{/if}
-	</div>
-{/if}
+	{:else}
+		{@render categoryPills()}
+	{/if}
+	<a
+		href="/concerns/categories"
+		class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
+	>
+		Categories
+	</a>
+</div>
 
 {#if concerns.current === undefined}
 	<div class="space-y-2 px-4" role="status" aria-label="Loading">
@@ -187,7 +191,7 @@
 {:else if active.length === 0 && closed.length === 0}
 	<p class="px-4 py-8 text-center text-[14px] mt-muted">Nothing in this category.</p>
 {:else}
-	<div class="px-4 space-y-4">
+	<div class="px-4 space-y-4" data-concerns-list>
 		{#each groups as group (group.category.id)}
 			<div>
 				<div class="flex items-center gap-2 px-1 pb-2">
