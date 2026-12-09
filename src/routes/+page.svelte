@@ -73,18 +73,25 @@
 			})
 			.slice(0, 3)
 	);
-	// Open concerns (active or watching), newest activity first, at most three.
+	// Open concerns (active or watching), active first, at most three. Within a
+	// group the newest activity comes first.
 	const openConcerns = $derived(
 		(concerns.current ?? [])
 			.filter((concern) => isOpen(concern))
 			.slice()
 			.sort((a, b) => {
+				const rank = statusRank(a) - statusRank(b);
 				const at = lastActivity(a, entriesFor(a.id))?.getTime() ?? 0;
 				const bt = lastActivity(b, entriesFor(b.id))?.getTime() ?? 0;
-				return bt - at || a.title.localeCompare(b.title);
+				return rank || bt - at || a.title.localeCompare(b.title);
 			})
 			.slice(0, 3)
 	);
+
+	/** Active concerns sit above watching ones; the list keeps their own order. */
+	function statusRank(concern: { status: string }) {
+		return concern.status === 'active' ? 0 : 1;
+	}
 
 	function entriesFor(concernId: string) {
 		return (concernEntries.current ?? []).filter((entry) => entry.concern_id === concernId);
