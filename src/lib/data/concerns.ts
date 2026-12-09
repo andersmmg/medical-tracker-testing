@@ -32,7 +32,19 @@ export function createConcern(db: Db, profileId: string, fields: ConcernFields):
 		started_on: fields.started_on,
 		notes: clean(fields.notes)
 	});
-	return write.value;
+	const concern = write.value;
+	// A new concern opens with one entry from the form: today, the severity
+	// the user picked. The list then shows that entry as the current severity.
+	const today = new Date();
+	today.setHours(0, 0, 0, 0);
+	db.insert(app.concernEntries, {
+		profile_id: profileId,
+		concern_id: concern.id,
+		occurred_on: today,
+		no_date: false,
+		severity: fields.severity
+	});
+	return concern;
 }
 
 export function updateConcern(db: Db, id: string, fields: ConcernFields) {

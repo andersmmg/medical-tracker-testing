@@ -3,6 +3,7 @@
 	import { createProfile } from '$lib/profiles.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
+	import { settings } from '$lib/stores/settings.svelte.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { getDb, getJazzSession, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -81,7 +82,7 @@
 			const name = data?.user?.name?.trim() || 'My health';
 			const profile = await createProfile(db, {
 				name,
-				colour: '#2f7d75',
+				colour: settings.accentHex,
 				isSelf: true,
 				accountId
 			});

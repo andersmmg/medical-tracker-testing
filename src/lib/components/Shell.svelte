@@ -47,7 +47,8 @@
 			barTabs.find((tab) => tab.href === path)?.label ??
 			'Medical Tracker'
 	);
-	const barTextColour = $derived(contrastText(appState.activeProfile?.colour ?? '#2f7d75'));
+	/** True when the active chart belongs to the signed-in person. */
+	const ownChart = $derived(!appState.showProfileBar);
 	const searchable = $derived(!nav?.hideTabs && !nav?.back);
 	const panelOpen = $derived(addOpen || switcherOpen || ui.joinOpen || ui.editProfileId !== null);
 	/** A sheet holds one history entry, so back closes it instead of leaving the screen. */
@@ -189,14 +190,6 @@
 		switcherView = 'new';
 		switcherOpen = true;
 	}
-
-	function contrastText(hex: string) {
-		const value = hex.replace('#', '');
-		const r = parseInt(value.slice(0, 2), 16);
-		const g = parseInt(value.slice(2, 4), 16);
-		const b = parseInt(value.slice(4, 6), 16);
-		return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#1a1d1c' : '#ffffff';
-	}
 </script>
 
 <App theme={settings.theme_style} materialTouchRipple={false} class="bg-[#f7f7f5] dark:bg-[#121413]">
@@ -205,6 +198,7 @@
 			{title}
 			{nav}
 			profile={appState.activeProfile}
+			{ownChart}
 			showSettings={!!appState.activeProfile && path !== '/settings'}
 			{searchable}
 			searching={searchOpen}
@@ -216,21 +210,6 @@
 			onCloseSearch={() => closeSearch()}
 			onEscape={() => closeSearch()}
 		/>
-
-		{#if appState.showProfileBar && appState.activeProfile}
-			<div
-				class="flex h-[22px] shrink-0 items-center justify-center px-4"
-				style="background-color: {appState.activeProfile.colour}"
-				role="status"
-			>
-				<span
-					class="truncate text-[10px] font-semibold uppercase tracking-[0.14em]"
-					style="color: {barTextColour}"
-				>
-					{appState.activeProfile.name} · not your chart
-				</span>
-			</div>
-		{/if}
 
 		<main
 			bind:this={scroller}

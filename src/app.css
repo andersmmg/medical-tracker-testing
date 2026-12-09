@@ -14,6 +14,15 @@
 	--accent: var(--accent-base);
 	--accent-fill: var(--accent-base);
 	--toast-h: 44px;
+
+	/* Konsta builds its palette from one brand colour. These follow the accent
+	   at runtime, so ripples, active states and the segmented control match it. */
+	--k-color-primary: var(--accent-base);
+	--k-color-ios-primary: var(--accent-base);
+	--k-color-ios-primary-tint: color-mix(in srgb, var(--accent-base) 82%, white);
+	--k-color-ios-primary-shade: color-mix(in srgb, var(--accent-base) 82%, black);
+	--k-color-md-light-primary: var(--accent-base);
+	--k-color-md-dark-primary: color-mix(in srgb, var(--accent-base) 62%, white);
 }
 
 /* Text and rings lighten in dark; fills keep the base colour for white text. */
@@ -22,7 +31,9 @@ html.dark {
 }
 
 @theme {
-	--color-brand-primary: #2f7d75;
+	/* Only feeds Konsta's generated palette, which is then driven by the accent.
+	   A neutral base keeps every generated surface free of a green cast. */
+	--color-brand-primary: #55616b;
 	--color-brand-red: #c2564b;
 	--color-brand-amber: #b4791f;
 	--color-brand-slate: #55616b;

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Navbar } from 'konsta/svelte';
+	import { possessive } from '$lib/format/name.ts';
 	import type { NavConfig } from '$lib/stores/ui.svelte.ts';
 	import Icon from './Icon.svelte';
 
@@ -7,6 +8,7 @@
 		title,
 		nav = null,
 		profile = null,
+		ownChart = true,
 		showSettings = false,
 		searchable = false,
 		searching = false,
@@ -21,6 +23,8 @@
 		title: string;
 		nav?: NavConfig | null;
 		profile?: { name: string; colour: string } | null;
+		/** False when the chart belongs to someone else: the pill names whose it is. */
+		ownChart?: boolean;
 		showSettings?: boolean;
 		searchable?: boolean;
 		searching?: boolean;
@@ -86,7 +90,7 @@
 					<button
 						class="-ml-2 flex h-11 min-w-0 items-center rounded-full"
 						onclick={onSwitchProfile}
-						aria-label="Switch profile, {profile.name}"
+						aria-label="Switch profile, {ownChart ? profile.name : `${possessive(profile.name)} chart`}"
 					>
 						<span
 							class="flex h-9 min-w-0 items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.035] pl-1 pr-2.5 dark:border-white/[0.12] dark:bg-white/[0.06]"
@@ -96,7 +100,7 @@
 								style="background-color: {profile.colour}"
 							></span>
 							<span class="truncate text-[13px] font-medium text-black dark:text-white">
-								{profile.name}
+								{ownChart ? profile.name : `${possessive(profile.name)} chart`}
 							</span>
 							<span class="shrink-0 text-black/40 dark:text-white/50">
 								<Icon name="chevron-down" size={13} />

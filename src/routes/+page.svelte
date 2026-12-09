@@ -114,37 +114,42 @@
 			<button
 				type="button"
 				onclick={() => goto(`/visits/${next.id}`)}
-				class="block w-full text-left"
+				class="-m-4 flex w-[calc(100%+2rem)] items-center gap-3 p-4 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 			>
-				<div class="flex items-center gap-3">
-					<p
-						class="min-w-0 flex-1 truncate text-[19px] leading-tight font-semibold text-black dark:text-white"
-					>
-						{nextDoctor || next.reason}
-					</p>
-					<span
-						class="shrink-0 text-[12px] font-medium text-accent bg-accent/10 dark:bg-accent/[0.14] rounded-full px-2.5 py-1"
-					>
-						{relativeDays(next.starts_at)}
+				<span class="min-w-0 flex-1">
+					<span class="flex items-center gap-3">
+						<span
+							class="min-w-0 flex-1 truncate text-[19px] leading-tight font-semibold text-black dark:text-white"
+						>
+							{nextDoctor || next.reason}
+						</span>
+						<span
+							class="shrink-0 text-[12px] font-medium text-accent bg-accent/10 dark:bg-accent/[0.14] rounded-full px-2.5 py-1"
+						>
+							{relativeDays(next.starts_at)}
+						</span>
 					</span>
-				</div>
-				<p class="mt-2 truncate text-[14px] text-black/70 dark:text-white/75">
-					{formatDate(next.starts_at)} · {formatTime(next.starts_at)}{nextDoctor
-						? ` · ${next.reason}`
-						: ''}
-				</p>
-				<p class="mt-2 text-[12px] mt-muted">
-					{#if nextBringUps > 0}
-						{nextBringUps} {nextBringUps === 1 ? 'item' : 'items'} to bring up
-					{:else}
-						Nothing to bring up yet
-					{/if}
-				</p>
+					<span class="mt-2 block truncate text-[14px] text-black/70 dark:text-white/75">
+						{formatDate(next.starts_at)} · {formatTime(next.starts_at)}{nextDoctor
+							? ` · ${next.reason}`
+							: ''}
+					</span>
+					<span class="mt-2 block text-[12px] mt-muted">
+						{#if nextBringUps > 0}
+							{nextBringUps} {nextBringUps === 1 ? 'item' : 'items'} to bring up
+						{:else}
+							Nothing to bring up yet
+						{/if}
+					</span>
+				</span>
+				<span class="shrink-0 text-black/20 dark:text-white/25" aria-hidden="true">
+					<Icon name="chevron-right" size={17} />
+				</span>
 			</button>
 		</Card>
 	{:else}
 		<Card class="min-h-[148px] p-4">
-			<p class="text-[15px] font-medium text-black dark:text-white">No visits booked</p>
+			<p class="text-[15px] font-medium mt-muted">No visits booked</p>
 			<p class="text-[13px] mt-muted">Add one when you book the appointment.</p>
 		</Card>
 	{/if}
@@ -164,9 +169,7 @@
 			<Card>
 				<Row onclick={() => goto('/meds')}>
 					<span class="min-w-0 flex-1">
-						<span class="block text-[14px] font-medium text-black dark:text-white">
-							No active medications
-						</span>
+						<span class="block text-[14px] font-medium mt-muted">No active medications</span>
 						<span class="block text-[12px] mt-muted">Add a medicine to list it here.</span>
 					</span>
 					<span class="text-black/20 dark:text-white/25 shrink-0">
@@ -209,7 +212,7 @@
 			<Card>
 				<Row onclick={() => goto('/concerns')}>
 					<span class="min-w-0 flex-1">
-						<span class="block text-[14px] font-medium text-black dark:text-white">No open concerns</span>
+						<span class="block text-[14px] font-medium mt-muted">No open concerns</span>
 						<span class="block text-[12px] mt-muted">Add a symptom or worry to follow it.</span>
 					</span>
 					<span class="text-black/20 dark:text-white/25 shrink-0">
@@ -255,7 +258,7 @@
 			<Card>
 				<Row onclick={() => goto('/doctors')}>
 					<span class="min-w-0 flex-1">
-						<span class="block text-[14px] font-medium text-black dark:text-white">No doctors yet</span>
+						<span class="block text-[14px] font-medium mt-muted">No doctors yet</span>
 						<span class="block text-[12px] mt-muted">Add the doctor or clinic you see.</span>
 					</span>
 					<span class="text-black/20 dark:text-white/25 shrink-0">
