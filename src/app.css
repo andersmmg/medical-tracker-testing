@@ -192,6 +192,18 @@ html.dark {
 	color-scheme: dark;
 }
 
+/* A button that acts like a link shows the pointer on a desktop. Disabled
+   controls keep the default cursor, so they do not look pressable. */
+button:not(:disabled),
+[role='button']:not([aria-disabled='true']) {
+	cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'] {
+	cursor: default;
+}
+
 /* Small, calm type. Konsta sets sizes; these only soften the edges. */
 .mt-muted {
 	color: #6b7378;

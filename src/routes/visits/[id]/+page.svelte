@@ -156,7 +156,7 @@
 	] as const;
 
 	function openEdit() {
-		void goto(`/visits/${id}/edit`);
+		void goto(`/visits/${id}/edit`, { replaceState: true });
 	}
 
 	onMount(() => ui.set({ title: 'Visit', back: '/visits' }));

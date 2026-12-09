@@ -69,6 +69,7 @@
 			appState.setActive(data.profileId);
 			code = '';
 			onJoined?.(data.profileId);
+			onClose?.();
 			await goto('/');
 		} catch {
 			fail('Could not join. Check your connection and try again.');

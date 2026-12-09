@@ -100,7 +100,7 @@
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
 	function openEdit() {
-		void goto(`/doctors/${id}/edit`);
+		void goto(`/doctors/${id}/edit`, { replaceState: true });
 	}
 
 	onMount(() => ui.set({ title: 'Doctor', back: '/doctors' }));

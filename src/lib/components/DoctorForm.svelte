@@ -3,6 +3,7 @@
 	import Field from '$lib/components/Field.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import { createDoctor, updateDoctor, type DoctorFields } from '$lib/data/doctors.ts';
+	import { cleanPhone, formatPhone } from '$lib/format/phone.ts';
 	import type { Doctor } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
@@ -56,7 +57,7 @@
 		form.name = doctor.name ?? '';
 		form.specialty = doctor.specialty ?? '';
 		form.organisation = doctor.organisation ?? '';
-		form.phone = doctor.phone ?? '';
+		form.phone = formatPhone(doctor.phone ?? '').value;
 		form.email = doctor.email ?? '';
 		form.address = doctor.address ?? '';
 		form.portal_url = doctor.portal_url ?? '';
@@ -99,10 +100,12 @@
 		error = null;
 		invalid = false;
 		saving = true;
+		// Store digits, with a leading + only when one was typed.
+		form.phone = cleanPhone(form.phone);
 		try {
 			if (editing && id) {
 				updateDoctor(db, id, form);
-				void goto(`/doctors/${id}`);
+				void goto(`/doctors/${id}`, { replaceState: true });
 			} else {
 				const row = createDoctor(db, profileIdAtStart, form);
 				void goto(`/doctors/${row.id}`);
@@ -155,6 +158,7 @@
 				label="Phone"
 				type="tel"
 				inputmode="tel"
+				phone
 				bind:value={form.phone}
 				placeholder="+1 555 010 2233"
 			/>

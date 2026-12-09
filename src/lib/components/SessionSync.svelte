@@ -2,8 +2,10 @@
 	import { authClient } from '$lib/auth-client.ts';
 	import { createProfile } from '$lib/profiles.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { getDb, getJazzSession, QuerySubscription } from 'jazz-tools/svelte';
+	import { onMount } from 'svelte';
 
 	const db = getDb();
 	const session = getJazzSession();
@@ -20,6 +22,24 @@
 
 	let bootstrapped = false;
 
+	// The auth session is a network call. Keep the name and email on the device
+	// so the account id and the person's name survive an offline start.
+	onMount(async () => {
+		try {
+			const { data } = await authClient.getSession();
+			const user = $session.user;
+			if (data?.user && user?.accountId) {
+				saveIdentity({
+					accountId: user.accountId,
+					name: data.user.name ?? '',
+					email: data.user.email ?? ''
+				});
+			}
+		} catch {
+			// Offline: the saved identity below is enough.
+		}
+	});
+
 	// Keep the shell in step with the live profile query.
 	$effect(() => {
 		const rows = profiles.current;
@@ -29,7 +49,7 @@
 
 	// The role on the active profile decides which controls the UI shows.
 	$effect(() => {
-		appState.accountId = accountId;
+		appState.accountId = accountId ?? readIdentity()?.accountId ?? null;
 		const id = appState.activeProfileId;
 		if (!id || !accountId) {
 			appState.role = null;

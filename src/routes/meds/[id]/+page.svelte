@@ -62,7 +62,7 @@
 	let stopReason = $state('');
 
 	function openEdit() {
-		void goto(`/meds/${id}/edit`);
+		void goto(`/meds/${id}/edit`, { replaceState: true });
 	}
 
 	function visitLabel(appointmentId: string | null): string | null {

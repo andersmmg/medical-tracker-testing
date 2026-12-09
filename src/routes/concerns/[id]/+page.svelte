@@ -106,7 +106,7 @@
 	});
 
 	function openEdit() {
-		void goto(`/concerns/${id}/edit`);
+		void goto(`/concerns/${id}/edit`, { replaceState: true });
 	}
 
 	onMount(() => ui.set({ title: 'Concern', back: '/concerns' }));

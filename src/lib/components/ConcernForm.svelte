@@ -161,7 +161,7 @@
 				updateConcern(db, id, fields);
 				const current = (tags.current ?? []).filter((tag) => tag.concern_id === id);
 				setConcernDoctors(db, profileIdAtStart, id, doctorIds, current);
-				void goto(`/concerns/${id}`);
+				void goto(`/concerns/${id}`, { replaceState: true });
 			} else {
 				const row = createConcern(db, profileIdAtStart, fields);
 				if (doctorIds.length > 0) {

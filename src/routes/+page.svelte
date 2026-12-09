@@ -273,7 +273,7 @@
 							</span>
 							{#if doctor.specialty || doctor.organisation}
 								<span class="block text-[12px] mt-muted truncate">
-									{doctor.specialty ?? doctor.organisation}
+									{[doctor.specialty, doctor.organisation].filter(Boolean).join(' · ')}
 								</span>
 							{/if}
 						</span>

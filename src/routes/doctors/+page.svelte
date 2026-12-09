@@ -68,8 +68,10 @@
 						<span class="block text-[15px] font-medium text-black dark:text-white truncate">
 							{doctor.name}
 						</span>
-						{#if doctor.specialty}
-							<span class="block text-[12px] mt-muted truncate">{doctor.specialty}</span>
+						{#if doctor.specialty || doctor.organisation}
+							<span class="block text-[12px] mt-muted truncate">
+								{[doctor.specialty, doctor.organisation].filter(Boolean).join(' · ')}
+							</span>
 						{/if}
 					</span>
 					<span class="text-black/20 dark:text-white/25 shrink-0">

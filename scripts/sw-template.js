@@ -56,13 +56,19 @@ self.addEventListener('fetch', (event) => {
 	if (request.mode === 'navigate') {
 		event.respondWith(
 			fetch(request)
-				.then((response) => {
+				.then(async (response) => {
 					// Keep only the root page as the shell: its asset paths are absolute,
 					// so one cached page opens any route offline.
 					const type = response.headers.get('content-type') ?? '';
 					if (response.ok && type.includes('text/html') && url.pathname === '/') {
 						const copy = response.clone();
 						void caches.open(CACHE).then((cache) => cache.put(SHELL, copy));
+					}
+					// A 5xx can be a proxy or a deploying server, not a missing page.
+					// The cached shell still opens the app, so use it.
+					if (!response.ok && response.status >= 500) {
+						const cached = await caches.match(SHELL);
+						if (cached) return cached;
 					}
 					return response;
 				})

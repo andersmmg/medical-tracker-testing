@@ -4,6 +4,7 @@
 	import Saved from '$lib/components/Saved.svelte';
 	import { createProfile, PROFILE_COLOURS } from '$lib/profiles.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { forgetIdentity, readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, getJazzSession } from 'jazz-tools/svelte';
 	import { Button, Sheet } from 'konsta/svelte';
@@ -26,11 +27,20 @@
 	let signingOut = $state(false);
 	let accountEmail = $state<string | null>(null);
 
-	const accountId = $derived($session.user?.accountId ?? null);
+	const storedIdentity = readIdentity();
+	const accountId = $derived($session.user?.accountId ?? storedIdentity?.accountId ?? null);
 
 	onMount(async () => {
-		const { data } = await authClient.getSession();
-		accountEmail = data?.user?.email ?? null;
+		try {
+			const { data } = await authClient.getSession();
+			accountEmail = data?.user?.email ?? storedIdentity?.email ?? null;
+			if (data?.user && accountId) {
+				saveIdentity({ accountId, name: data.user.name ?? '', email: data.user.email ?? '' });
+			}
+		} catch {
+			// Offline: show the saved address instead.
+			accountEmail = storedIdentity?.email ?? null;
+		}
 	});
 
 	function close() {
@@ -100,6 +110,7 @@
 			await authClient.signOut();
 		} finally {
 			appState.reset();
+			forgetIdentity();
 			await session.refresh().catch(() => {});
 			signingOut = false;
 			close();
@@ -158,11 +169,18 @@
 							<span class="block text-[16px] font-medium text-black dark:text-white truncate">
 								{profile.name}
 							</span>
-							<span class="block text-[12px] mt-muted">
-								{profile.is_self ? 'Your chart' : 'Tracked profile'}
-							</span>
+													<span class="block text-[12px] mt-muted">
+							{profile.owner_account_id === accountId ? 'Your chart' : 'Shared with you'}
 						</span>
-												{#if appState.activeProfileId === profile.id}
+					</span>
+					{#if profile.owner_account_id !== accountId}
+						<span
+							class="shrink-0 rounded-full bg-black/[0.05] dark:bg-white/[0.08] px-2 py-0.5 text-[11px] font-medium text-black/55 dark:text-white/60"
+						>
+							Shared
+						</span>
+					{/if}
+					{#if appState.activeProfileId === profile.id}
 							<span class="text-accent">
 								<Icon name="check" size={20} />
 							</span>

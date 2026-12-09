@@ -102,7 +102,9 @@
 			} else {
 				createCategory(db, profileIdAtStart, { name, colour, sort_order: nextOrder });
 			}
-			void goto(backPath);
+			// From the edit form, go back to the list without a new entry, so back
+			// does not open the edit form again.
+			void goto(backPath, { replaceState: editing });
 		} catch (cause) {
 			console.error('Could not save the category', cause);
 			error = 'Could not save. Try again.';
@@ -116,7 +118,7 @@
 		deleting = true;
 		try {
 			deleteCategory(db, id);
-			void goto(backPath);
+			void goto(backPath, { replaceState: true });
 		} catch (cause) {
 			console.error('Could not delete the category', cause);
 			error = 'Could not delete. Try again.';

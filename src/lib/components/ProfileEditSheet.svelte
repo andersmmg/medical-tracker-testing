@@ -52,7 +52,9 @@
 		error = '';
 		saved = 'saving';
 		try {
-			await db.update(app.profiles, profile.id, { name: clean, colour }).wait({ tier: 'global' });
+			// Save locally and let it sync. Waiting for the server would hang with
+			// no network, and the name is already on the device.
+			await db.update(app.profiles, profile.id, { name: clean, colour });
 			saved = 'saved';
 			setTimeout(() => {
 				if (saved === 'saved') ui.closeEdit();

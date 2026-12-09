@@ -173,7 +173,8 @@
 		try {
 			if (editing && id) {
 				updateAppointment(db, id, fields);
-				void goto(`/visits/${id}`);
+				// Replace the edit entry, so back leaves the record instead of re-entering the form.
+				void goto(`/visits/${id}`, { replaceState: true });
 			} else {
 				const row = createAppointment(db, profileIdAtStart, fields);
 				void goto(`/visits/${row.id}`);

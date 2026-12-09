@@ -169,7 +169,7 @@
 		try {
 			if (editing && id) {
 				updateMedication(db, id, fields);
-				void goto(`/meds/${id}`);
+				void goto(`/meds/${id}`, { replaceState: true });
 			} else {
 				const row = createMedication(db, profileIdAtStart, fields);
 				void goto(`/meds/${row.id}`);

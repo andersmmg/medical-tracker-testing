@@ -9,10 +9,12 @@
 
 	let { children }: { children: Snippet } = $props();
 
-	// Thin client first, local-first (offline) in the background after first paint.
+	// Local-first at boot: the saved store opens with no network, so a cold
+	// offline start still has every record. Nothing here waits on the server.
 	const config: JazzClientConfig = {
 		serverUrl: '/jazz',
-		client: () => import('jazz-tools/local-first')
+		client: () => import('jazz-tools/local-first'),
+		localFirst: 'now'
 	};
 
 	// The worker and the update check start after the first paint, so neither
