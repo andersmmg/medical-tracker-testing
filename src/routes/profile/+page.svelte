@@ -1,10 +1,13 @@
 <script lang="ts">
+	import { authClient } from '$lib/auth-client.ts';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import { app } from '$lib/jazz.generated.ts';
 	import { formatShareCode, newShareCode } from '$lib/profiles.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { getDb, getJazzSession, QuerySubscription } from 'jazz-tools/svelte';
+	import { Sheet } from 'konsta/svelte';
+	import { onMount } from 'svelte';
 
 	const db = getDb();
 	const session = getJazzSession();
@@ -16,16 +19,47 @@
 	);
 
 	const active = $derived(appState.activeProfile);
-	const isOwner = $derived(
-		!!active && active.owner_account_id === $session.user?.accountId
-	);
+	const isOwner = $derived(appState.isOwner);
+	const accountId = $derived($session.user?.accountId ?? null);
 
+	let me = $state<{ name: string; email: string }>({ name: '', email: '' });
 	let codeState = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 	let copied = $state(false);
+	let roleBusy = $state<string | null>(null);
+	let removing = $state<{ id: string; name: string } | null>(null);
+	let removeBusy = $state(false);
+	let actionError = $state('');
+
+	onMount(async () => {
+		const { data } = await authClient.getSession();
+		me = { name: data?.user?.name ?? '', email: data?.user?.email ?? '' };
+	});
+
+	// The owner's row first, then everyone else by the name they joined with.
+	const rows = $derived(
+		[...(members.current ?? [])].sort((a, b) => {
+			if (a.role !== b.role) return a.role === 'owner' ? -1 : b.role === 'owner' ? 1 : 0;
+			return (a.member_name ?? '').localeCompare(b.member_name ?? '');
+		})
+	);
+
+	function displayName(member: { member_account_id: string; member_name?: string | null }): string {
+		if (member.member_account_id === accountId) return me.name || 'You';
+		return member.member_name?.trim() || 'Member';
+	}
+
+	function displayEmail(member: {
+		member_account_id: string;
+		member_email?: string | null;
+	}): string {
+		if (member.member_account_id === accountId) return me.email;
+		return member.member_email?.trim() || '';
+	}
 
 	async function regenerate() {
 		if (!active || !isOwner || codeState === 'saving') return;
 		codeState = 'saving';
+		actionError = '';
 		try {
 			await db
 				.update(app.profiles, active.id, { share_code: newShareCode() })
@@ -48,9 +82,31 @@
 		}
 	}
 
-	function memberName(accountId: string) {
-		if (accountId === $session.user?.accountId) return 'You';
-		return `Member ${accountId.slice(-4)}`;
+	async function setRole(memberId: string, role: 'editor' | 'viewer') {
+		if (!isOwner || roleBusy) return;
+		roleBusy = memberId;
+		actionError = '';
+		try {
+			await db.update(app.profileMembers, memberId, { role }).wait({ tier: 'global' });
+		} catch {
+			actionError = 'Could not change that role. Try again.';
+		} finally {
+			roleBusy = null;
+		}
+	}
+
+	async function confirmRemove() {
+		if (!removing || removeBusy) return;
+		removeBusy = true;
+		actionError = '';
+		try {
+			await db.delete(app.profileMembers, removing.id).wait({ tier: 'global' });
+			removing = null;
+		} catch {
+			actionError = 'Could not remove that member. Try again.';
+		} finally {
+			removeBusy = false;
+		}
 	}
 </script>
 
@@ -72,33 +128,33 @@
 			</div>
 		</section>
 
-		<section
-			class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
-		>
-			<div class="flex items-center justify-between">
-				<div class="flex items-center gap-2 text-black/50 dark:text-white/60">
-					<Icon name="key" size={18} />
-					<h2 class="text-[13px] font-medium">Share code</h2>
+		{#if isOwner}
+			<section
+				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
+			>
+				<div class="flex items-center justify-between">
+					<div class="flex items-center gap-2 text-black/50 dark:text-white/60">
+						<Icon name="key" size={18} />
+						<h2 class="text-[13px] font-medium">Share code</h2>
+					</div>
+					<Saved state={codeState} />
 				</div>
-				<Saved state={codeState} />
-			</div>
 
-			<p class="mt-4 text-[24px] font-semibold mt-code text-black dark:text-white select-all">
-				{formatShareCode(active.share_code)}
-			</p>
-			<p class="mt-1 text-[12px] mt-muted">
-				Someone you trust can use this code to join the profile.
-			</p>
+				<p class="mt-4 text-[24px] font-semibold mt-code text-black dark:text-white select-all">
+					{formatShareCode(active.share_code)}
+				</p>
+				<p class="mt-1 text-[12px] mt-muted">
+					Someone you trust can use this code to join the profile. They start as a viewer.
+				</p>
 
-			<div class="mt-4 flex gap-2">
-				<button
-					class="flex-1 h-10 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-medium text-black dark:text-white flex items-center justify-center gap-1.5"
-					onclick={copyCode}
-				>
-					<Icon name="copy" size={16} />
-					{copied ? 'Copied' : 'Copy'}
-				</button>
-				{#if isOwner}
+				<div class="mt-4 flex gap-2">
+					<button
+						class="flex-1 h-10 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-medium text-black dark:text-white flex items-center justify-center gap-1.5"
+						onclick={copyCode}
+					>
+						<Icon name="copy" size={16} />
+						{copied ? 'Copied' : 'Copy'}
+					</button>
 					<button
 						class="flex-1 h-10 rounded-xl bg-[#2f7d75] text-white text-[14px] font-medium flex items-center justify-center gap-1.5 disabled:opacity-60"
 						onclick={regenerate}
@@ -107,55 +163,90 @@
 						<Icon name="refresh" size={16} />
 						New code
 					</button>
-				{/if}
-			</div>
-
-			{#if isOwner}
-				<p class="mt-3 text-[11px] mt-muted">
-					A new code replaces the old one at once. The old code stops working.
-				</p>
-			{:else}
-				<p class="mt-3 text-[11px] mt-muted">Only the owner can make a new code.</p>
-			{/if}
-		</section>
-
-		<section
-			class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden"
-		>
-			<div class="flex items-center gap-2 px-5 pt-4 pb-2 text-black/50 dark:text-white/60">
-				<Icon name="users" size={18} />
-				<h2 class="text-[13px] font-medium">Members</h2>
-				<span class="ml-auto text-[12px] mt-muted">
-					{members.current?.length ?? 0}
-				</span>
-			</div>
-
-			{#each members.current ?? [] as member (member.id)}
-				<div class="flex items-center gap-3 px-5 py-3 border-t border-black/[0.05] dark:border-white/[0.07]">
-					<span
-						class="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.09] flex items-center justify-center text-[11px] font-semibold text-black/50 dark:text-white/70 uppercase"
-					>
-						{member.role.slice(0, 1)}
-					</span>
-					<div class="min-w-0 flex-1">
-						<p class="text-[14px] font-medium text-black dark:text-white truncate">
-							{memberName(member.member_account_id)}
-						</p>
-						<p class="text-[11px] mt-muted capitalize">{member.role}</p>
-					</div>
-					{#if member.role === 'owner'}
-						<span class="text-[#2f7d75] dark:text-[#7fbdb4]"><Icon name="shield" size={17} /></span>
-					{/if}
 				</div>
-			{:else}
-				<p class="px-5 pb-4 text-[13px] mt-muted">No members yet.</p>
-			{/each}
-		</section>
 
-		<p class="px-2 text-[11px] mt-muted leading-relaxed">
-			Joining a profile with a code comes in a later version. For now a new profile starts with
-			you as its owner.
-		</p>
+				<p class="mt-3 text-[11px] mt-muted">
+					A new code replaces the old one at once. Anyone with the old code loses it.
+				</p>
+			</section>
+
+			<section
+				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden"
+			>
+				<div class="flex items-center gap-2 px-5 pt-4 pb-2 text-black/50 dark:text-white/60">
+					<Icon name="users" size={18} />
+					<h2 class="text-[13px] font-medium">Members</h2>
+					<span class="ml-auto text-[12px] mt-muted">{rows.length}</span>
+				</div>
+
+				{#each rows as member (member.id)}
+					{@const name = displayName(member)}
+					{@const email = displayEmail(member)}
+					<div class="border-t border-black/[0.05] dark:border-white/[0.07] px-5 py-3">
+						<div class="flex items-center gap-3">
+							<span
+								class="w-8 h-8 rounded-full bg-black/[0.05] dark:bg-white/[0.09] flex items-center justify-center text-[12px] font-semibold text-black/50 dark:text-white/70 uppercase shrink-0"
+							>
+								{name.slice(0, 1)}
+							</span>
+							<div class="min-w-0 flex-1">
+								<p class="text-[14px] font-medium text-black dark:text-white truncate">{name}</p>
+								{#if email}
+									<p class="text-[12px] mt-muted truncate">{email}</p>
+								{/if}
+							</div>
+							{#if member.role === 'owner'}
+								<span class="text-[12px] font-medium text-black/50 dark:text-white/55">Owns</span>
+							{/if}
+						</div>
+
+						{#if member.role !== 'owner'}
+							<div class="mt-3 flex items-center gap-2">
+								<div
+									class="flex flex-1 overflow-hidden rounded-full bg-black/[0.04] dark:bg-white/[0.08] p-0.5"
+								>
+									{#each ['editor', 'viewer'] as const as role (role)}
+										<button
+											class="flex-1 h-8 rounded-full text-[13px] font-medium capitalize transition-colors {member.role ===
+											role
+												? 'bg-white text-black shadow-sm dark:bg-white/[0.16] dark:text-white'
+												: 'text-black/55 dark:text-white/60'} disabled:opacity-50"
+											onclick={() => setRole(member.id, role as 'editor' | 'viewer')}
+											disabled={roleBusy === member.id}
+											aria-pressed={member.role === role}
+										>
+											{role}
+										</button>
+									{/each}
+								</div>
+								<button
+									class="h-8 px-2 text-[13px] font-medium text-[#c2564b] disabled:opacity-50"
+									onclick={() => (removing = { id: member.id, name })}
+								>
+									Remove
+								</button>
+							</div>
+						{/if}
+					</div>
+				{:else}
+					<p class="px-5 pb-4 text-[13px] mt-muted">No members yet.</p>
+				{/each}
+
+				{#if actionError}
+					<p class="px-5 pb-3 text-[12px] text-[#c2564b]" role="alert">{actionError}</p>
+				{/if}
+			</section>
+		{:else}
+			<section
+				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
+			>
+				<div class="flex items-center gap-2 text-black/50 dark:text-white/60">
+					<Icon name="users" size={18} />
+					<h2 class="text-[13px] font-medium">Sharing</h2>
+				</div>
+				<p class="mt-2 text-[13px] mt-muted">The owner decides who can see this profile.</p>
+			</section>
+		{/if}
 	{:else}
 		<div class="px-2 py-10 text-center">
 			<p class="text-[15px] font-medium text-black dark:text-white">No profile selected</p>
@@ -163,3 +254,45 @@
 		</div>
 	{/if}
 </div>
+
+{#if isOwner}
+	<Sheet
+		opened={removing !== null}
+		onBackdropClick={() => {
+			if (!removeBusy) removing = null;
+		}}
+		class="pb-safe"
+	>
+		{#if removing}
+			<div class="pt-2.5 pb-1 flex justify-center">
+				<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
+			</div>
+
+			<div class="px-5 pt-2 pb-1">
+				<h2 class="text-[17px] font-semibold text-black dark:text-white">
+					Remove {removing.name}?
+				</h2>
+				<p class="mt-2 text-[13px] mt-muted">
+					{removing.name} loses access to this profile at once, on every device.
+				</p>
+			</div>
+
+			<div class="px-4 pb-6 pt-4">
+				<button
+					class="w-full h-12 rounded-xl bg-[#c2564b] text-white text-[15px] font-semibold disabled:opacity-60"
+					onclick={confirmRemove}
+					disabled={removeBusy}
+				>
+					{removeBusy ? 'Removing…' : 'Remove member'}
+				</button>
+				<button
+					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white"
+					onclick={() => (removing = null)}
+					disabled={removeBusy}
+				>
+					Keep {removing.name}
+				</button>
+			</div>
+		{/if}
+	</Sheet>
+{/if}

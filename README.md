@@ -68,9 +68,22 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   remembers it in `localStorage` across reloads. "New" creates another profile (name + colour).
 - **Off-profile bar**: when the active profile is not the account's own chart, a coloured bar with
   the profile name shows under the header, so a record cannot land in the wrong chart by accident.
-- **Profile settings** (`/profile`, also from the switcher): shows the 8-character share code,
-  copies it, and a **New code** button replaces it in the database at once. Members and roles
-  (owner / editor / viewer) are listed. Only the owner can make a new code.
+- **Roles**: owner and editor add and change records; a viewer reads only, with no add button and
+  no edit or delete controls. The database enforces the same rules, so a viewer cannot write even
+  with a hand-made request. Removing a member ends their read access at once, on their device too,
+  and their app falls back to its own chart without a reload.
+- **Profile settings** (`/profile`, also from the switcher): the owner sees the 8-character share
+  code, a **Copy** button and a **New code** button, plus the member list. A new code replaces the
+  old one at once, and the sheet says anyone with the old code loses it. Members are listed with
+  the name and email they signed up with and their role; the owner's row says **Owns**. The owner
+  moves another member between editor and viewer, or removes them in a two-tap sheet that names
+  them. No one can change their own role or remove themselves, and an editor never sees this
+  section. A member sees only "The owner decides who can see this profile."
+- **Joining a profile**: **Join a profile** sits in the profile switcher, and on Home while the
+  account has only its own chart. One field takes the code; case, spaces and dashes do not matter.
+  The join runs as a short wait, then the profile appears in the switcher and opens as a viewer.
+  A wrong code says so in one sentence, and the account's own code says that instead. The server
+  checks the code, so a code is never shown or resolved for anyone outside the profile.
 - **The bar**: Home, Visits, the add button in the centre, Meds and Concerns. The add button offers
   a new visit, a new doctor, a new medication or a new concern.
 - **Doctors** stay off the bar (`/doctors`) and open from the doctors section on Home, the add

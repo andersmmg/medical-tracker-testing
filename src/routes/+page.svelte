@@ -5,6 +5,7 @@
 	import { currentSeverity, isOpen, lastActivity, severityWord } from '$lib/concerns.ts';
 	import { viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
 
@@ -256,6 +257,26 @@
 			</div>
 		{/if}
 	</div>
+
+	{#if appState.profiles.length === 1}
+		<button
+			class="w-full {CARD_CLASS} p-4 text-left flex items-center gap-3 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
+			onclick={() => ui.openJoin()}
+		>
+			<span
+				class="w-9 h-9 rounded-full shrink-0 bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center"
+			>
+				<Icon name="users" size={18} />
+			</span>
+			<span class="min-w-0 flex-1">
+				<span class="block text-[14px] font-medium text-black dark:text-white">Join a profile</span>
+				<span class="block text-[12px] mt-muted">Have a code from someone? Use it here.</span>
+			</span>
+			<span class="text-black/20 dark:text-white/25 shrink-0">
+				<Icon name="chevron-right" size={17} />
+			</span>
+		</button>
+	{/if}
 
 	{#if !appState.canEdit && appointments.current && (appointments.current.length > 0 || activeDoctors.length > 0)}
 		<p class="px-4 text-center text-[12px] mt-muted lg:col-span-2">

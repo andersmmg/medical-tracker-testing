@@ -4,6 +4,7 @@
 	import Saved from '$lib/components/Saved.svelte';
 	import { createProfile, PROFILE_COLOURS } from '$lib/profiles.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, getJazzSession } from 'jazz-tools/svelte';
 	import { Button, Sheet } from 'konsta/svelte';
 	import { onMount } from 'svelte';
@@ -49,6 +50,11 @@
 		name = '';
 		error = null;
 		saved = 'idle';
+	}
+
+	function startJoin() {
+		close();
+		ui.openJoin();
 	}
 
 	async function createNewProfile(event: SubmitEvent) {
@@ -181,6 +187,19 @@
 					<Icon name="plus" size={18} />
 				</span>
 				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">New profile</span>
+				<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" /></span>
+			</button>
+
+			<button
+				class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
+				onclick={startJoin}
+			>
+				<span
+					class="w-8 h-8 rounded-full bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center"
+				>
+					<Icon name="users" size={18} />
+				</span>
+				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">Join a profile</span>
 				<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" /></span>
 			</button>
 

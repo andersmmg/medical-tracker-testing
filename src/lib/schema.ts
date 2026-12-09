@@ -43,7 +43,10 @@ export const schema = s.defineSchema({
 				profile_id: s.uuid(),
 				/** The Jazz account id of the member. */
 				member_account_id: s.uuid(),
-				role: s.enum('owner', 'editor', 'viewer')
+				role: s.enum('owner', 'editor', 'viewer'),
+				/** The name the member signed up with, kept when they join. */
+				member_name: s.string().optional(),
+				member_email: s.string().optional()
 			},
 			{
 				profile: s.rel('profiles', 'profile_id')

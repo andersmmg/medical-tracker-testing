@@ -1,0 +1,1141 @@
+{
+  "appointments": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "doctor_id",
+        "nullable": false,
+        "references": "doctors"
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "starts_at",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Integer"
+        },
+        "name": "duration_minutes",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Enum",
+          "variants": [
+            "in_person",
+            "video",
+            "phone"
+          ]
+        },
+        "name": "kind",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "reason",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Enum",
+          "variants": [
+            "upcoming",
+            "done",
+            "cancelled",
+            "no_show"
+          ]
+        },
+        "name": "status",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "notes",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "follow_up_on",
+        "nullable": true
+      }
+    ],
+    "composite_indexes": [
+      [
+        "profile_id",
+        "starts_at"
+      ]
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      },
+      "doctor": {
+        "kind": "forward",
+        "table": "doctors",
+        "column": "doctor_id"
+      }
+    }
+  },
+  "better_auth_account": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "accountId",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "providerId",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "userId",
+        "nullable": false,
+        "references": "better_auth_user"
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "accessToken",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "refreshToken",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "idToken",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "accessTokenExpiresAt",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "refreshTokenExpiresAt",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "scope",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "password",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "createdAt",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "updatedAt",
+        "nullable": false
+      }
+    ],
+    "relations": {
+      "userIdRelation": {
+        "kind": "forward",
+        "table": "better_auth_user",
+        "column": "userId"
+      }
+    }
+  },
+  "better_auth_session": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "expiresAt",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "token",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "createdAt",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "updatedAt",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "ipAddress",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "userAgent",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "userId",
+        "nullable": false,
+        "references": "better_auth_user"
+      }
+    ],
+    "relations": {
+      "userIdRelation": {
+        "kind": "forward",
+        "table": "better_auth_user",
+        "column": "userId"
+      }
+    }
+  },
+  "better_auth_user": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "name",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "email",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Boolean"
+        },
+        "name": "emailVerified",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "image",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "createdAt",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "updatedAt",
+        "nullable": false
+      }
+    ]
+  },
+  "better_auth_verification": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "identifier",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "value",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "expiresAt",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "createdAt",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "updatedAt",
+        "nullable": false
+      }
+    ]
+  },
+  "concernCategories": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "name",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "colour",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Integer"
+        },
+        "name": "sort_order",
+        "nullable": false
+      }
+    ],
+    "composite_indexes": [
+      [
+        "profile_id",
+        "sort_order"
+      ]
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      }
+    }
+  },
+  "concernDoctors": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "concern_id",
+        "nullable": false,
+        "references": "concerns"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "doctor_id",
+        "nullable": false,
+        "references": "doctors"
+      }
+    ],
+    "composite_indexes": [
+      [
+        "profile_id",
+        "doctor_id"
+      ]
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      },
+      "concern": {
+        "kind": "forward",
+        "table": "concerns",
+        "column": "concern_id"
+      },
+      "doctor": {
+        "kind": "forward",
+        "table": "doctors",
+        "column": "doctor_id"
+      }
+    }
+  },
+  "concernEntries": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "concern_id",
+        "nullable": false,
+        "references": "concerns"
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "occurred_on",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Boolean"
+        },
+        "default": {
+          "type": "Boolean",
+          "value": false
+        },
+        "name": "no_date",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Integer"
+        },
+        "name": "severity",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "note",
+        "nullable": true
+      }
+    ],
+    "composite_indexes": [
+      [
+        "profile_id",
+        "occurred_on"
+      ]
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      },
+      "concern": {
+        "kind": "forward",
+        "table": "concerns",
+        "column": "concern_id"
+      }
+    }
+  },
+  "concerns": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "title",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "category_id",
+        "nullable": false,
+        "references": "concernCategories"
+      },
+      {
+        "column_type": {
+          "type": "Integer"
+        },
+        "name": "severity",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Enum",
+          "variants": [
+            "active",
+            "watching",
+            "resolved"
+          ]
+        },
+        "name": "status",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "started_on",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "notes",
+        "nullable": true
+      }
+    ],
+    "composite_indexes": [
+      [
+        "profile_id",
+        "status"
+      ]
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      },
+      "category": {
+        "kind": "forward",
+        "table": "concernCategories",
+        "column": "category_id"
+      }
+    }
+  },
+  "doctors": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "name",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "specialty",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "organisation",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "phone",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "email",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "address",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "portal_url",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "notes",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Boolean"
+        },
+        "default": {
+          "type": "Boolean",
+          "value": false
+        },
+        "name": "archived",
+        "nullable": false
+      }
+    ],
+    "composite_indexes": [
+      [
+        "profile_id",
+        "name"
+      ]
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      }
+    }
+  },
+  "medicationChanges": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "medication_id",
+        "nullable": false,
+        "references": "medications"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "appointment_id",
+        "nullable": true,
+        "references": "appointments"
+      },
+      {
+        "column_type": {
+          "type": "Enum",
+          "variants": [
+            "started",
+            "stopped",
+            "dose_changed",
+            "refilled",
+            "discussed",
+            "side_effect"
+          ]
+        },
+        "name": "kind",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "change_text",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "note",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "occurred_on",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Boolean"
+        },
+        "default": {
+          "type": "Boolean",
+          "value": false
+        },
+        "name": "no_date",
+        "nullable": false
+      }
+    ],
+    "composite_indexes": [
+      [
+        "profile_id",
+        "occurred_on"
+      ]
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      },
+      "medication": {
+        "kind": "forward",
+        "table": "medications",
+        "column": "medication_id"
+      },
+      "appointment": {
+        "kind": "forward",
+        "table": "appointments",
+        "column": "appointment_id"
+      }
+    }
+  },
+  "medications": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "name",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "strength",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Enum",
+          "variants": [
+            "tablet",
+            "capsule",
+            "liquid",
+            "inhaler",
+            "patch",
+            "injection",
+            "other"
+          ]
+        },
+        "name": "form",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "dosage",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "frequency",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "start_date",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Timestamp"
+        },
+        "name": "end_date",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "prescriber_id",
+        "nullable": true,
+        "references": "doctors"
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "pharmacy",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Integer"
+        },
+        "name": "refills_left",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Enum",
+          "variants": [
+            "active",
+            "paused",
+            "stopped"
+          ]
+        },
+        "name": "status",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "stop_reason",
+        "nullable": true
+      }
+    ],
+    "composite_indexes": [
+      [
+        "profile_id",
+        "name"
+      ]
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      },
+      "prescriber": {
+        "kind": "forward",
+        "table": "doctors",
+        "column": "prescriber_id"
+      }
+    }
+  },
+  "profileMembers": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "member_account_id",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Enum",
+          "variants": [
+            "owner",
+            "editor",
+            "viewer"
+          ]
+        },
+        "name": "role",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "member_name",
+        "nullable": true
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "member_email",
+        "nullable": true
+      }
+    ],
+    "indexed_columns": [
+      "member_account_id"
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      }
+    }
+  },
+  "profiles": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "name",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "colour",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Text"
+        },
+        "name": "share_code",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Boolean"
+        },
+        "default": {
+          "type": "Boolean",
+          "value": false
+        },
+        "name": "is_self",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "owner_account_id",
+        "nullable": false
+      }
+    ],
+    "indexed_columns": [
+      "owner_account_id",
+      "share_code"
+    ],
+    "relations": {
+      "members": {
+        "kind": "reverse",
+        "table": "profileMembers",
+        "relation": "profile"
+      }
+    }
+  },
+  "visitConcerns": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "concern_id",
+        "nullable": false,
+        "references": "concerns"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "appointment_id",
+        "nullable": false,
+        "references": "appointments"
+      }
+    ],
+    "composite_indexes": [
+      [
+        "profile_id",
+        "appointment_id"
+      ]
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      },
+      "concern": {
+        "kind": "forward",
+        "table": "concerns",
+        "column": "concern_id"
+      },
+      "appointment": {
+        "kind": "forward",
+        "table": "appointments",
+        "column": "appointment_id"
+      }
+    }
+  },
+  "visitItems": {
+    "columns": [
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "profile_id",
+        "nullable": false,
+        "references": "profiles"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "appointment_id",
+        "nullable": false,
+        "references": "appointments"
+      },
+      {
+        "column_type": {
+          "type": "Enum",
+          "variants": [
+            "concern",
+            "medication"
+          ]
+        },
+        "name": "kind",
+        "nullable": false
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "concern_id",
+        "nullable": true,
+        "references": "concerns"
+      },
+      {
+        "column_type": {
+          "type": "Uuid"
+        },
+        "name": "medication_id",
+        "nullable": true,
+        "references": "medications"
+      }
+    ],
+    "composite_indexes": [
+      [
+        "profile_id",
+        "appointment_id"
+      ]
+    ],
+    "relations": {
+      "profile": {
+        "kind": "forward",
+        "table": "profiles",
+        "column": "profile_id"
+      },
+      "appointment": {
+        "kind": "forward",
+        "table": "appointments",
+        "column": "appointment_id"
+      },
+      "concern": {
+        "kind": "forward",
+        "table": "concerns",
+        "column": "concern_id"
+      },
+      "medication": {
+        "kind": "forward",
+        "table": "medications",
+        "column": "medication_id"
+      }
+    }
+  }
+}

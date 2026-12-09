@@ -6,6 +6,7 @@
 	import AddSheet from './AddSheet.svelte';
 	import AppHeader from './AppHeader.svelte';
 	import Icon from './Icon.svelte';
+	import JoinSheet from './JoinSheet.svelte';
 	import ProfileSwitcher from './ProfileSwitcher.svelte';
 	import SearchResults from './SearchResults.svelte';
 	import SessionSync from './SessionSync.svelte';
@@ -203,6 +204,9 @@
 		<SearchResults query={searchQuery} onPick={endSearch} />
 	{/if}
 
-	<AddSheet bind:open={addOpen} onNewProfile={openNewProfile} />
+	{#if appState.canEdit}
+		<AddSheet bind:open={addOpen} onNewProfile={openNewProfile} />
+	{/if}
 	<ProfileSwitcher bind:open={switcherOpen} bind:view={switcherView} />
+	<JoinSheet open={ui.joinOpen} onClose={() => ui.closeJoin()} />
 </App>

@@ -18,7 +18,17 @@ export type NavConfig = {
  */
 class UiState {
 	nav = $state<NavConfig | null>(null);
+	/** The join sheet opens from the switcher or from Home. */
+	joinOpen = $state(false);
 	#token = 0;
+
+	openJoin() {
+		this.joinOpen = true;
+	}
+
+	closeJoin() {
+		this.joinOpen = false;
+	}
 
 	set(nav: NavConfig): () => void {
 		const token = ++this.#token;
