@@ -50,6 +50,16 @@
 			? app.concernDoctors.where({ profile_id: appState.activeProfileId })
 			: undefined
 	);
+	const appointments = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.appointments.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const discussedRows = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.visitConcerns.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
 
 	const concern = $derived(concerns.current?.find((row) => row.id === id) ?? null);
 	const category = $derived(
@@ -69,6 +79,22 @@
 			.filter((doctor) => doctor !== undefined)
 	);
 	const firstEntry = $derived(story.length > 0 ? story[story.length - 1] : null);
+	/** Visits where this concern came up, newest first. */
+	const discussedVisits = $derived.by(() => {
+		const ids = new Set(
+			(discussedRows.current ?? [])
+				.filter((row) => row.concern_id === id)
+				.map((row) => row.appointment_id)
+		);
+		return (appointments.current ?? [])
+			.filter((visit) => ids.has(visit.id))
+			.slice()
+			.sort((a, b) => b.starts_at.getTime() - a.starts_at.getTime());
+	});
+
+	function visitDoctor(doctorId: string): string {
+		return doctors.current?.find((doctor) => doctor.id === doctorId)?.name ?? 'Doctor';
+	}
 
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
@@ -254,6 +280,31 @@
 				</div>
 			{/if}
 		</div>
+
+		{#if discussedVisits.length > 0}
+			<div>
+				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Discussed at
+				</p>
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					{#each discussedVisits as visit (visit.id)}
+						<a href="/visits/{visit.id}" class={ROW_CLASS}>
+							<span class="min-w-0 flex-1">
+								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
+									{formatDate(visit.starts_at)} · {visit.reason}
+								</span>
+								<span class="block text-[12px] mt-muted truncate">
+									{visitDoctor(visit.doctor_id)}
+								</span>
+							</span>
+							<span class="text-black/20 dark:text-white/25 shrink-0">
+								<Icon name="chevron-right" size={17} />
+							</span>
+						</a>
+					{/each}
+				</div>
+			</div>
+		{/if}
 
 		{#if appState.canEdit}
 			<a

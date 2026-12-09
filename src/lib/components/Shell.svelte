@@ -7,6 +7,7 @@
 	import AppHeader from './AppHeader.svelte';
 	import Icon from './Icon.svelte';
 	import ProfileSwitcher from './ProfileSwitcher.svelte';
+	import SearchBar from './SearchBar.svelte';
 	import SessionSync from './SessionSync.svelte';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -99,6 +100,11 @@
 		<main class={nav?.hideTabs ? '' : 'pb-[calc(var(--tabbar-h)+var(--safe-b)+var(--page-bottom))]'}>
 			<div class="mx-auto w-full max-w-2xl pt-[var(--page-top)] lg:max-w-3xl">
 				<SessionSync />
+				{#if !nav?.hideTabs && !nav?.back}
+					<div class="px-4 pb-3">
+						<SearchBar />
+					</div>
+				{/if}
 				{@render children()}
 			</div>
 		</main>
@@ -126,14 +132,16 @@
 				{/each}
 
 				<div class="relative flex justify-center">
-					<button
-						class="absolute -top-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#2f7d75] text-white shadow-[0_6px_16px_rgba(24,40,38,0.28)] transition-transform active:scale-95"
-						onclick={() => (addOpen = true)}
-						aria-label="Add"
-						aria-haspopup="dialog"
-					>
-						<Icon name="plus" size={26} />
-					</button>
+					{#if appState.canEdit}
+						<button
+							class="absolute -top-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#2f7d75] text-white shadow-[0_6px_16px_rgba(24,40,38,0.28)] transition-transform active:scale-95"
+							onclick={() => (addOpen = true)}
+							aria-label="Add"
+							aria-haspopup="dialog"
+						>
+							<Icon name="plus" size={26} />
+						</button>
+					{/if}
 				</div>
 
 				{#each rightTabs as tab (tab.href)}

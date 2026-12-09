@@ -33,18 +33,32 @@
 			? app.concernEntries.where({ profile_id: appState.activeProfileId })
 			: undefined
 	);
+	const visitItems = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.visitItems.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
 
 	const upcoming = $derived(
 		(appointments.current ?? [])
 			.filter((visit) => visit.status === 'upcoming')
+			.slice()
 			.sort((a, b) => a.starts_at.getTime() - b.starts_at.getTime())
 	);
 	const next = $derived(upcoming[0] ?? null);
-	const doctorCount = $derived((doctors.current ?? []).filter((d) => !d.archived).length);
-	const doctorName = $derived(
-		next ? (doctors.current?.find((d) => d.id === next.doctor_id)?.name ?? 'Doctor') : ''
+	const nextDoctor = $derived(
+		next ? ((doctors.current ?? []).find((row) => row.id === next.doctor_id)?.name ?? '') : ''
+	);
+	const nextBringUps = $derived(
+		next ? (visitItems.current ?? []).filter((item) => item.appointment_id === next.id).length : 0
 	);
 	const profileName = $derived(appState.activeProfile?.name ?? '');
+	const activeDoctors = $derived(
+		(doctors.current ?? [])
+			.filter((row) => !row.archived)
+			.slice()
+			.sort((a, b) => a.name.localeCompare(b.name))
+	);
 	// The three most recently started active medicines, one short list.
 	const activeMeds = $derived(
 		(medications.current ?? [])
@@ -93,18 +107,25 @@
 	</div>
 
 	{#if appointments.current === undefined}
-		<div class="{CARD_CLASS} min-h-[132px] p-5" role="status" aria-label="Loading the next visit">
+		<div
+			class="{CARD_CLASS} min-h-[148px] p-5"
+			role="status"
+			aria-label="Loading the next visit"
+		>
 			<div class="mt-skel h-3 w-20"></div>
 			<div class="mt-skel mt-4 h-[22px] w-48"></div>
 			<div class="mt-skel mt-3 h-3.5 w-28"></div>
+			<div class="mt-skel mt-2 h-3 w-24"></div>
 		</div>
 	{:else if next}
 		<a
 			href="/visits/{next.id}"
-			class="block min-h-[132px] {CARD_CLASS} p-5 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
+			class="block min-h-[148px] {CARD_CLASS} p-5 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
 		>
 			<div class="flex items-center justify-between gap-3">
-				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#2f7d75] dark:text-[#7fbdb4]">
+				<p
+					class="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#2f7d75] dark:text-[#7fbdb4]"
+				>
 					Next visit
 				</p>
 				<span
@@ -116,32 +137,65 @@
 			<p class="mt-3 text-[19px] leading-tight font-semibold text-black dark:text-white">
 				{formatDate(next.starts_at)} · {formatTime(next.starts_at)}
 			</p>
-			<p class="mt-1 text-[14px] text-black/70 dark:text-white/75">{doctorName}</p>
-			<p class="text-[13px] mt-muted truncate">{next.reason}</p>
+			<p class="mt-1 text-[14px] text-black/70 dark:text-white/75">
+				{nextDoctor || 'Doctor'} · {next.reason}
+			</p>
+			<p class="mt-2 text-[12px] mt-muted">
+				{#if nextBringUps > 0}
+					{nextBringUps} {nextBringUps === 1 ? 'item' : 'items'} to bring up
+				{:else}
+					Nothing to bring up yet
+				{/if}
+			</p>
 		</a>
 	{:else}
-		<div class="min-h-[132px] {CARD_CLASS} p-5">
+		<div class="min-h-[148px] {CARD_CLASS} p-5">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Next visit</p>
 			<p class="mt-2 text-[15px] font-medium text-black dark:text-white">No upcoming visits</p>
 			<p class="text-[13px] mt-muted">Add one when you book an appointment.</p>
 		</div>
 	{/if}
 
-	<a href="/doctors" class="{CARD_CLASS} flex items-center justify-between px-4 py-3.5">
-		<span class="flex items-center gap-2.5 text-[14px] font-medium text-black dark:text-white">
-			<span class="text-black/40 dark:text-white/45"><Icon name="doctors" size={18} /></span>
-			Doctors
-		</span>
-		<span class="flex items-center gap-1 text-[14px] mt-muted">
-			{doctors.current === undefined ? '…' : doctorCount}
-			<span class="text-black/20 dark:text-white/25"><Icon name="chevron-right" size={17} /></span>
-		</span>
-	</a>
+	<div>
+		<div class="flex items-center justify-between px-1 pb-2">
+			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Medications</p>
+			<a href="/meds" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">See all</a>
+		</div>
+		{#if medications.current === undefined}
+			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading medications">
+				<div class="mt-skel h-3.5 w-40"></div>
+				<div class="mt-skel mt-2 h-3 w-24"></div>
+			</div>
+		{:else if activeMeds.length === 0}
+			<a href="/meds" class="{CARD_CLASS} block p-4">
+				<p class="text-[14px] font-medium text-black dark:text-white">No active medications</p>
+				<p class="text-[12px] mt-muted">Medicines appear here as they are added.</p>
+			</a>
+		{:else}
+			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				{#each activeMeds as med (med.id)}
+					<a href="/meds/{med.id}" class={ROW_CLASS}>
+						<span class="min-w-0 flex-1">
+							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
+								{med.name}{med.strength ? ` ${med.strength}` : ''}
+							</span>
+							<span class="block text-[12px] mt-muted truncate">
+								{med.dosage} · {med.frequency}
+							</span>
+						</span>
+						<span class="text-black/20 dark:text-white/25 shrink-0">
+							<Icon name="chevron-right" size={17} />
+						</span>
+					</a>
+				{/each}
+			</div>
+		{/if}
+	</div>
 
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Concerns</p>
-			<a href="/concerns" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">All</a>
+			<a href="/concerns" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">See all</a>
 		</div>
 		{#if concerns.current === undefined}
 			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading concerns">
@@ -179,30 +233,32 @@
 
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
-			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Medications</p>
-			<a href="/meds" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">All</a>
+			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Doctors</p>
+			<a href="/doctors" class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]">See all</a>
 		</div>
-		{#if medications.current === undefined}
-			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading medications">
-				<div class="mt-skel h-3.5 w-40"></div>
-				<div class="mt-skel mt-2 h-3 w-24"></div>
+		{#if doctors.current === undefined}
+			<div class="{CARD_CLASS} px-4 py-3.5" role="status" aria-label="Loading doctors">
+				<div class="mt-skel h-3.5 w-32"></div>
+				<div class="mt-skel mt-2 h-3 w-20"></div>
 			</div>
-		{:else if activeMeds.length === 0}
-			<a href="/meds" class="{CARD_CLASS} block p-4">
-				<p class="text-[14px] font-medium text-black dark:text-white">No active medications</p>
-				<p class="text-[12px] mt-muted">Medicines appear here as they are added.</p>
+		{:else if activeDoctors.length === 0}
+			<a href="/doctors" class="{CARD_CLASS} block p-4">
+				<p class="text-[14px] font-medium text-black dark:text-white">No doctors yet</p>
+				<p class="text-[12px] mt-muted">The people and clinics in this chart.</p>
 			</a>
 		{:else}
 			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-				{#each activeMeds as med (med.id)}
-					<a href="/meds/{med.id}" class={ROW_CLASS}>
+				{#each activeDoctors.slice(0, 3) as doctor (doctor.id)}
+					<a href="/doctors/{doctor.id}" class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
-								{med.name}{med.strength ? ` ${med.strength}` : ''}
+								{doctor.name}
 							</span>
-							<span class="block text-[12px] mt-muted truncate">
-								{med.dosage} · {med.frequency}
-							</span>
+							{#if doctor.specialty || doctor.organisation}
+								<span class="block text-[12px] mt-muted truncate">
+									{doctor.specialty ?? doctor.organisation}
+								</span>
+							{/if}
 						</span>
 						<span class="text-black/20 dark:text-white/25 shrink-0">
 							<Icon name="chevron-right" size={17} />
@@ -213,7 +269,7 @@
 		{/if}
 	</div>
 
-	{#if !appState.canEdit && appointments.current && (appointments.current.length > 0 || doctorCount > 0)}
+	{#if !appState.canEdit && appointments.current && (appointments.current.length > 0 || activeDoctors.length > 0)}
 		<p class="px-4 text-center text-[12px] mt-muted lg:col-span-2">
 			You can read this chart. Ask the owner for editor access to add records.
 		</p>

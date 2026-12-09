@@ -5,7 +5,14 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { isOpen } from '$lib/concerns.ts';
 	import { deleteAppointment, setAppointmentStatus } from '$lib/data/appointments.ts';
+	import {
+		addVisitConcern,
+		addVisitItem,
+		removeVisitConcern,
+		removeVisitItem
+	} from '$lib/data/visits.ts';
 	import {
 		formatDate,
 		formatDateLong,
@@ -16,7 +23,7 @@
 	import type { AppointmentStatus } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
-	import { CHANGE_KIND_LABELS } from '$lib/medications.ts';
+	import { CHANGE_KIND_LABELS, isCurrent } from '$lib/medications.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -45,6 +52,26 @@
 			? app.medications.where({ profile_id: appState.activeProfileId })
 			: undefined
 	);
+	const concerns = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concerns.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const concernTags = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.concernDoctors.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const items = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.visitItems.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
+	const discussed = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.visitConcerns.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
 
 	const visit = $derived(appointments.current?.find((row) => row.id === id) ?? null);
 	const doctor = $derived(doctors.current?.find((row) => row.id === visit?.doctor_id) ?? null);
@@ -55,8 +82,66 @@
 			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
 	);
 
+	/** What this visit has marked to raise. */
+	const bringUps = $derived.by(() => {
+		const rows = (items.current ?? []).filter((item) => item.appointment_id === id);
+		const concernsHere = rows.filter((item) => item.kind === 'concern');
+		const medsHere = rows.filter((item) => item.kind === 'medication');
+		return [...concernsHere, ...medsHere];
+	});
+	const concernIds = $derived(
+		new Set(bringUps.map((item) => item.concern_id).filter((value) => !!value))
+	);
+	const medicationIds = $derived(
+		new Set(bringUps.map((item) => item.medication_id).filter((value) => !!value))
+	);
+
+	/** Open concerns tagged to this visit's doctor. */
+	const doctorConcerns = $derived.by(() => {
+		if (!doctor) return [];
+		const tagged = new Set(
+			(concernTags.current ?? [])
+				.filter((tag) => tag.doctor_id === doctor.id)
+				.map((tag) => tag.concern_id)
+		);
+		return (concerns.current ?? [])
+			.filter((concern) => tagged.has(concern.id) && isOpen(concern))
+			.slice()
+			.sort((a, b) => a.title.localeCompare(b.title));
+	});
+
+	const currentMedications = $derived(
+		(medications.current ?? [])
+			.filter((med) => isCurrent(med))
+			.slice()
+			.sort((a, b) => a.name.localeCompare(b.name))
+	);
+
+	const discussedHere = $derived(
+		(discussed.current ?? []).filter((row) => row.appointment_id === id)
+	);
+	const discussedIds = $derived(new Set(discussedHere.map((row) => row.concern_id)));
+	const allConcerns = $derived(
+		(concerns.current ?? [])
+			.slice()
+			.sort((a, b) => {
+				if (isOpen(a) !== isOpen(b)) return isOpen(a) ? -1 : 1;
+				return a.title.localeCompare(b.title);
+			})
+	);
+
 	function medName(medId: string): string {
 		return medications.current?.find((med) => med.id === medId)?.name ?? 'Medication';
+	}
+
+	function itemLabel(item: (typeof bringUps)[number]): string {
+		if (item.kind === 'concern') {
+			return (
+				concerns.current?.find((concern) => concern.id === item.concern_id)?.title ?? 'Concern'
+			);
+		}
+		const med = medications.current?.find((row) => row.id === item.medication_id);
+		return med ? `${med.name}${med.strength ? ` ${med.strength}` : ''}` : 'Medication';
 	}
 
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -105,14 +190,59 @@
 		confirming = false;
 		void goto('/visits');
 	}
+
+	function toggleConcernItem(concernId: string) {
+		if (!visit) return;
+		const existing = bringUps.find(
+			(item) => item.kind === 'concern' && item.concern_id === concernId
+		);
+		if (existing) {
+			removeVisitItem(db, existing.id);
+		} else {
+			addVisitItem(db, visit.profile_id, {
+				appointment_id: visit.id,
+				kind: 'concern',
+				concern_id: concernId
+			});
+		}
+		saved = 'saved';
+	}
+
+	function toggleMedicationItem(medicationId: string) {
+		if (!visit) return;
+		const existing = bringUps.find(
+			(item) => item.kind === 'medication' && item.medication_id === medicationId
+		);
+		if (existing) {
+			removeVisitItem(db, existing.id);
+		} else {
+			addVisitItem(db, visit.profile_id, {
+				appointment_id: visit.id,
+				kind: 'medication',
+				medication_id: medicationId
+			});
+		}
+		saved = 'saved';
+	}
+
+	function toggleDiscussed(concernId: string) {
+		if (!visit) return;
+		const existing = discussedHere.find((row) => row.concern_id === concernId);
+		if (existing) {
+			removeVisitConcern(db, existing.id);
+		} else {
+			addVisitConcern(db, visit.profile_id, concernId, visit.id);
+		}
+		saved = 'saved';
+	}
 </script>
 
 {#if appointments.current === undefined}
 	<div class="space-y-2 px-4" role="status" aria-label="Loading">
-	<div class="mt-skel h-16 rounded-2xl"></div>
-	<div class="mt-skel h-16 rounded-2xl"></div>
-	<div class="mt-skel h-16 rounded-2xl"></div>
-</div>
+		<div class="mt-skel h-16 rounded-2xl"></div>
+		<div class="mt-skel h-16 rounded-2xl"></div>
+		<div class="mt-skel h-16 rounded-2xl"></div>
+	</div>
 {:else if !visit}
 	<EmptyState
 		icon="visits"
@@ -121,13 +251,121 @@
 	/>
 {:else}
 	<div class="px-4 space-y-4">
+		{#if visit.status === 'upcoming' || bringUps.length > 0}
+			<section>
+				<div class="flex items-center justify-between px-1 pb-2">
+					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+						Bring this up
+					</p>
+					{#if bringUps.length > 0}
+						<p class="text-[12px] mt-muted">
+							{bringUps.length} {bringUps.length === 1 ? 'item' : 'items'}
+						</p>
+					{/if}
+				</div>
+
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					{#if bringUps.length === 0}
+						<p class="px-4 py-3.5 text-[13px] mt-muted">
+							Nothing marked yet. Pick from the list below.
+						</p>
+					{:else}
+						{#each bringUps as item (item.id)}
+							<div class="flex min-h-14 items-center gap-3 px-4 py-2.5">
+								<span class="shrink-0 text-black/35 dark:text-white/40">
+									<Icon name={item.kind === 'concern' ? 'concerns' : 'meds'} size={17} />
+								</span>
+								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
+									{itemLabel(item)}
+								</span>
+								{#if appState.canEdit}
+									<button
+										class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-black/40 active:bg-black/[0.05] dark:text-white/45 dark:active:bg-white/[0.08]"
+										aria-label="Remove {itemLabel(item)} from this list"
+										onclick={() =>
+											item.kind === 'concern'
+												? toggleConcernItem(item.concern_id ?? '')
+												: toggleMedicationItem(item.medication_id ?? '')}
+									>
+										<Icon name="close" size={16} />
+									</button>
+								{/if}
+							</div>
+						{/each}
+					{/if}
+				</div>
+
+				{#if appState.canEdit && visit.status === 'upcoming'}
+					<div class="mt-3 space-y-3">
+						<div>
+							<p class="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+								{doctor ? `Open concerns with ${doctor.name}` : 'Open concerns'}
+							</p>
+							{#if doctorConcerns.length === 0}
+								<p class="px-1 text-[13px] mt-muted">
+									{doctor
+										? 'No open concerns are tagged to this doctor yet.'
+										: 'This visit has no doctor.'}
+								</p>
+							{:else}
+								<div class="flex flex-wrap gap-2">
+									{#each doctorConcerns as concern (concern.id)}
+										<button
+											class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors {concernIds.has(
+												concern.id
+											)
+												? 'border-[#2f7d75] bg-[#2f7d75]/10 text-[#2f7d75] dark:border-[#7fbdb4]/40 dark:text-[#7fbdb4]'
+												: 'border-black/[0.1] text-black/70 dark:border-white/[0.14] dark:text-white/75'}"
+											aria-pressed={concernIds.has(concern.id)}
+											onclick={() => toggleConcernItem(concern.id)}
+										>
+											{#if concernIds.has(concern.id)}<Icon name="check" size={14} />{/if}
+											{concern.title}
+										</button>
+									{/each}
+								</div>
+							{/if}
+						</div>
+
+						<div>
+							<p class="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+								Current medications
+							</p>
+							{#if currentMedications.length === 0}
+								<p class="px-1 text-[13px] mt-muted">No current medications.</p>
+							{:else}
+								<div class="flex flex-wrap gap-2">
+									{#each currentMedications as med (med.id)}
+										<button
+											class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors {medicationIds.has(
+												med.id
+											)
+												? 'border-[#2f7d75] bg-[#2f7d75]/10 text-[#2f7d75] dark:border-[#7fbdb4]/40 dark:text-[#7fbdb4]'
+												: 'border-black/[0.1] text-black/70 dark:border-white/[0.14] dark:text-white/75'}"
+											aria-pressed={medicationIds.has(med.id)}
+											onclick={() => toggleMedicationItem(med.id)}
+										>
+											{#if medicationIds.has(med.id)}<Icon name="check" size={14} />{/if}
+											{med.name}{med.strength ? ` ${med.strength}` : ''}
+										</button>
+									{/each}
+								</div>
+							{/if}
+						</div>
+					</div>
+				{/if}
+			</section>
+		{/if}
+
 		<section class="{CARD_CLASS} p-5">
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">
 					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 						{VISIT_STATUS_LABELS[visit.status]}
 					</p>
-					<h1 class="mt-1 text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white">
+					<h1
+						class="mt-1 text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white"
+					>
 						{formatDateLong(visit.starts_at)}
 					</h1>
 					<p class="mt-0.5 text-[15px] text-black/70 dark:text-white/75">
@@ -144,7 +382,7 @@
 			{#if doctor}
 				<a
 					href="/doctors/{doctor.id}"
-					class="mt-4 flex items-center gap-2.5 rounded-xl bg-black/[0.035] dark:bg-white/[0.06] px-3 py-2.5"
+					class="mt-4 flex items-center gap-2.5 rounded-xl bg-black/[0.035] px-3 py-2.5 dark:bg-white/[0.06]"
 				>
 					<span
 						class="w-8 h-8 rounded-full shrink-0 bg-[#2f7d75]/10 dark:bg-[#7fbdb4]/15 text-[#2f7d75] dark:text-[#7fbdb4] flex items-center justify-center text-[13px] font-semibold"
@@ -219,51 +457,93 @@
 		{/if}
 
 		<div>
-			<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-				From this visit
-			</p>
-			<div class="space-y-2">
-				<div class={CARD_CLASS}>
-					<div class="flex items-center justify-between px-4 pt-3.5 pb-1">
-						<p class="text-[13px] font-medium text-black dark:text-white">Medication changes</p>
-						{#if appState.canEdit}
-							<a
-								href="/visits/{visit.id}/changes/new"
-								class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]"
-							>
-								Add change
-							</a>
-						{/if}
-					</div>
-					{#if visitChanges.length === 0}
-						<p class="px-4 pb-3.5 text-[13px] mt-muted">None recorded at this visit.</p>
-					{:else}
-						<div class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-							{#each visitChanges as change (change.id)}
-								<a href="/meds/{change.medication_id}" class={ROW_CLASS}>
-									<span class="min-w-0 flex-1">
-										<span class="block text-[14px] font-medium text-black dark:text-white truncate">
-											{medName(change.medication_id)}
-										</span>
-										<span class="block text-[12px] mt-muted truncate">
-											{CHANGE_KIND_LABELS[change.kind]}{change.change_text
-												? ` · ${change.change_text}`
-												: ''}
-										</span>
-									</span>
-									<span class="text-black/20 dark:text-white/25 shrink-0">
-										<Icon name="chevron-right" size={17} />
-									</span>
-								</a>
-							{/each}
-						</div>
-					{/if}
-				</div>
-				<div class="rounded-2xl border border-dashed border-black/[0.12] dark:border-white/[0.15] px-4 py-3.5">
-					<p class="text-[13px] font-medium text-black/45 dark:text-white/50">Concerns discussed</p>
-					<p class="text-[12px] mt-muted">This part arrives in a later phase.</p>
-				</div>
+			<div class="flex items-center justify-between px-1 pb-2">
+				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Concerns discussed
+				</p>
+				{#if discussedHere.length > 0}
+					<p class="text-[12px] mt-muted">{discussedHere.length}</p>
+				{/if}
 			</div>
+
+			{#if appState.canEdit}
+				{#if allConcerns.length === 0}
+					<p class="px-1 text-[13px] mt-muted">No concerns in this chart yet.</p>
+				{:else}
+					<div class="flex flex-wrap gap-2">
+						{#each allConcerns as concern (concern.id)}
+							<button
+								class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors {discussedIds.has(
+									concern.id
+								)
+									? 'border-[#2f7d75] bg-[#2f7d75]/10 text-[#2f7d75] dark:border-[#7fbdb4]/40 dark:text-[#7fbdb4]'
+									: 'border-black/[0.1] text-black/70 dark:border-white/[0.14] dark:text-white/75'}"
+								aria-pressed={discussedIds.has(concern.id)}
+								onclick={() => toggleDiscussed(concern.id)}
+							>
+								{#if discussedIds.has(concern.id)}<Icon name="check" size={14} />{/if}
+								{concern.title}
+							</button>
+						{/each}
+					</div>
+					<p class="mt-2 px-1 text-[11px] mt-muted">
+						Tap a concern to mark it. Tap again to take it out.
+					</p>
+				{/if}
+			{:else if discussedHere.length === 0}
+				<p class="px-1 text-[13px] mt-muted">No concerns marked.</p>
+			{:else}
+				<div class="flex flex-wrap gap-2">
+					{#each discussedHere as row (row.id)}
+						{#if concerns.current?.find((concern) => concern.id === row.concern_id)}
+							<span
+								class="inline-flex min-h-11 items-center rounded-full border border-black/[0.1] px-3.5 text-[13px] text-black/70 dark:border-white/[0.14] dark:text-white/75"
+							>
+								{concerns.current?.find((concern) => concern.id === row.concern_id)?.title}
+							</span>
+						{/if}
+					{/each}
+				</div>
+			{/if}
+		</div>
+
+		<div>
+			<div class="flex items-center justify-between px-1 pb-2">
+				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Medication changes
+				</p>
+				{#if appState.canEdit}
+					<a
+						href="/visits/{visit.id}/changes/new"
+						class="text-[13px] text-[#2f7d75] dark:text-[#7fbdb4]"
+					>
+						Add change
+					</a>
+				{/if}
+			</div>
+			{#if visitChanges.length === 0}
+				<p class="px-1 text-[13px] mt-muted">None recorded at this visit.</p>
+			{:else}
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					{#each visitChanges as change (change.id)}
+						<a href="/meds/{change.medication_id}" class={ROW_CLASS}>
+							<span class="min-w-0 flex-1">
+								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
+									{medName(change.medication_id)}
+								</span>
+								<span class="block text-[12px] mt-muted truncate">
+									{CHANGE_KIND_LABELS[change.kind]}{change.change_text
+										? ` · ${change.change_text}`
+										: ''}
+								</span>
+							</span>
+							<span class="text-black/20 dark:text-white/25 shrink-0">
+								<Icon name="chevron-right" size={17} />
+							</span>
+						</a>
+					{/each}
+				</div>
+			{/if}
 		</div>
 
 		{#if appState.canEdit}

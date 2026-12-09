@@ -111,6 +111,24 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   discussed or side effect, with new dosage or frequency text, a note and a date. From a visit the
   visit is filled in already, and the change shows on both pages. The database allows no update or
   delete on these rows.
+- **Search**: one field in the top bar of the tab screens. It searches this profile only: doctors by
+  name, specialty or organisation; visits by reason, notes or doctor name; medications by name,
+  strength or the prescription text; concerns by title or notes; entries by note. Results are
+  grouped by kind and quote the matching text. Case and accents are ignored, and partial words
+  match. The search runs over the rows the browser already holds, so it needs no request and works
+  offline.
+- **Before a visit**: an upcoming visit shows **Bring this up** at the top. Pick that doctor's open
+  concerns and the current medicines; each item is one tap to add and one tap to remove. The list
+  stays on the visit so it is the first thing at the appointment. Past visits show the list they
+  had.
+- **Concerns discussed**: a visit lists every concern in the chart as a chip. Tap to mark it
+  discussed, tap again to take it out. The concern page lists the visits where it came up, newest
+  first, each one a link.
+- **Home** follows the order of a visit: the next visit (doctor, date, days to go and how many items
+  are marked), then medications, open concerns and doctors. Each list holds at most three rows and
+  has a **See all** link to its tab.
+- **Cross-links**: the doctor page lists the medicines they prescribe, the medication page links to
+  its prescriber, and the visit page lists its medication changes.
 - **Permissions**: every doctor, visit, medication, change, category, concern and entry carries its
   profile id. Reads inherit the profile with
   `allowedTo.read(row.profile)`. Writes check the member row: the owner and editors write, viewers
@@ -150,6 +168,11 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   per pair, so a concern can name several doctors.
 - `concernEntries`: `profile_id` → profile, `concern_id` → concern, `occurred_on`, `severity`,
   `note`. Rows are appended and never edited.
+- `visitItems`: `profile_id` → profile, `appointment_id` → visit, `kind` (`concern` |
+  `medication`), `concern_id`, `medication_id`. One row per item, so two people adding at the same
+  time keep both.
+- `visitConcerns`: `profile_id` → profile, `concern_id` → concern, `appointment_id` → visit. One
+  row per pair.
 
 The severity shown is the newest entry, or the value saved on the concern when the story is empty.
 
@@ -208,7 +231,7 @@ CLI and is not edited by hand. Regenerate it with `npm run auth:generate`.
 
 ## Out of scope (later phases)
 
-Search, joining by code, passkeys, calendar sync, dose schedules and reminders. Which concerns were
-discussed at a visit is phase 4. Creating a doctor or a medication from inside the picker that
-selects one is not built yet; the pickers only choose from what the chart holds. The share code and the regenerate action are real and persist;
-the join flow is a later phase.
+Joining by code, passkeys, calendar sync, dose schedules and reminders. Creating a doctor or a
+medication from inside the picker that selects one is not built yet; the pickers only choose from
+what the chart holds. The share code and the regenerate action are real and persist; the join flow
+is a later phase.

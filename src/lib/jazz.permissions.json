@@ -2,7 +2,7 @@
   "$schema": "https://jazz.tools/schemas/jazz.permissions.v1.json",
   "$generated": {
     "by": "jazz-tools generate from schema.ts — edit the TypeScript, not this file",
-    "sha256": "9bb9b5c7669eed5daf157f936335ddd179b0155218781280a8ee9b973616dc8b"
+    "sha256": "ce6563d6bf3da30f55fb53920df282cc329d99e8e12ccfbaf3e36b08c445d62e"
   },
   "tables": {
     "appointments": {
@@ -93,6 +93,18 @@
       "insert": "owner_account_id = session.user",
       "update": "owner_account_id = session.user",
       "delete": "owner_account_id = session.user"
+    },
+    "visitConcerns": {
+      "read": "allowedTo.read(profile)",
+      "insert": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "update": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "delete": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])"
+    },
+    "visitItems": {
+      "read": "allowedTo.read(profile)",
+      "insert": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "update": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])",
+      "delete": "exists profileMembers(profile_id = this.profile_id, member_account_id = session.user, role in ['owner', 'editor'])"
     }
   }
 }

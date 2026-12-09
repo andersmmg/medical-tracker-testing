@@ -233,7 +233,45 @@ export const schema = s.defineSchema({
 				doctor: s.rel('doctors', 'doctor_id')
 			}
 		)
-		.compositeIndex(['profile_id', 'starts_at'])
+		.compositeIndex(['profile_id', 'starts_at']),
+
+	/**
+	 * Something to raise at a visit. One row per visit and item, so two people
+	 * adding at the same time cannot overwrite each other.
+	 */
+	visitItems: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				appointment_id: s.uuid(),
+				kind: s.enum('concern', 'medication'),
+				concern_id: s.uuid().optional(),
+				medication_id: s.uuid().optional()
+			},
+			{
+				profile: s.rel('profiles', 'profile_id'),
+				appointment: s.rel('appointments', 'appointment_id'),
+				concern: s.rel('concerns', 'concern_id'),
+				medication: s.rel('medications', 'medication_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'appointment_id']),
+
+	/** A concern that came up at a visit. One row per pair. */
+	visitConcerns: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				concern_id: s.uuid(),
+				appointment_id: s.uuid()
+			},
+			{
+				profile: s.rel('profiles', 'profile_id'),
+				concern: s.rel('concerns', 'concern_id'),
+				appointment: s.rel('appointments', 'appointment_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'appointment_id'])
 });
 
 const { definePermissions, session, anyOf, exists, allowedTo } = schema;
@@ -356,5 +394,19 @@ export const permissions = definePermissions({
 				member_account_id: session.user,
 				role: []
 			})
+	},
+
+	visitItems: {
+		read: (item) => allowedTo.read(item.profile),
+		insert: (item) => canWriteChart(item.profile_id),
+		update: (item) => canWriteChart(item.profile_id),
+		delete: (item) => canWriteChart(item.profile_id)
+	},
+
+	visitConcerns: {
+		read: (row) => allowedTo.read(row.profile),
+		insert: (row) => canWriteChart(row.profile_id),
+		update: (row) => canWriteChart(row.profile_id),
+		delete: (row) => canWriteChart(row.profile_id)
 	}
 });

@@ -49,6 +49,11 @@
 			? app.concernEntries.where({ profile_id: appState.activeProfileId })
 			: undefined
 	);
+	const medications = new QuerySubscription(() =>
+		appState.activeProfileId
+			? app.medications.where({ profile_id: appState.activeProfileId })
+			: undefined
+	);
 
 	const doctor = $derived(doctors.current?.find((row) => row.id === id) ?? null);
 	/** Concerns tagged to this doctor: open ones first, then the rest. */
@@ -84,6 +89,13 @@
 			.sort((a, b) => b.starts_at.getTime() - a.starts_at.getTime())
 	);
 	const portal = $derived(doctor?.portal_url ? normaliseUrl(doctor.portal_url) : null);
+	/** Medicines this doctor prescribes. */
+	const prescribed = $derived(
+		(medications.current ?? [])
+			.filter((med) => med.prescriber_id === id)
+			.slice()
+			.sort((a, b) => a.name.localeCompare(b.name))
+	);
 
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
@@ -291,6 +303,31 @@
 							</span>
 							<span class="text-black/20 dark:text-white/25 shrink-0">
 								<Icon name="chevron-right" size={18} />
+							</span>
+						</a>
+					{/each}
+				</div>
+			</div>
+		{/if}
+
+		{#if prescribed.length > 0}
+			<div>
+				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					Prescribes
+				</p>
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					{#each prescribed as med (med.id)}
+						<a href="/meds/{med.id}" class={ROW_CLASS}>
+							<span class="min-w-0 flex-1">
+								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
+									{med.name}{med.strength ? ` ${med.strength}` : ''}
+								</span>
+								<span class="block text-[12px] mt-muted truncate">
+									{med.dosage} · {med.frequency}
+								</span>
+							</span>
+							<span class="text-black/20 dark:text-white/25 shrink-0">
+								<Icon name="chevron-right" size={17} />
 							</span>
 						</a>
 					{/each}
