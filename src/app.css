@@ -108,6 +108,8 @@ html.dark {
 	height: 100vh;
 	height: 100dvh;
 	width: 100%;
+	/* The anchor for the tab bar in an installed iOS app, below. */
+	position: relative;
 }
 
 /* An installed iOS web app reports a viewport about one safe area short of the
@@ -118,10 +120,30 @@ html.mt-standalone .mt-shell {
 	height: calc(100dvh + env(safe-area-inset-bottom, 0px));
 }
 
-html.mt-standalone,
-html.mt-standalone body {
+html.mt-standalone {
 	overflow: hidden;
-	ooverscroll-behavior: none;
+	overscroll-behavior: none;
+}
+
+/* The shell is taller than the short viewport there, and that strip is on the
+   screen, so the body must not clip it. The root still cannot scroll. */
+html.mt-standalone body {
+	height: auto;
+	overflow: visible;
+	overscroll-behavior: none;
+}
+
+/* A fixed bar anchors to the short viewport there, so it sits above the screen
+   edge and shows the shell below it. Anchored to the shell, it reaches the true
+   bottom; its own safe-area padding keeps the buttons above the indicator. */
+html.mt-standalone .mt-tabbar {
+	position: absolute;
+}
+
+/* The bar fills that strip itself in standalone, so this would only draw a
+   line under it. */
+html.mt-standalone .mt-edge {
+	display: none;
 }
 
 /* No pull-to-refresh and no rubber band on the shell; lists still scroll. */
