@@ -29,7 +29,7 @@
 				{update.applying ? 'Updating…' : 'Update'}
 			</button>
 			<button
-				class="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full opacity-60"
+				class="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#b4bcb9] dark:text-[#616966]"
 				onclick={() => update.dismiss()}
 				aria-label="Dismiss update"
 			>

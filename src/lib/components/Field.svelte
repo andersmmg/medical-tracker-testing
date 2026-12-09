@@ -121,7 +121,7 @@
 			{#if clearable && value}
 				<button
 					type="button"
-					class="-my-2 -mr-2 w-11 h-11 shrink-0 flex items-center justify-center rounded-full text-black/35 dark:text-white/45 active:bg-black/[0.06] dark:active:bg-white/[0.1]"
+					class="-my-2 -mr-2 w-11 h-11 shrink-0 flex items-center justify-center rounded-full text-icon-muted active:bg-black/[0.06] dark:active:bg-white/[0.1]"
 					aria-label="Clear {label.toLowerCase()}"
 					onclick={() => (value = '')}
 				>

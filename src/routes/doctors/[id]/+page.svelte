@@ -172,7 +172,7 @@
 					<p
 						class="mt-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-black/55 dark:text-white/60 bg-black/[0.05] dark:bg-white/[0.08] rounded-full px-2.5 py-1"
 					>
-						<Icon name="archive" size={13} /> Archived
+						<Icon name="archive" size={13} class="text-icon-muted" /> Archived
 					</p>
 				{/if}
 
@@ -273,7 +273,7 @@
 									{VISIT_STATUS_LABELS[visit.status]}
 								</span>
 							</span>
-							<span class="text-black/20 dark:text-white/25 shrink-0">
+							<span class="text-icon-disabled shrink-0">
 								<Icon name="chevron-right" size={18} />
 							</span>
 						</button>
@@ -301,7 +301,7 @@
 							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
 								{severityText(currentSeverity(concern, entriesFor(concern.id)))}
 							</span>
-							<span class="text-black/20 dark:text-white/25 shrink-0">
+							<span class="text-icon-disabled shrink-0">
 								<Icon name="chevron-right" size={18} />
 							</span>
 						</button>
@@ -326,7 +326,7 @@
 									{med.dosage} · {med.frequency}
 								</span>
 							</span>
-							<span class="text-black/20 dark:text-white/25 shrink-0">
+							<span class="text-icon-disabled shrink-0">
 								<Icon name="chevron-right" size={17} />
 							</span>
 						</button>

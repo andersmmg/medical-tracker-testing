@@ -285,7 +285,7 @@
 					{:else}
 						{#each bringUps as item (item.id)}
 							<div class="flex min-h-14 items-center gap-3 px-4 py-2.5">
-								<span class="shrink-0 text-black/35 dark:text-white/40">
+								<span class="shrink-0 text-icon-muted">
 									<Icon name={item.kind === 'concern' ? 'concerns' : 'meds'} size={17} />
 								</span>
 								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
@@ -293,7 +293,7 @@
 								</span>
 								{#if appState.canEdit}
 									<button
-										class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-black/40 active:bg-black/[0.05] dark:text-white/45 dark:active:bg-white/[0.08]"
+										class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 										aria-label="Remove {itemLabel(item)} from this list"
 										onclick={() =>
 											item.kind === 'concern'
@@ -412,7 +412,7 @@
 							<span class="block text-[12px] mt-muted truncate">{doctor.specialty}</span>
 						{/if}
 					</span>
-					<span class="text-black/20 dark:text-white/25"><Icon name="chevron-right" size={17} /></span>
+					<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
 				</button>
 			{/if}
 		</section>
@@ -442,7 +442,7 @@
 		{#if visit.follow_up_on}
 			<div class="{CARD_CLASS} flex items-center justify-between px-4 py-3.5">
 				<span class="flex items-center gap-2 text-[14px] text-black dark:text-white">
-					<span class="text-black/40 dark:text-white/45"><Icon name="calendar" size={17} /></span>
+					<span class="text-icon-muted"><Icon name="calendar" size={17} /></span>
 					Follow-up
 				</span>
 				<span class="text-[14px] mt-muted">{formatDate(visit.follow_up_on)}</span>
@@ -552,7 +552,7 @@
 										: ''}
 								</span>
 							</span>
-							<span class="text-black/20 dark:text-white/25 shrink-0">
+							<span class="shrink-0 text-icon-disabled">
 								<Icon name="chevron-right" size={17} />
 							</span>
 						</button>

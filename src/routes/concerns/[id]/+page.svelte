@@ -244,7 +244,7 @@
 									<span class="block text-[12px] mt-muted truncate">{doctor.specialty}</span>
 								{/if}
 							</span>
-							<span class="text-black/20 dark:text-white/25"><Icon name="chevron-right" size={17} /></span>
+							<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
 						</button>
 					{/each}
 				</div>
@@ -304,7 +304,7 @@
 									{visitDoctor(visit.doctor_id)}
 								</span>
 							</span>
-							<span class="text-black/20 dark:text-white/25 shrink-0">
+							<span class="text-icon-disabled shrink-0">
 								<Icon name="chevron-right" size={17} />
 							</span>
 						</button>

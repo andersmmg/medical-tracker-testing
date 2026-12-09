@@ -6,6 +6,9 @@
 @theme inline {
 	--color-accent: var(--accent);
 	--color-accent-fill: var(--accent-fill);
+	--color-icon-strong: var(--icon-strong);
+	--color-icon-muted: var(--icon-muted);
+	--color-icon-disabled: var(--icon-disabled);
 }
 
 :root {
@@ -14,6 +17,12 @@
 	--accent: var(--accent-base);
 	--accent-fill: var(--accent-base);
 	--toast-h: 44px;
+
+	/* Icons take one solid colour. An alpha in currentColor would let the tile
+	   or the page show through the strokes. */
+	--icon-strong: #22282a;
+	--icon-muted: #6b7378;
+	--icon-disabled: #a3aaad;
 
 	/* Konsta builds its palette from one brand colour. These follow the accent
 	   at runtime, so ripples, active states and the segmented control match it. */
@@ -28,6 +37,9 @@
 /* Text and rings lighten in dark; fills keep the base colour for white text. */
 html.dark {
 	--accent: color-mix(in srgb, var(--accent-base) 62%, white);
+	--icon-strong: #f1f3f2;
+	--icon-muted: #9aa3a8;
+	--icon-disabled: #69726f;
 }
 
 @theme {

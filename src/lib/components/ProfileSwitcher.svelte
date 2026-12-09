@@ -205,7 +205,7 @@
 					<Icon name="plus" size={18} />
 				</span>
 				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">New profile</span>
-				<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" /></span>
+				<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
 			</button>
 
 			{#if appState.isOwner && appState.activeProfile}
@@ -225,7 +225,7 @@
 					<span class="flex-1 text-[15px] font-medium text-black dark:text-white">
 						Name and colour
 					</span>
-					<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" /></span>
+					<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
 				</button>
 			{/if}
 
@@ -239,7 +239,7 @@
 					<Icon name="users" size={18} />
 				</span>
 				<span class="flex-1 text-[15px] font-medium text-black dark:text-white">Join a profile</span>
-				<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" /></span>
+				<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
 			</button>
 
 			{#if appState.activeProfile}
@@ -247,16 +247,16 @@
 					class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
 					onclick={openSettings}
 				>
-					<span class="text-black/60 dark:text-white/60"><Icon name="settings" /></span>
+					<span class="text-icon-muted"><Icon name="settings" /></span>
 					<span class="flex-1 text-[15px] font-medium text-black dark:text-white">
 						Profile settings
 					</span>
-					<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" /></span>
+					<span class="text-icon-disabled"><Icon name="chevron-right" /></span>
 				</button>
 			{/if}
 
 			<button
-				class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left disabled:opacity-50"
+				class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
 				onclick={signOut}
 				disabled={signingOut}
 			>

@@ -45,7 +45,7 @@
 			<label
 				class="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-black/[0.05] px-3 dark:bg-white/[0.08]"
 			>
-				<span class="shrink-0 text-black/40 dark:text-white/45"><Icon name="search" size={17} /></span>
+				<span class="shrink-0 text-icon-muted"><Icon name="search" size={17} /></span>
 				<input
 					class="min-w-0 flex-1 bg-transparent text-[16px] text-black placeholder:text-black/35 focus:outline-none dark:text-white dark:placeholder:text-white/35"
 					type="text"
@@ -62,7 +62,7 @@
 				/>
 			</label>
 			<button
-				class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-black/55 active:bg-black/[0.06] dark:text-white/65 dark:active:bg-white/[0.1]"
+				class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.06] dark:active:bg-white/[0.1]"
 				onclick={onCloseSearch}
 				aria-label="Close search"
 			>
@@ -89,7 +89,7 @@
 						aria-label="Switch profile, {profile.name}"
 					>
 						<span
-							class="flex h-9 min-w-0 items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.035] pl-1 pr-2.5 dark:border-white/[0.12] dark:bg-white/[0.06]"
+							class="flex min-w-0 items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.035] p-2 dark:border-white/[0.12] dark:bg-white/[0.06]"
 						>
 							<span
 								class="h-5 w-5 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/20"
@@ -98,7 +98,7 @@
 							<span class="truncate text-[13px] font-medium text-black dark:text-white">
 								{profile.name}
 							</span>
-							<span class="shrink-0 text-black/40 dark:text-white/50">
+							<span class="shrink-0 text-icon-muted">
 								<Icon name="chevron-down" size={13} />
 							</span>
 						</span>
@@ -124,7 +124,7 @@
 				{:else}
 					{#if searchable}
 						<button
-							class="flex h-11 w-11 items-center justify-center rounded-full text-black/55 active:bg-black/[0.05] dark:text-white/65 dark:active:bg-white/[0.08]"
+							class="flex h-11 w-11 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 							onclick={onOpenSearch}
 							aria-label="Search"
 						>
@@ -133,7 +133,7 @@
 					{/if}
 					{#if showSettings}
 						<button
-							class="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-black/55 active:bg-black/[0.05] dark:text-white/65 dark:active:bg-white/[0.08]"
+							class="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 							onclick={onSettings}
 							aria-label="App settings"
 						>

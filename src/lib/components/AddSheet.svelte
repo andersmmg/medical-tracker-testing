@@ -107,7 +107,7 @@
 								</span>
 								<span class="block text-[12px] mt-muted">{action.hint}</span>
 							</span>
-							<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
+							<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
 						</button>
 					{/each}
 				</div>
@@ -128,7 +128,7 @@
 						<span class="block text-[16px] font-medium text-black dark:text-white">Add change</span>
 						<span class="block text-[12px] mt-muted">New dose, refill, side effect.</span>
 					</span>
-					<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
+					<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
 				</button>
 
 				<p class="px-1 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
@@ -155,7 +155,7 @@
 								</span>
 								<span class="block text-[12px] mt-muted">{action.hint}</span>
 							</span>
-							<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
+							<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
 						</button>
 					{/each}
 					<button
@@ -171,7 +171,7 @@
 							<span class="block text-[16px] font-medium text-black dark:text-white">Log entry</span>
 							<span class="block text-[12px] mt-muted">Pick a severity and add a line.</span>
 						</span>
-						<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
+						<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
 					</button>
 				</div>
 
@@ -191,7 +191,7 @@
 						<span class="block text-[16px] font-medium text-black dark:text-white">New profile</span>
 						<span class="block text-[12px] mt-muted">A chart for someone you care for.</span>
 					</span>
-					<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={18} /></span>
+					<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
 				</button>
 			{:else if mode === 'meds'}
 				<p class="px-1 pb-2 text-[13px] mt-muted">Which medicine?</p>
@@ -230,7 +230,7 @@
 								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
 									{med.name}{med.strength ? ` ${med.strength}` : ''}
 								</span>
-								<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={17} /></span>
+								<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
 							</button>
 						{/each}
 					</div>
@@ -271,7 +271,7 @@
 								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
 									{concern.title}
 								</span>
-								<span class="text-black/25 dark:text-white/30"><Icon name="chevron-right" size={17} /></span>
+								<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
 							</button>
 						{/each}
 					</div>

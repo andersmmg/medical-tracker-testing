@@ -198,7 +198,7 @@
 					<span class="min-w-0 flex-1 text-right text-[14px] font-medium text-black dark:text-white truncate">
 						{prescriber.name}
 					</span>
-					<span class="text-black/20 dark:text-white/25"><Icon name="chevron-right" size={17} /></span>
+					<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
 				</button>
 			{/if}
 		</div>

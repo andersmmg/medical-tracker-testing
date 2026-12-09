@@ -93,7 +93,7 @@
 					{#if appState.canEdit}
 						<div class="flex items-center gap-1 shrink-0">
 							<button
-								class="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.07] flex items-center justify-center text-black/55 dark:text-white/60 disabled:opacity-25"
+								class="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.07] flex items-center justify-center text-icon-muted disabled:text-icon-disabled"
 								aria-label="Move {category.name} up"
 								disabled={index === 0}
 								onclick={() => move(index, -1)}
@@ -101,7 +101,7 @@
 								<span class="rotate-180 inline-flex"><Icon name="chevron-down" size={16} /></span>
 							</button>
 							<button
-								class="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.07] flex items-center justify-center text-black/55 dark:text-white/60 disabled:opacity-25"
+								class="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.07] flex items-center justify-center text-icon-muted disabled:text-icon-disabled"
 								aria-label="Move {category.name} down"
 								disabled={index === rows.length - 1}
 								onclick={() => move(index, 1)}

@@ -103,7 +103,7 @@
 
 	<form class="px-4 pb-6" onsubmit={join}>
 		<div class="flex items-center gap-2 px-1 text-black/50 dark:text-white/60">
-			<Icon name="users" size={18} />
+			<span class="text-icon-muted"><Icon name="users" size={18} /></span>
 			<p class="text-[12px]">Enter the code from the owner.</p>
 		</div>
 

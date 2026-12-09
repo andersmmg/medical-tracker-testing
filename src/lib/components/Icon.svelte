@@ -4,6 +4,9 @@
 		size = 22,
 		class: className = ''
 	}: { name: string; size?: number; class?: string } = $props();
+
+	// A larger icon keeps the same visual weight as the 22 px tab icons.
+	const strokeWidth = $derived(size >= 26 ? 1.9 : 1.7);
 </script>
 
 <svg
@@ -12,7 +15,7 @@
 	viewBox="0 0 24 24"
 	fill="none"
 	stroke="currentColor"
-	stroke-width="1.7"
+	stroke-width={strokeWidth}
 	stroke-linecap="round"
 	stroke-linejoin="round"
 	class={className}

@@ -10,7 +10,7 @@
 
 <div class="flex flex-col items-center justify-center text-center px-8 py-12">
 	<div
-		class="w-14 h-14 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] flex items-center justify-center text-black/30 dark:text-white/40"
+		class="w-14 h-14 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] flex items-center justify-center text-icon-muted"
 	>
 		<Icon name={icon} size={26} />
 	</div>

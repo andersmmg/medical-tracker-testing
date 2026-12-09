@@ -223,7 +223,7 @@
 {:else if !editing && doctors.current !== undefined && !hasDoctors}
 	<div class="px-4 pt-6 text-center">
 		<div
-			class="mx-auto w-14 h-14 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] flex items-center justify-center text-black/30 dark:text-white/40"
+			class="mx-auto w-14 h-14 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] flex items-center justify-center text-icon-muted"
 		>
 			<Icon name="doctors" size={26} />
 		</div>

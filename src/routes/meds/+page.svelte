@@ -81,7 +81,7 @@
 								Paused
 							</span>
 						{/if}
-						<span class="text-black/20 dark:text-white/25 shrink-0">
+						<span class="shrink-0 text-icon-disabled">
 							<Icon name="chevron-right" size={18} />
 						</span>
 					</button>
@@ -109,7 +109,7 @@
 
 			{#if showStopped}
 				<div
-					class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07] opacity-80"
+					class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]"
 				>
 					{#each stopped as med (med.id)}
 						<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
@@ -122,7 +122,7 @@
 								</span>
 							</span>
 							<span class="shrink-0 text-[11px] mt-muted">{viewLabel(viewStatus(med))}</span>
-							<span class="text-black/20 dark:text-white/25 shrink-0">
+							<span class="shrink-0 text-icon-disabled">
 								<Icon name="chevron-right" size={18} />
 							</span>
 						</button>

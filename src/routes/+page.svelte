@@ -142,7 +142,7 @@
 						{/if}
 					</span>
 				</span>
-				<span class="shrink-0 text-black/20 dark:text-white/25" aria-hidden="true">
+				<span class="shrink-0 text-icon-disabled" aria-hidden="true">
 					<Icon name="chevron-right" size={17} />
 				</span>
 			</button>
@@ -172,7 +172,7 @@
 						<span class="block text-[14px] font-medium mt-muted">No active medications</span>
 						<span class="block text-[12px] mt-muted">Add a medicine to list it here.</span>
 					</span>
-					<span class="text-black/20 dark:text-white/25 shrink-0">
+					<span class="text-icon-disabled shrink-0">
 						<Icon name="chevron-right" size={17} />
 					</span>
 				</Row>
@@ -189,7 +189,7 @@
 								{med.dosage} · {med.frequency}
 							</span>
 						</span>
-						<span class="text-black/20 dark:text-white/25 shrink-0">
+						<span class="text-icon-disabled shrink-0">
 							<Icon name="chevron-right" size={17} />
 						</span>
 					</Row>
@@ -215,7 +215,7 @@
 						<span class="block text-[14px] font-medium mt-muted">No open concerns</span>
 						<span class="block text-[12px] mt-muted">Add a symptom or worry to follow it.</span>
 					</span>
-					<span class="text-black/20 dark:text-white/25 shrink-0">
+					<span class="text-icon-disabled shrink-0">
 						<Icon name="chevron-right" size={17} />
 					</span>
 				</Row>
@@ -235,7 +235,7 @@
 						<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
 							{severityText(currentSeverity(concern, entriesFor(concern.id)))}
 						</span>
-						<span class="text-black/20 dark:text-white/25 shrink-0">
+						<span class="text-icon-disabled shrink-0">
 							<Icon name="chevron-right" size={17} />
 						</span>
 					</Row>
@@ -261,7 +261,7 @@
 						<span class="block text-[14px] font-medium mt-muted">No doctors yet</span>
 						<span class="block text-[12px] mt-muted">Add the doctor or clinic you see.</span>
 					</span>
-					<span class="text-black/20 dark:text-white/25 shrink-0">
+					<span class="text-icon-disabled shrink-0">
 						<Icon name="chevron-right" size={17} />
 					</span>
 				</Row>
@@ -280,7 +280,7 @@
 								</span>
 							{/if}
 						</span>
-						<span class="text-black/20 dark:text-white/25 shrink-0">
+						<span class="text-icon-disabled shrink-0">
 							<Icon name="chevron-right" size={17} />
 						</span>
 					</Row>
@@ -301,7 +301,7 @@
 					<span class="block text-[14px] font-medium text-black dark:text-white">Join a profile</span>
 					<span class="block text-[12px] mt-muted">Enter the code you were given.</span>
 				</span>
-				<span class="text-black/20 dark:text-white/25 shrink-0">
+				<span class="text-icon-disabled shrink-0">
 					<Icon name="chevron-right" size={17} />
 				</span>
 			</Row>

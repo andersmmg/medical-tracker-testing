@@ -94,7 +94,7 @@
 								<span class="block truncate text-[15px] text-black dark:text-white">{hit.title}</span>
 								<span class="block truncate text-[12px] mt-muted">{hit.snippet || hit.meta}</span>
 							</span>
-							<span class="shrink-0 text-black/20 dark:text-white/25">
+							<span class="shrink-0 text-icon-disabled">
 								<Icon name="chevron-right" size={17} />
 							</span>
 						</button>

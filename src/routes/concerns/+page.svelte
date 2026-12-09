@@ -219,7 +219,7 @@
 							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
 								{severityText(currentSeverity(concern, entriesFor(concern.id)))}
 							</span>
-							<span class="text-black/20 dark:text-white/25 shrink-0">
+							<span class="text-icon-disabled shrink-0">
 								<Icon name="chevron-right" size={17} />
 							</span>
 						</button>
@@ -261,7 +261,7 @@
 			</button>
 
 			{#if showClosed}
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07] opacity-85">
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each closed as concern (concern.id)}
 						<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 							<span

@@ -74,7 +74,7 @@
 							</span>
 						{/if}
 					</span>
-					<span class="text-black/20 dark:text-white/25 shrink-0">
+					<span class="text-icon-disabled shrink-0">
 						<Icon name="chevron-right" size={18} />
 					</span>
 				</button>
@@ -94,7 +94,7 @@
 
 			{#if showArchived}
 				<div
-					class="mt-1 {CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07] opacity-70"
+					class="mt-1 {CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]"
 				>
 					{#each archived as doctor (doctor.id)}
 						<button type="button" onclick={() => goto(`/doctors/${doctor.id}`)} class={ROW_CLASS}>

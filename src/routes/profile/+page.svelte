@@ -171,7 +171,7 @@
 			>
 				<div class="flex items-center justify-between">
 					<div class="flex items-center gap-2 text-black/50 dark:text-white/60">
-						<Icon name="key" size={18} />
+						<Icon name="key" size={18} class="text-icon-muted" />
 						<h2 class="text-[13px] font-medium">Share code</h2>
 					</div>
 					<Saved state={codeState} />
@@ -211,7 +211,7 @@
 				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden"
 			>
 				<div class="flex items-center gap-2 px-5 pt-4 pb-2 text-black/50 dark:text-white/60">
-					<Icon name="users" size={18} />
+					<Icon name="users" size={18} class="text-icon-muted" />
 					<h2 class="text-[13px] font-medium">Members</h2>
 					<span class="ml-auto text-[12px] mt-muted">{rows.length}</span>
 				</div>
@@ -278,7 +278,7 @@
 				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
 			>
 				<div class="flex items-center gap-2 text-black/50 dark:text-white/60">
-					<Icon name="users" size={18} />
+					<Icon name="users" size={18} class="text-icon-muted" />
 					<h2 class="text-[13px] font-medium">Sharing</h2>
 				</div>
 				<p class="mt-2 text-[13px] mt-muted">The owner decides who can see this profile.</p>

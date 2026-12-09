@@ -205,7 +205,7 @@
 					<span class="block text-[14px] font-medium text-black dark:text-white">Reload app</span>
 					<span class="block text-[12px] mt-muted">Starts the app again.</span>
 				</span>
-				<span class="text-black/25 dark:text-white/30"><Icon name="refresh" size={17} /></span>
+				<span class="text-icon-disabled"><Icon name="refresh" size={17} /></span>
 			</button>
 		</Card>
 	</section>
