@@ -71,10 +71,13 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
 - **Profile settings** (`/profile`, also from the switcher): shows the 8-character share code,
   copies it, and a **New code** button replaces it in the database at once. Members and roles
   (owner / editor / viewer) are listed. Only the owner can make a new code.
-- **Five tabs**: Home, Visits, Meds, Concerns, Doctors. Home shows the next visit with the date
-  and days to go, the three most recent open concerns, the three most recent active medications,
-  the doctor count, and one big add button that offers a new visit, a new doctor, a new medication
-  or a new concern.
+- **The bar**: Home, Visits, the add button in the centre, Meds and Concerns. The add button offers
+  a new visit, a new doctor, a new medication or a new concern.
+- **Doctors** stay off the bar (`/doctors`) and open from the doctors section on Home, the add
+  sheet, a visit, a medicine and search. The tab bar is solid, so a page never shows through it.
+- **Home** shows the next visit with the doctor, the date, the days to go and how many items are
+  marked to bring up, then the three most recent active medications, the three most recent open
+  concerns and the doctors.
 - **Concerns** (`/concerns`): a symptom, question or worry with a title, a category, a severity of
   1 to 5 (1 mild, 3 moderate, 5 severe), a status (active, watching, resolved), an optional start
   date, notes and optional doctor tags. Active concerns are grouped by category, newest activity
@@ -224,7 +227,8 @@ CLI and is not edited by hand. Regenerate it with `npm run auth:generate`.
 - Set `BETTER_AUTH_URL` to the exact public `https://` origin. Service workers and PWA install need
   HTTPS (localhost is the exception).
 - To keep an open tab working over a deploy, keep the previous build's hashed files available for a
-  while: the local-first client loads them after the page opens.
+  while: the local-first client loads them after the page opens. A request for a file the new build
+  removed logs `Missing asset` and returns 404; the process keeps running.
 - On iPhone: open the site in Safari → Share → **Add to Home Screen**. It opens full screen, with
   safe areas handled.
 - On Android: Chrome → menu → **Install app** (or **Add to Home screen**).

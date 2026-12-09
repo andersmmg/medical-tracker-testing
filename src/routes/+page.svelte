@@ -52,7 +52,6 @@
 	const nextBringUps = $derived(
 		next ? (visitItems.current ?? []).filter((item) => item.appointment_id === next.id).length : 0
 	);
-	const profileName = $derived(appState.activeProfile?.name ?? '');
 	const activeDoctors = $derived(
 		(doctors.current ?? [])
 			.filter((row) => !row.archived)
@@ -95,17 +94,6 @@
 </script>
 
 <div class="space-y-4 px-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
-	<div class="px-1 lg:col-span-2">
-		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">Active profile</p>
-		{#if appState.loading}
-			<div class="mt-skel mt-1.5 h-[26px] w-44"></div>
-		{:else}
-			<h1 class="text-[21px] leading-tight font-semibold tracking-tight text-black dark:text-white">
-				{profileName || 'No profile yet'}
-			</h1>
-		{/if}
-	</div>
-
 	{#if appointments.current === undefined}
 		<div
 			class="{CARD_CLASS} min-h-[148px] p-5"

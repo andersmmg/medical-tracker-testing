@@ -18,11 +18,12 @@
 		{ href: '/', label: 'Home', icon: 'home' },
 		{ href: '/visits', label: 'Visits', icon: 'visits' },
 		{ href: '/meds', label: 'Meds', icon: 'meds' },
-		{ href: '/concerns', label: 'Concerns', icon: 'concerns' },
-		{ href: '/doctors', label: 'Doctors', icon: 'doctors' }
+		{ href: '/concerns', label: 'Concerns', icon: 'concerns' }
 	] as const;
-	const leftTabs = tabs.slice(0, 3);
-	const rightTabs = tabs.slice(3);
+	const leftTabs = tabs.slice(0, 2);
+	const rightTabs = tabs.slice(2);
+	// Screens outside the bar still need a title; doctors keep their own pages.
+	const screenTitles: Record<string, string> = { '/doctors': 'Doctors', '/profile': 'Profile' };
 
 	let theme = $state<'ios' | 'material'>('ios');
 	let switcherOpen = $state(false);
@@ -33,9 +34,9 @@
 	const nav = $derived(ui.nav);
 	const title = $derived(
 		nav?.title ??
-			(path === '/profile'
-				? 'Profile'
-				: (tabs.find((tab) => tab.href === path)?.label ?? 'Medical Tracker'))
+			screenTitles[path] ??
+			tabs.find((tab) => tab.href === path)?.label ??
+			'Medical Tracker'
 	);
 	const barTextColour = $derived(contrastText(appState.activeProfile?.colour ?? '#2f7d75'));
 
@@ -112,10 +113,10 @@
 
 	{#if !nav?.hideTabs}
 		<nav
-			class="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.07] bg-[#f7f7f5]/94 pb-[var(--safe-b)] backdrop-blur-md dark:border-white/[0.08] dark:bg-[#121413]/94"
+			class="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.07] bg-[#f7f7f5] pb-[var(--safe-b)] dark:border-white/[0.08] dark:bg-[#121413]"
 			aria-label="Main"
 		>
-			<div class="mx-auto grid h-[var(--tabbar-h)] w-full max-w-2xl grid-cols-6 lg:max-w-3xl">
+			<div class="mx-auto grid h-[var(--tabbar-h)] w-full max-w-2xl grid-cols-5 lg:max-w-3xl">
 				{#each leftTabs as tab (tab.href)}
 					<a
 						href={tab.href}

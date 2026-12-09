@@ -25,17 +25,29 @@
 
 html,
 body {
-	height: 100%;
+	min-height: 100%;
+}
+
+/* No pull-to-refresh and no rubber band on the shell; lists still scroll. */
+html,
+body {
+	overscroll-behavior: none;
+}
+
+/* Konsta paints html black in dark. The page colour goes on both, so no band
+   shows where the body ends past a short page. */
+html,
+body {
+	background-color: #f7f7f5;
+}
+
+html.dark,
+html.dark body {
+	background-color: #121413;
 }
 
 body {
-	background-color: #f7f7f5;
 	-webkit-tap-highlight-color: transparent;
-	overscroll-behavior-y: none;
-}
-
-html.dark body {
-	background-color: #121413;
 }
 
 /* Small, calm type. Konsta sets sizes; these only soften the edges. */
@@ -60,6 +72,7 @@ html.dark .mt-skel {
 /* Scrolls without a visible bar: the sheet edge stays clean. */
 .mt-scroll {
 	scrollbar-width: none;
+	overscroll-behavior: contain;
 }
 
 .mt-scroll::-webkit-scrollbar {

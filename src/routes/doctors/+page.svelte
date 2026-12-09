@@ -4,8 +4,13 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { byName, CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { QuerySubscription } from 'jazz-tools/svelte';
+	import { onMount } from 'svelte';
+
+	// Doctors sit off the tab bar, so the list needs its own way back.
+	onMount(() => ui.set({ title: 'Doctors', back: '/' }));
 
 	const doctors = new QuerySubscription(() =>
 		appState.activeProfileId
