@@ -17,7 +17,9 @@
 	let error = $state('');
 	let filledFor = $state<string | null>(null);
 
-	const profile = $derived(appState.profiles.find((row) => row.id === ui.editProfileId) ?? null);
+	const profile = $derived(
+		appState.isOwner ? (appState.profiles.find((row) => row.id === ui.editProfileId) ?? null) : null
+	);
 
 	// The form fills once per profile, so typing is never overwritten.
 	$effect(() => {
@@ -40,7 +42,7 @@
 
 	async function save(event: SubmitEvent) {
 		event.preventDefault();
-		if (!profile || saved === 'saving') return;
+		if (!profile || !appState.isOwner || saved === 'saving') return;
 		const clean = name.trim();
 		if (!clean) {
 			error = 'Enter a name.';

@@ -76,6 +76,6 @@
 </script>
 
 <p class="sr-only" aria-live="polite">
-	{#if profiles.isLoading}Loading profiles{:else}{appState.profiles.length} profiles
-	{/if}
+	{#if profiles.isLoading}Loading profiles{:else}{appState.profiles.length}
+		{appState.profiles.length === 1 ? 'profile' : 'profiles'}{/if}
 </p>

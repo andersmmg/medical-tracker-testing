@@ -105,11 +105,15 @@
 	});
 
 	// A button that closes the sheet gives the entry back, so one back press is
-	// never swallowed. A navigation from the sheet keeps its own entry.
+	// never swallowed. A navigation out of the sheet keeps its own entry. The
+	// check waits for that navigation to land, or it would cancel it.
 	$effect(() => {
 		if (panelOpen || !heldBySheet) return;
 		heldBySheet = false;
-		if (history.state?.mtSheet && location.href === heldHref) history.back();
+		const href = heldHref;
+		setTimeout(() => {
+			if (history.state?.mtSheet && location.href === href) history.back();
+		}, 250);
 	});
 
 	function openSearch() {
