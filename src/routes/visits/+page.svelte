@@ -6,24 +6,12 @@
 	import { formatTime, relativeDays, VISIT_STATUS_LABELS } from '$lib/dates.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
-	import { app } from '$lib/jazz.generated.ts';
-	import { QuerySubscription } from 'jazz-tools/svelte';
-
-	const appointments = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.appointments.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 
 	let doctorFilter = $state<string | null>(null);
 
-	const all = $derived(appointments.current ?? []);
-	const doctorRows = $derived(doctors.current ?? []);
+	const all = $derived(profileData.appointments);
+	const doctorRows = $derived(profileData.doctors);
 	const visible = $derived(
 		doctorFilter ? all.filter((visit) => visit.doctor_id === doctorFilter) : all
 	);
@@ -52,7 +40,7 @@
 
 <div class="flex items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
-		{#if appointments.current === undefined}{strings.visits.loading}{:else}{strings.visits.upcomingCount(
+		{#if !profileData.loaded}{strings.visits.loading}{:else}{strings.visits.upcomingCount(
 				upcoming.length
 			)}{/if}
 	</p>
@@ -94,7 +82,7 @@
 	<div class="pb-1"></div>
 {/if}
 
-{#if appointments.current === undefined}
+{#if !profileData.loaded}
 	<div class="space-y-2 px-4" role="status" aria-label={strings.visits.loadingLabel}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>

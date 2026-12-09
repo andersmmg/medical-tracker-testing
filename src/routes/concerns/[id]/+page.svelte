@@ -15,95 +15,65 @@
 	import { ensureDefaultCategories, setConcernStatus } from '$lib/data/concerns.ts';
 	import { formatDate, formatDateMaybe } from '$lib/dates.ts';
 	import type { ConcernStatus } from '$lib/jazz.generated.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
 	const db = getDb();
 	const id = $derived($page.params.id);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
-	const concerns = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const categories = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernCategories.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const entries = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernEntries.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const tags = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernDoctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const appointments = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.appointments.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const discussedRows = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.visitConcerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const concerns = $derived(profileData.concerns);
+	const categories = $derived(profileData.concernCategories);
+	const entries = $derived(profileData.concernEntries);
+	const doctors = $derived(profileData.doctors);
+	const tags = $derived(profileData.concernDoctors);
+	const appointments = $derived(profileData.appointments);
+	const discussedRows = $derived(profileData.visitConcerns);
 
-	const concern = $derived(concerns.current?.find((row) => row.id === id) ?? null);
-	const category = $derived(
-		(categories.current ?? []).find((row) => row.id === concern?.category_id) ?? null
-	);
+	const concern = $derived(concerns.find((row) => row.id === id) ?? null);
+	const category = $derived(categories.find((row) => row.id === concern?.category_id) ?? null);
 	const story = $derived(
-		(entries.current ?? [])
+		entries
 			.filter((row) => row.concern_id === id)
 			.slice()
 			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
 	);
 	const severity = $derived(concern ? currentSeverity(concern, story) : 0);
 	const taggedDoctors = $derived(
-		(tags.current ?? [])
+		tags
 			.filter((tag) => tag.concern_id === id)
-			.map((tag) => (doctors.current ?? []).find((doctor) => doctor.id === tag.doctor_id))
+			.map((tag) => doctors.find((doctor) => doctor.id === tag.doctor_id))
 			.filter((doctor) => doctor !== undefined)
 	);
 	const firstEntry = $derived(story.length > 0 ? story[story.length - 1] : null);
 	/** Visits where this concern came up, newest first. */
 	const discussedVisits = $derived.by(() => {
 		const ids = new Set(
-			(discussedRows.current ?? [])
+			discussedRows
 				.filter((row) => row.concern_id === id)
 				.map((row) => row.appointment_id)
 		);
-		return (appointments.current ?? [])
+		return appointments
 			.filter((visit) => ids.has(visit.id))
 			.slice()
 			.sort((a, b) => b.starts_at.getTime() - a.starts_at.getTime());
 	});
 
 	function visitDoctor(doctorId: string): string {
-		return doctors.current?.find((doctor) => doctor.id === doctorId)?.name ?? strings.concerns.doctorFallback;
+		return doctors.find((doctor) => doctor.id === doctorId)?.name ?? strings.concerns.doctorFallback;
 	}
 
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 
 	$effect(() => {
 		if (!appState.canEdit || !appState.activeProfileId) return;
-		if (categories.current === undefined) return;
-		if (categories.current.length === 0) ensureDefaultCategories(db, appState.activeProfileId);
+		if (!profileData.loaded) return;
+		if (categories.length === 0) ensureDefaultCategories(db, appState.activeProfileId);
 	});
 
 	function openEdit() {
@@ -146,7 +116,7 @@
 	}
 </script>
 
-{#if concerns.current === undefined}
+{#if !profileData.loaded}
 	<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>

@@ -18,13 +18,13 @@
 		VISIT_STATUS_LABELS
 	} from '$lib/dates.ts';
 	import type { Appointment, AppointmentStatus } from '$lib/jazz.generated.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
-	import { onMount } from 'svelte';
+	import { getDb } from 'jazz-tools/svelte';
+	import { onMount, untrack } from 'svelte';
 
 	let {
 		visit = null,
@@ -36,26 +36,26 @@
 	const backPath = $derived(editing ? `/visits/${id}` : '/visits');
 	const presetDoctor = $page.url.searchParams.get('doctor') ?? '';
 
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const doctors = $derived(profileData.doctors);
 
 	const defaultDate = new Date();
 	defaultDate.setSeconds(0, 0);
 	defaultDate.setMinutes(defaultDate.getMinutes() > 30 ? 60 : 30);
 
-	let doctorId = $state(presetDoctor);
-	let date = $state(dateInputValue(defaultDate));
-	let time = $state(timeInputValue(defaultDate));
-	let duration = $state('');
-	let kind = $state<AppointmentFields['kind']>('in_person');
-	let reason = $state('');
-	let status = $state<AppointmentStatus>('upcoming');
-	let notes = $state('');
-	let followUp = $state('');
-	let loaded = $state(false);
+	// The store hands the visit over before the first frame, so an edit opens
+	// with its fields already filled. The snapshot is read once on purpose: the
+	// fields below own the values from here on.
+	const snapshot = untrack(() => (id !== null ? visit : null));
+	let doctorId = $state(snapshot?.doctor_id ?? presetDoctor);
+	let date = $state(dateInputValue(snapshot?.starts_at ?? defaultDate));
+	let time = $state(timeInputValue(snapshot?.starts_at ?? defaultDate));
+	let duration = $state(snapshot?.duration_minutes ? String(snapshot.duration_minutes) : '');
+	let kind = $state<AppointmentFields['kind']>(snapshot?.kind ?? 'in_person');
+	let reason = $state(snapshot?.reason ?? '');
+	let status = $state<AppointmentStatus>(snapshot?.status ?? 'upcoming');
+	let notes = $state(snapshot?.notes ?? '');
+	let followUp = $state(snapshot?.follow_up_on ? dateInputValue(snapshot.follow_up_on) : '');
+	let loaded = $state(untrack(() => snapshot !== null || id === null));
 	let error = $state<string | null>(null);
 	let invalid = $state<string | null>(null);
 	let saving = $state(false);
@@ -65,11 +65,9 @@
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
 	const options = $derived(
-		(doctors.current ?? [])
-			.filter((d) => !d.archived || d.id === doctorId)
-			.sort(byName)
+		doctors.filter((d) => !d.archived || d.id === doctorId).sort(byName)
 	);
-	const hasDoctors = $derived((doctors.current ?? []).some((d) => !d.archived) || !!doctorId);
+	const hasDoctors = $derived(doctors.some((d) => !d.archived) || !!doctorId);
 
 	onMount(() =>
 		ui.set({
@@ -221,7 +219,7 @@
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 </div>
-{:else if !editing && doctors.current !== undefined && !hasDoctors}
+{:else if !editing && profileData.loaded && !hasDoctors}
 	<div class="px-4 pt-6 text-center">
 		<div
 			class="mx-auto w-14 h-14 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] flex items-center justify-center text-icon-muted"

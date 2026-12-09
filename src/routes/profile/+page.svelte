@@ -7,7 +7,9 @@
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { getDb, getJazzSession, QuerySubscription } from 'jazz-tools/svelte';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
+	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
+	import { getDb, getJazzSession } from 'jazz-tools/svelte';
 	import { Sheet } from 'konsta/svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { onMount } from 'svelte';
@@ -15,17 +17,18 @@
 	const db = getDb();
 	const session = getJazzSession();
 
-	const members = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.profileMembers.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const members = $derived(profileData.profileMembers);
 
 	const active = $derived(appState.activeProfile);
 	const isOwner = $derived(appState.isOwner);
 	const accountId = $derived($session.user?.accountId ?? null);
 
-	let me = $state<{ name: string; email: string }>({ name: '', email: '' });
+	// The device's copy shows at once; the session call below only refreshes it.
+	const saved = readIdentity();
+	let me = $state<{ name: string; email: string }>({
+		name: saved?.name ?? '',
+		email: saved?.email ?? ''
+	});
 	let codeState = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 	let copied = $state(false);
 	let roleBusy = $state<string | null>(null);
@@ -61,13 +64,21 @@
 	});
 
 	onMount(async () => {
-		const { data } = await authClient.getSession();
-		me = { name: data?.user?.name ?? '', email: data?.user?.email ?? '' };
+		try {
+			const { data } = await authClient.getSession();
+			if (!data?.user) return;
+			me = { name: data.user.name ?? '', email: data.user.email ?? '' };
+			if (accountId) {
+				saveIdentity({ accountId, name: me.name, email: me.email });
+			}
+		} catch {
+			// Offline: the saved name and email above are enough.
+		}
 	});
 
 	// The owner's row first, then everyone else by the name they joined with.
 	const rows = $derived(
-		[...(members.current ?? [])].sort((a, b) => {
+		[...members].sort((a, b) => {
 			if (a.role !== b.role) return a.role === 'owner' ? -1 : b.role === 'owner' ? 1 : 0;
 			return (a.member_name ?? '').localeCompare(b.member_name ?? '');
 		})

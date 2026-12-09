@@ -2,57 +2,29 @@
 	import { goto } from '$app/navigation';
 	import { formatDate } from '$lib/dates.ts';
 	import { buildIndex, searchChart } from '$lib/search.ts';
-	import { appState } from '$lib/stores/app.svelte.ts';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
-	import { app } from '$lib/jazz.generated.ts';
-	import { QuerySubscription } from 'jazz-tools/svelte';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import Icon from './Icon.svelte';
 	import { strings } from '$lib/strings.ts';
 
 	let { query = '', onPick }: { query?: string; onPick: () => void } = $props();
 
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const appointments = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.appointments.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const medications = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.medications.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const concerns = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const entries = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernEntries.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const doctors = $derived(profileData.doctors);
+	const appointments = $derived(profileData.appointments);
+	const medications = $derived(profileData.medications);
+	const concerns = $derived(profileData.concerns);
+	const entries = $derived(profileData.concernEntries);
 
-	const ready = $derived(
-		doctors.current !== undefined &&
-			appointments.current !== undefined &&
-			medications.current !== undefined &&
-			concerns.current !== undefined &&
-			entries.current !== undefined
-	);
+	const ready = $derived(profileData.loaded);
 
 	// The index follows the local rows, so typing never waits on the network.
 	const index = $derived.by(() =>
 		buildIndex({
-			doctors: doctors.current ?? [],
-			visits: appointments.current ?? [],
-			medications: medications.current ?? [],
-			concerns: concerns.current ?? [],
-			entries: entries.current ?? [],
+			doctors,
+			visits: appointments,
+			medications,
+			concerns,
+			entries,
 			visitTitle: (visit) => `${formatDate(visit.starts_at)} · ${visit.reason}`,
 			entryTitle: (entry) => entry.note?.trim() || strings.common.severityLabel(entry.severity)
 		})

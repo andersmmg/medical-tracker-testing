@@ -7,7 +7,6 @@
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { stopMedication } from '$lib/data/medications.ts';
 	import { formatDate } from '$lib/dates.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import {
 		CHANGE_KIND_LABELS,
 		MED_FORM_LABELS,
@@ -15,46 +14,26 @@
 		viewStatus
 	} from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
 	const db = getDb();
 	const id = $derived($page.params.id);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
-	const medications = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.medications.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const changes = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.medicationChanges.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const appointments = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.appointments.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-
-	const med = $derived(medications.current?.find((row) => row.id === id) ?? null);
+	const med = $derived(profileData.medications.find((row) => row.id === id) ?? null);
 	const history = $derived(
-		(changes.current ?? [])
+		profileData.medicationChanges
 			.filter((row) => row.medication_id === id)
 			.slice()
 			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
 	);
 	const prescriber = $derived(
-		(doctors.current ?? []).find((doc) => doc.id === med?.prescriber_id) ?? null
+		profileData.doctors.find((doc) => doc.id === med?.prescriber_id) ?? null
 	);
 	const status = $derived(med ? viewStatus(med) : null);
 
@@ -68,7 +47,7 @@
 
 	function visitLabel(appointmentId: string | null): string | null {
 		if (!appointmentId) return null;
-		const visit = (appointments.current ?? []).find((row) => row.id === appointmentId);
+		const visit = profileData.appointments.find((row) => row.id === appointmentId);
 		return visit
 			? strings.medications.visitLine(formatDate(visit.starts_at), visit.reason)
 			: strings.medications.visitFallback;
@@ -110,7 +89,7 @@
 	}
 </script>
 
-{#if medications.current === undefined}
+{#if !profileData.loaded}
 	<div class="space-y-2 px-4" role="status" aria-label={strings.medications.loadingAria}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>

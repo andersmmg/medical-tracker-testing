@@ -4,25 +4,17 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import { ensureDefaultCategories, moveCategory } from '$lib/data/concerns.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
 	const db = getDb();
 
-	const categories = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernCategories.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const concerns = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const categories = $derived(profileData.concernCategories);
+	const concerns = $derived(profileData.concerns);
 
 	onMount(() => ui.set({ title: strings.concerns.categories, back: '/concerns' }));
 
@@ -34,16 +26,14 @@
 
 	$effect(() => {
 		if (!appState.canEdit || !appState.activeProfileId) return;
-		if (categories.current === undefined) return;
-		if (categories.current.length === 0) ensureDefaultCategories(db, appState.activeProfileId);
+		if (!profileData.loaded) return;
+		if (categories.length === 0) ensureDefaultCategories(db, appState.activeProfileId);
 	});
 
-	const rows = $derived(
-		(categories.current ?? []).slice().sort((a, b) => a.sort_order - b.sort_order)
-	);
+	const rows = $derived(categories.slice().sort((a, b) => a.sort_order - b.sort_order));
 
 	function countFor(categoryId: string): number {
-		return (concerns.current ?? []).filter((concern) => concern.category_id === categoryId).length;
+		return concerns.filter((concern) => concern.category_id === categoryId).length;
 	}
 
 	// Swap with the neighbour. If two rows share an order, give both a fresh one.
@@ -65,7 +55,7 @@
 <div class="px-4 space-y-3">
 	<p class="px-1 text-[13px] mt-muted">{strings.concerns.categoriesHelp}</p>
 
-	{#if categories.current === undefined}
+	{#if !profileData.loaded}
 		<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>

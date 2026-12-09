@@ -27,10 +27,10 @@
 	let error = $state<string | null>(null);
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 	let signingOut = $state(false);
-	let accountEmail = $state<string | null>(null);
-
 	const storedIdentity = readIdentity();
 	const accountId = $derived($session.user?.accountId ?? storedIdentity?.accountId ?? null);
+	// The saved address shows at once; the session call below only refreshes it.
+	let accountEmail = $state<string | null>(storedIdentity?.email ?? null);
 
 	onMount(async () => {
 		try {

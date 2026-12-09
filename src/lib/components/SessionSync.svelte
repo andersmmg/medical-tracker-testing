@@ -2,6 +2,7 @@
 	import { authClient } from '$lib/auth-client.ts';
 	import { createProfile } from '$lib/profiles.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { settings } from '$lib/stores/settings.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -13,20 +14,17 @@
 	const session = getJazzSession();
 	const profiles = new QuerySubscription(app.profiles);
 	const accountId = $derived($session.user?.accountId ?? null);
-	const membership = new QuerySubscription(() =>
-		appState.activeProfileId && accountId
-			? app.profileMembers.where({
-					profile_id: appState.activeProfileId,
-					member_account_id: accountId
-				})
-			: undefined
-	);
+
+	// One live query set for the whole app, opened before any screen reads it.
+	profileData.start();
 
 	let bootstrapped = false;
 
-	// The auth session is a network call. Keep the name and email on the device
-	// so the account id and the person's name survive an offline start.
+	// The name and email on screen come from the device, so an offline start
+	// shows them at once. The session call below only refreshes them.
 	onMount(async () => {
+		const saved = readIdentity();
+		if (saved) appState.accountId = saved.accountId;
 		try {
 			const { data } = await authClient.getSession();
 			const user = $session.user;
@@ -38,7 +36,7 @@
 				});
 			}
 		} catch {
-			// Offline: the saved identity below is enough.
+			// Offline: the saved identity above is enough.
 		}
 	});
 
@@ -49,22 +47,20 @@
 		appState.setProfiles(rows);
 	});
 
-	// The role on the active profile decides which controls the UI shows.
+	// The role decides which controls the UI shows. It comes from the store's
+	// member rows, so it is known before the screen draws and does not flash.
+	// Until those rows arrive the chart stays read-only.
 	$effect(() => {
-		appState.accountId = accountId ?? readIdentity()?.accountId ?? null;
+		const account = accountId ?? readIdentity()?.accountId ?? null;
+		appState.accountId = account;
+		const profile = appState.activeProfile;
 		const id = appState.activeProfileId;
-		if (!id || !accountId) {
+		if (!id || !account || !profileData.loadedFor(id)) {
 			appState.role = null;
 			return;
 		}
-		const rows = membership.current;
-		if (rows === undefined) {
-			appState.role = null;
-			return;
-		}
-		appState.role =
-			rows[0]?.role ??
-			(appState.activeProfile?.owner_account_id === accountId ? 'owner' : null);
+		const mine = profileData.membersFor(id).find((row) => row.member_account_id === account);
+		appState.role = mine?.role ?? (profile?.owner_account_id === account ? 'owner' : null);
 	});
 
 	// A new account has no profile yet: make its own chart once.

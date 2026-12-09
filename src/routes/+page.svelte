@@ -8,63 +8,38 @@
 	import { viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { app } from '$lib/jazz.generated.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
-	import { QuerySubscription } from 'jazz-tools/svelte';
 
-	const appointments = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.appointments.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const medications = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.medications.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const concerns = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const concernEntries = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernEntries.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const visitItems = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.visitItems.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const appointments = $derived(profileData.appointments);
+	const doctors = $derived(profileData.doctors);
+	const medications = $derived(profileData.medications);
+	const concerns = $derived(profileData.concerns);
+	const concernEntries = $derived(profileData.concernEntries);
+	const visitItems = $derived(profileData.visitItems);
 
 	const upcoming = $derived(
-		(appointments.current ?? [])
+		appointments
 			.filter((visit) => visit.status === 'upcoming')
 			.slice()
 			.sort((a, b) => a.starts_at.getTime() - b.starts_at.getTime())
 	);
 	const next = $derived(upcoming[0] ?? null);
 	const nextDoctor = $derived(
-		next ? ((doctors.current ?? []).find((row) => row.id === next.doctor_id)?.name ?? '') : ''
+		next ? (doctors.find((row) => row.id === next.doctor_id)?.name ?? '') : ''
 	);
 	const nextBringUps = $derived(
-		next ? (visitItems.current ?? []).filter((item) => item.appointment_id === next.id).length : 0
+		next ? visitItems.filter((item) => item.appointment_id === next.id).length : 0
 	);
 	const activeDoctors = $derived(
-		(doctors.current ?? [])
+		doctors
 			.filter((row) => !row.archived)
 			.slice()
 			.sort((a, b) => a.name.localeCompare(b.name))
 	);
 	// The three most recently started active medicines, one short list.
 	const activeMeds = $derived(
-		(medications.current ?? [])
+		medications
 			.filter((med) => viewStatus(med) === 'active')
 			.slice()
 			.sort((a, b) => {
@@ -77,7 +52,7 @@
 	// Open concerns (active or watching), active first, at most three. Within a
 	// group the newest activity comes first.
 	const openConcerns = $derived(
-		(concerns.current ?? [])
+		concerns
 			.filter((concern) => isOpen(concern))
 			.slice()
 			.sort((a, b) => {
@@ -95,7 +70,7 @@
 	}
 
 	function entriesFor(concernId: string) {
-		return (concernEntries.current ?? []).filter((entry) => entry.concern_id === concernId);
+		return concernEntries.filter((entry) => entry.concern_id === concernId);
 	}
 
 	function severityText(value: number): string {
@@ -109,7 +84,7 @@
 		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionNextVisit}</p>
 		<button type="button" onclick={() => goto('/visits')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 	</div>
-	{#if appointments.current === undefined}
+	{#if !profileData.loaded}
 		<Card class="min-h-[148px] p-4" role="status" aria-label={strings.home.loadingNextVisit}>
 			<div class="mt-skel h-3 w-20"></div>
 			<div class="mt-skel mt-4 h-[22px] w-48"></div>
@@ -167,7 +142,7 @@
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionMedications}</p>
 			<button type="button" onclick={() => goto('/meds')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 		</div>
-		{#if medications.current === undefined}
+		{#if !profileData.loaded}
 			<Card class="px-4 py-3.5" role="status" aria-label={strings.home.loadingMedications}>
 				<div class="mt-skel h-3.5 w-40"></div>
 				<div class="mt-skel mt-2 h-3 w-24"></div>
@@ -210,7 +185,7 @@
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionConcerns}</p>
 			<button type="button" onclick={() => goto('/concerns')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 		</div>
-		{#if concerns.current === undefined}
+		{#if !profileData.loaded}
 			<Card class="px-4 py-3.5" role="status" aria-label={strings.home.loadingConcerns}>
 				<div class="mt-skel h-3.5 w-36"></div>
 				<div class="mt-skel mt-2 h-3 w-20"></div>
@@ -256,7 +231,7 @@
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionDoctors}</p>
 			<button type="button" onclick={() => goto('/doctors')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 		</div>
-		{#if doctors.current === undefined}
+		{#if !profileData.loaded}
 			<Card class="px-4 py-3.5" role="status" aria-label={strings.home.loadingDoctors}>
 				<div class="mt-skel h-3.5 w-32"></div>
 				<div class="mt-skel mt-2 h-3 w-20"></div>
@@ -315,7 +290,7 @@
 		</Card>
 	{/if}
 
-	{#if !appState.canEdit && appointments.current && (appointments.current.length > 0 || activeDoctors.length > 0)}
+	{#if !appState.canEdit && profileData.loaded && (appointments.length > 0 || activeDoctors.length > 0)}
 		<p class="px-4 text-center text-[12px] mt-muted lg:col-span-2">
 			{strings.errors.readOnlyChart}
 		</p>

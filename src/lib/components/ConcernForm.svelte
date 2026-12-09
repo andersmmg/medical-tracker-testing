@@ -16,12 +16,12 @@
 	} from '$lib/data/concerns.ts';
 	import { dateInputValue, dateOnly } from '$lib/dates.ts';
 	import type { Concern } from '$lib/jazz.generated.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
 	let {
@@ -33,21 +33,9 @@
 	const editing = $derived(id !== null);
 	const backPath = $derived(editing ? `/concerns/${id}` : '/concerns');
 
-	const categories = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernCategories.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const tags = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernDoctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const categories = $derived(profileData.concernCategories);
+	const doctors = $derived(profileData.doctors);
+	const tags = $derived(profileData.concernDoctors);
 
 	let form = $state<ConcernFields>({
 		title: '',
@@ -67,10 +55,10 @@
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
 	const categoryOptions = $derived(
-		(categories.current ?? []).slice().sort((a, b) => a.sort_order - b.sort_order)
+		categories.slice().sort((a, b) => a.sort_order - b.sort_order)
 	);
 	const doctorOptions = $derived(
-		(doctors.current ?? [])
+		doctors
 			.filter((doctor) => !doctor.archived || doctorIds.includes(doctor.id))
 			.slice()
 			.sort((a, b) => a.name.localeCompare(b.name))
@@ -96,15 +84,15 @@
 			form.status = concern.status;
 			form.notes = concern.notes ?? '';
 			started = concern.started_on ? dateInputValue(concern.started_on) : '';
-			doctorIds = (tags.current ?? [])
+			doctorIds = tags
 				.filter((tag) => tag.concern_id === concern.id)
 				.map((tag) => tag.doctor_id);
 			loaded = true;
 			return;
 		}
-		if (categories.current === undefined) return;
+		if (!profileData.loaded) return;
 		// New profile with no categories yet: lay down the starting list first.
-		if (categories.current.length === 0) {
+		if (categories.length === 0) {
 			if (appState.canEdit && appState.activeProfileId) {
 				ensureDefaultCategories(db, appState.activeProfileId);
 			}
@@ -160,7 +148,7 @@
 		try {
 			if (editing && id) {
 				updateConcern(db, id, fields);
-				const current = (tags.current ?? []).filter((tag) => tag.concern_id === id);
+				const current = tags.filter((tag) => tag.concern_id === id);
 				setConcernDoctors(db, profileIdAtStart, id, doctorIds, current);
 				void goto(`/concerns/${id}`, { replaceState: true });
 			} else {

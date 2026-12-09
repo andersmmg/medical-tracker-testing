@@ -21,64 +21,32 @@
 		VISIT_STATUS_LABELS
 	} from '$lib/dates.ts';
 	import type { AppointmentStatus } from '$lib/jazz.generated.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { CHANGE_KIND_LABELS, isCurrent } from '$lib/medications.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
 	const db = getDb();
 	const id = $derived($page.params.id);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
-	const appointments = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.appointments.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const medChanges = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.medicationChanges.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const medications = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.medications.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const concerns = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const concernTags = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernDoctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const items = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.visitItems.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const discussed = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.visitConcerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const appointments = $derived(profileData.appointments);
+	const doctors = $derived(profileData.doctors);
+	const medChanges = $derived(profileData.medicationChanges);
+	const medications = $derived(profileData.medications);
+	const concerns = $derived(profileData.concerns);
+	const concernTags = $derived(profileData.concernDoctors);
+	const items = $derived(profileData.visitItems);
+	const discussed = $derived(profileData.visitConcerns);
 
-	const visit = $derived(appointments.current?.find((row) => row.id === id) ?? null);
-	const doctor = $derived(doctors.current?.find((row) => row.id === visit?.doctor_id) ?? null);
+	const visit = $derived(appointments.find((row) => row.id === id) ?? null);
+	const doctor = $derived(doctors.find((row) => row.id === visit?.doctor_id) ?? null);
 	const visitChanges = $derived(
-		(medChanges.current ?? [])
+		medChanges
 			.filter((row) => row.appointment_id === id)
 			.slice()
 			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
@@ -86,7 +54,7 @@
 
 	/** What this visit has marked to raise. */
 	const bringUps = $derived.by(() => {
-		const rows = (items.current ?? []).filter((item) => item.appointment_id === id);
+		const rows = items.filter((item) => item.appointment_id === id);
 		const concernsHere = rows.filter((item) => item.kind === 'concern');
 		const medsHere = rows.filter((item) => item.kind === 'medication');
 		return [...concernsHere, ...medsHere];
@@ -102,29 +70,29 @@
 	const doctorConcerns = $derived.by(() => {
 		if (!doctor) return [];
 		const tagged = new Set(
-			(concernTags.current ?? [])
+			concernTags
 				.filter((tag) => tag.doctor_id === doctor.id)
 				.map((tag) => tag.concern_id)
 		);
-		return (concerns.current ?? [])
+		return concerns
 			.filter((concern) => tagged.has(concern.id) && isOpen(concern))
 			.slice()
 			.sort((a, b) => a.title.localeCompare(b.title));
 	});
 
 	const currentMedications = $derived(
-		(medications.current ?? [])
+		medications
 			.filter((med) => isCurrent(med))
 			.slice()
 			.sort((a, b) => a.name.localeCompare(b.name))
 	);
 
 	const discussedHere = $derived(
-		(discussed.current ?? []).filter((row) => row.appointment_id === id)
+		discussed.filter((row) => row.appointment_id === id)
 	);
 	const discussedIds = $derived(new Set(discussedHere.map((row) => row.concern_id)));
 	const allConcerns = $derived(
-		(concerns.current ?? [])
+		concerns
 			.slice()
 			.sort((a, b) => {
 				if (isOpen(a) !== isOpen(b)) return isOpen(a) ? -1 : 1;
@@ -133,17 +101,17 @@
 	);
 
 	function medName(medId: string): string {
-		return medications.current?.find((med) => med.id === medId)?.name ?? strings.visits.medicationFallback;
+		return medications.find((med) => med.id === medId)?.name ?? strings.visits.medicationFallback;
 	}
 
 	function itemLabel(item: (typeof bringUps)[number]): string {
 		if (item.kind === 'concern') {
 			return (
-				concerns.current?.find((concern) => concern.id === item.concern_id)?.title ??
+				concerns.find((concern) => concern.id === item.concern_id)?.title ??
 				strings.visits.concernFallback
 			);
 		}
-		const med = medications.current?.find((row) => row.id === item.medication_id);
+		const med = medications.find((row) => row.id === item.medication_id);
 		return med
 			? `${med.name}${med.strength ? ` ${med.strength}` : ''}`
 			: strings.visits.medicationFallback;
@@ -254,7 +222,7 @@
 	}
 </script>
 
-{#if appointments.current === undefined}
+{#if !profileData.loaded}
 	<div class="space-y-2 px-4" role="status" aria-label={strings.visits.loadingLabel}>
 		<div class="mt-skel h-16 rounded-2xl"></div>
 		<div class="mt-skel h-16 rounded-2xl"></div>
@@ -516,11 +484,11 @@
 			{:else}
 				<div class="flex flex-wrap gap-2">
 					{#each discussedHere as row (row.id)}
-						{#if concerns.current?.find((concern) => concern.id === row.concern_id)}
+						{#if concerns.find((concern) => concern.id === row.concern_id)}
 							<span
 								class="inline-flex min-h-11 items-center rounded-full border border-black/[0.1] px-3.5 text-[13px] text-black/70 dark:border-white/[0.14] dark:text-white/75"
 							>
-								{concerns.current?.find((concern) => concern.id === row.concern_id)?.title}
+								{concerns.find((concern) => concern.id === row.concern_id)?.title}
 							</span>
 						{/if}
 					{/each}

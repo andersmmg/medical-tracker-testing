@@ -9,13 +9,13 @@
 	} from '$lib/data/medications.ts';
 	import { dateInputValue, dateOnly } from '$lib/dates.ts';
 	import type { Medication } from '$lib/jazz.generated.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import { MED_FORMS, MED_STATUSES } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
 	let {
@@ -26,12 +26,6 @@
 	const db = getDb();
 	const editing = $derived(id !== null);
 	const backPath = $derived(editing ? `/meds/${id}` : '/meds');
-
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
 
 	let form = $state<MedicationFields>({
 		name: '',
@@ -50,7 +44,7 @@
 	let start = $state('');
 	let end = $state('');
 	let refills = $state('');
-	let loaded = $state(false);
+	let filled = $state(false);
 	let error = $state<string | null>(null);
 	let invalid = $state<string | null>(null);
 	let saving = $state(false);
@@ -60,10 +54,13 @@
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
 	const doctorOptions = $derived(
-		(doctors.current ?? [])
+		profileData.doctors
 			.filter((doc) => !doc.archived || doc.id === form.prescriber_id)
 			.sort(byName)
 	);
+	// The row is in the store's cache already when the screen opens, so the form
+	// draws filled on its first frame. Only a row that has not answered waits.
+	const ready = $derived(!editing || !!medication);
 
 	onMount(() =>
 		ui.set({
@@ -78,10 +75,10 @@
 	// The edit route renders at once, then the row arrives from the local store.
 	$effect(() => {
 		if (!editing) {
-			loaded = true;
+			filled = true;
 			return;
 		}
-		if (loaded || !medication) return;
+		if (filled || !medication) return;
 		form.name = medication.name;
 		form.strength = medication.strength ?? '';
 		form.form = medication.form;
@@ -95,7 +92,7 @@
 		start = medication.start_date ? dateInputValue(medication.start_date) : '';
 		end = medication.end_date ? dateInputValue(medication.end_date) : '';
 		refills = medication.refills_left != null ? String(medication.refills_left) : '';
-		loaded = true;
+		filled = true;
 	});
 
 	$effect(() => {
@@ -118,7 +115,7 @@
 	});
 
 	function save() {
-		if (saving || !loaded) return;
+		if (saving || !ready) return;
 		if (!form.name.trim()) {
 			error = strings.medications.errorName;
 			invalid = 'name';
@@ -202,7 +199,7 @@
 	}
 </script>
 
-{#if !loaded}
+{#if !ready}
 	<div class="space-y-2 px-4" role="status" aria-label={strings.medications.loadingAria}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>

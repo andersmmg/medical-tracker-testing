@@ -6,13 +6,13 @@
 	import { addMedicationChange, type ChangeFields } from '$lib/data/medications.ts';
 	import { dateInputValue, dateOnly, formatDate } from '$lib/dates.ts';
 	import type { MedicationChangeKind } from '$lib/jazz.generated.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import { CHANGE_KINDS, CHANGE_KIND_LABELS } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
 	let {
@@ -25,24 +25,12 @@
 		visitId ? `/visits/${visitId}` : medicationId ? `/meds/${medicationId}` : '/meds'
 	);
 
-	const medications = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.medications.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const appointments = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.appointments.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-
 	let medId = $state('');
 	let apptId = $state('');
 	let kind = $state<MedicationChangeKind>('discussed');
 	let changeText = $state('');
 	let note = $state('');
 	let date = $state(dateInputValue(new Date()));
-	let loaded = $state(false);
 	let error = $state<string | null>(null);
 	let invalid = $state(false);
 	let saving = $state(false);
@@ -51,17 +39,18 @@
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
 	const medicationOptions = $derived(
-		(medications.current ?? [])
-			.slice()
-			.sort((a, b) => a.name.localeCompare(b.name))
+		profileData.medications.slice().sort((a, b) => a.name.localeCompare(b.name))
 	);
 	const visitOptions = $derived(
-		(appointments.current ?? [])
+		profileData.appointments
 			.slice()
 			.sort((a, b) => b.starts_at.getTime() - a.starts_at.getTime())
 	);
-	const shownMed = $derived(medications.current?.find((row) => row.id === medId) ?? null);
-	const shownVisit = $derived(appointments.current?.find((row) => row.id === apptId) ?? null);
+	const shownMed = $derived(profileData.medications.find((row) => row.id === medId) ?? null);
+	const shownVisit = $derived(profileData.appointments.find((row) => row.id === apptId) ?? null);
+	// The store's rows are already there on a profile it has opened, so the form
+	// only waits on a profile that has not answered yet.
+	const ready = $derived(profileData.loaded);
 
 	onMount(() => {
 		medId = medicationId ?? '';
@@ -75,16 +64,11 @@
 		});
 	});
 
-	// The screen is usable at once; the preset visit fills the date when it arrives.
+	// The preset visit fills the date once its row is there.
 	$effect(() => {
-		if (loaded) return;
-		if (medicationId && medications.current === undefined) return;
-		if (visitId && appointments.current === undefined) return;
-		if (visitId && shownVisit && !filledFromVisit) {
-			date = dateInputValue(shownVisit.starts_at);
-			filledFromVisit = true;
-		}
-		loaded = true;
+		if (!profileData.loaded || !visitId || !shownVisit || filledFromVisit) return;
+		date = dateInputValue(shownVisit.starts_at);
+		filledFromVisit = true;
 	});
 
 	$effect(() => {
@@ -105,7 +89,7 @@
 	});
 
 	function save() {
-		if (saving || !loaded) return;
+		if (saving || !ready) return;
 		if (!medId) {
 			error = strings.medications.errorChooseMedication;
 			invalid = true;
@@ -154,13 +138,13 @@
 	}
 </script>
 
-{#if !loaded}
+{#if !ready}
 	<div class="space-y-2 px-4" role="status" aria-label={strings.medications.loadingAria}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 </div>
-{:else if !medicationId && medications.current !== undefined && medicationOptions.length === 0}
+{:else if !medicationId && medicationOptions.length === 0}
 	<div class="px-4 pt-6 text-center">
 		<div
 			class="mx-auto w-14 h-14 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] flex items-center justify-center text-icon-muted"

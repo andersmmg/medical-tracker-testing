@@ -6,12 +6,12 @@
 	import { clampSeverity, currentSeverity } from '$lib/concerns.ts';
 	import { addConcernEntry } from '$lib/data/concerns.ts';
 	import { dateInputValue, dateOnly } from '$lib/dates.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
 	/** One quick screen: severity, a line, the date. Save sits in the top bar. */
@@ -20,19 +20,11 @@
 	const db = getDb();
 	const backPath = $derived(`/concerns/${concernId}`);
 
-	const concerns = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const entries = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernEntries.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const concerns = $derived(profileData.concerns);
+	const entries = $derived(profileData.concernEntries);
 
-	const concern = $derived(concerns.current?.find((row) => row.id === concernId) ?? null);
-	const story = $derived((entries.current ?? []).filter((row) => row.concern_id === concernId));
+	const concern = $derived(concerns.find((row) => row.id === concernId) ?? null);
+	const story = $derived(entries.filter((row) => row.concern_id === concernId));
 
 	let severity = $state(3);
 	let note = $state('');
@@ -54,7 +46,7 @@
 
 	// Start on the severity shown today.
 	$effect(() => {
-		if (ready || !concern || entries.current === undefined) return;
+		if (ready || !concern || !profileData.loaded) return;
 		severity = clampSeverity(currentSeverity(concern, story));
 		ready = true;
 	});

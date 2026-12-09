@@ -11,28 +11,16 @@
 	} from '$lib/concerns.ts';
 	import { ensureDefaultCategories } from '$lib/data/concerns.ts';
 	import { daysFromToday } from '$lib/dates.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { getDb } from 'jazz-tools/svelte';
 
 	const db = getDb();
 
-	const categories = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernCategories.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const concerns = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const entries = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernEntries.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const categories = $derived(profileData.concernCategories);
+	const concerns = $derived(profileData.concerns);
+	const entries = $derived(profileData.concernEntries);
 
 	let filter = $state<string>('all');
 	let showClosed = $state(false);
@@ -40,18 +28,16 @@
 	// A new profile gets the starting list once, the first time this tab opens.
 	$effect(() => {
 		if (!appState.canEdit || !appState.activeProfileId) return;
-		if (categories.current === undefined) return;
-		if (categories.current.length === 0) ensureDefaultCategories(db, appState.activeProfileId);
+		if (!profileData.loaded) return;
+		if (categories.length === 0) ensureDefaultCategories(db, appState.activeProfileId);
 	});
 
-	const categoryRows = $derived(
-		(categories.current ?? []).slice().sort((a, b) => a.sort_order - b.sort_order)
-	);
+	const categoryRows = $derived(categories.slice().sort((a, b) => a.sort_order - b.sort_order));
 	const categoryById = $derived(new Map(categoryRows.map((category) => [category.id, category])));
 
-	const allConcerns = $derived(concerns.current ?? []);
+	const allConcerns = $derived(concerns);
 	const entriesFor = $derived((concernId: string) =>
-		(entries.current ?? []).filter((entry) => entry.concern_id === concernId)
+		entries.filter((entry) => entry.concern_id === concernId)
 	);
 
 	const visible = $derived(
@@ -118,7 +104,7 @@
 
 <div class="flex h-[52px] items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
-		{#if concerns.current === undefined}{strings.concerns.loadingText}{:else}{strings.concerns.openCount(
+		{#if !profileData.loaded}{strings.concerns.loadingText}{:else}{strings.concerns.openCount(
 				active.length
 			)}{/if}
 	</p>
@@ -161,7 +147,7 @@
 	>
 		{strings.concerns.all}
 	</button>
-	{#if categories.current === undefined}
+	{#if !profileData.loaded}
 		{#each [1, 2, 3, 4] as slot (slot)}
 			<div class="mt-skel h-10 w-20 shrink-0 rounded-full"></div>
 		{/each}
@@ -176,7 +162,7 @@
 	</button>
 </div>
 
-{#if concerns.current === undefined}
+{#if !profileData.loaded}
 	<div class="space-y-2 px-4" role="status" aria-label={strings.concerns.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>

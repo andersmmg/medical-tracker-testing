@@ -3,29 +3,22 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
-	import { app } from '$lib/jazz.generated.ts';
 	import { isCurrent, viewLabel, viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
-	import { QuerySubscription } from 'jazz-tools/svelte';
-
-	const medications = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.medications.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
 
 	let showStopped = $state(false);
 
-	const rows = $derived(medications.current);
+	const rows = $derived(profileData.medications);
 	const current = $derived(
-		(rows ?? [])
+		rows
 			.filter((med) => isCurrent(med))
 			.slice()
 			.sort((a, b) => a.name.localeCompare(b.name))
 	);
 	const stopped = $derived(
-		(rows ?? [])
+		rows
 			.filter((med) => !isCurrent(med))
 			.slice()
 			.sort((a, b) => a.name.localeCompare(b.name))
@@ -34,7 +27,7 @@
 
 <div class="flex items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
-		{#if rows === undefined}{strings.medications.loadingCount}{:else}{strings.medications.medicineCount(
+		{#if !profileData.loaded}{strings.medications.loadingCount}{:else}{strings.medications.medicineCount(
 				current.length
 			)}{/if}
 	</p>
@@ -48,7 +41,7 @@
 	{/if}
 </div>
 
-{#if rows === undefined}
+{#if !profileData.loaded}
 	<div class="space-y-2 px-4" role="status" aria-label={strings.medications.loadingAria}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>

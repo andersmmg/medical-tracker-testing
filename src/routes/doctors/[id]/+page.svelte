@@ -15,70 +15,45 @@
 	} from '$lib/dates.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { app } from '$lib/jazz.generated.ts';
-	import { getDb, QuerySubscription } from 'jazz-tools/svelte';
+	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
 	const db = getDb();
 	const id = $derived($page.params.id);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const appointments = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.appointments.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const doctors = $derived(profileData.doctors);
+	const appointments = $derived(profileData.appointments);
+	const concernTags = $derived(profileData.concernDoctors);
+	const concerns = $derived(profileData.concerns);
+	const concernEntries = $derived(profileData.concernEntries);
+	const medications = $derived(profileData.medications);
 
-	const concernTags = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernDoctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const concerns = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const concernEntries = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concernEntries.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const medications = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.medications.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-
-	const doctor = $derived(doctors.current?.find((row) => row.id === id) ?? null);
+	const doctor = $derived(doctors.find((row) => row.id === id) ?? null);
 	/** Concerns tagged to this doctor: open ones first, then the rest. */
 	const taggedConcerns = $derived.by(() => {
 		const ids = new Set(
-			(concernTags.current ?? [])
+			concernTags
 				.filter((tag) => tag.doctor_id === id)
 				.map((tag) => tag.concern_id)
 		);
-		const rows = (concerns.current ?? []).filter((concern) => ids.has(concern.id));
+		const rows = concerns.filter((concern) => ids.has(concern.id));
 		const open = rows.filter((concern) => isOpen(concern));
 		const rest = rows.filter((concern) => !isOpen(concern));
 		return [...open, ...rest];
 	});
 
 	function entriesFor(concernId: string) {
-		return (concernEntries.current ?? []).filter((entry) => entry.concern_id === concernId);
+		return concernEntries.filter((entry) => entry.concern_id === concernId);
 	}
 
 	function severityText(value: number): string {
 		const word = severityWord(value);
 		return word ? `${value} · ${word}` : String(value);
 	}
-	const visits = $derived((appointments.current ?? []).filter((v) => v.doctor_id === id));
+	const visits = $derived(appointments.filter((v) => v.doctor_id === id));
 	const upcoming = $derived(
 		visits
 			.filter((v) => v.status === 'upcoming')
@@ -92,7 +67,7 @@
 	const portal = $derived(doctor?.portal_url ? normaliseUrl(doctor.portal_url) : null);
 	/** Medicines this doctor prescribes. */
 	const prescribed = $derived(
-		(medications.current ?? [])
+		medications
 			.filter((med) => med.prescriber_id === id)
 			.slice()
 			.sort((a, b) => a.name.localeCompare(b.name))
@@ -131,7 +106,7 @@
 	}
 </script>
 
-{#if doctors.current === undefined}
+{#if !profileData.loaded}
 	<div class="space-y-2 px-4" role="status" aria-label={strings.doctors.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>

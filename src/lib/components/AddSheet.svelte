@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { app } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
-	import { QuerySubscription } from 'jazz-tools/svelte';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { Sheet } from 'konsta/svelte';
 	import Icon from './Icon.svelte';
 	import Skeleton from './Skeleton.svelte';
@@ -17,25 +16,13 @@
 	type Mode = 'main' | 'meds' | 'concerns';
 	let mode = $state<Mode>('main');
 
-	const medications = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.medications.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-	const concerns = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.concerns.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
+	const medications = $derived(profileData.medications);
+	const concerns = $derived(profileData.concerns);
 
 	const profileName = $derived(appState.activeProfile?.name ?? '');
-	const medList = $derived(
-		(medications.current ?? []).slice().sort((a, b) => a.name.localeCompare(b.name))
-	);
+	const medList = $derived(medications.slice().sort((a, b) => a.name.localeCompare(b.name)));
 	const concernList = $derived(
-		(concerns.current ?? [])
-			.slice()
-			.sort((a, b) => a.title.localeCompare(b.title))
+		concerns.slice().sort((a, b) => a.title.localeCompare(b.title))
 	);
 
 	const actions = [
@@ -230,7 +217,7 @@
 				</button>
 			{:else if mode === 'meds'}
 				<p class="px-1 pb-2 text-[13px] mt-muted">{strings.app.whichMedicine}</p>
-				{#if medications.current === undefined}
+				{#if !profileData.loaded}
 					<div class="space-y-2">
 						{#each [0, 1] as row (row)}
 							<Skeleton height={56} class="rounded-2xl" />
@@ -274,7 +261,7 @@
 				{/if}
 			{:else}
 				<p class="px-1 pb-2 text-[13px] mt-muted">{strings.app.whichConcern}</p>
-				{#if concerns.current === undefined}
+				{#if !profileData.loaded}
 					<div class="space-y-2">
 						{#each [0, 1] as row (row)}
 							<Skeleton height={56} class="rounded-2xl" />

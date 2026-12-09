@@ -5,30 +5,23 @@
 	import { byName, CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { app } from '$lib/jazz.generated.ts';
-	import { QuerySubscription } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
 	// Doctors sit off the tab bar, so the list needs its own way back.
 	onMount(() => ui.set({ title: strings.doctors.title, back: '/' }));
 
-	const doctors = new QuerySubscription(() =>
-		appState.activeProfileId
-			? app.doctors.where({ profile_id: appState.activeProfileId })
-			: undefined
-	);
-
 	let showArchived = $state(false);
 
-	const rows = $derived(doctors.current);
-	const active = $derived((rows ?? []).filter((d) => !d.archived).sort(byName));
-	const archived = $derived((rows ?? []).filter((d) => d.archived).sort(byName));
+	const rows = $derived(profileData.doctors);
+	const active = $derived(rows.filter((d) => !d.archived).sort(byName));
+	const archived = $derived(rows.filter((d) => d.archived).sort(byName));
 </script>
 
 <div class="flex items-center justify-between gap-3 px-4 pb-2">
 	<p class="text-[13px] mt-muted">
-		{rows === undefined ? strings.doctors.loadingText : strings.doctors.doctorCount(active.length)}
+		{profileData.loaded ? strings.doctors.doctorCount(active.length) : strings.doctors.loadingText}
 	</p>
 	{#if appState.canEdit}
 		<button type="button"
@@ -40,7 +33,7 @@
 	{/if}
 </div>
 
-{#if rows === undefined}
+{#if !profileData.loaded}
 	<div class="space-y-2 px-4" role="status" aria-label={strings.doctors.loading}>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
