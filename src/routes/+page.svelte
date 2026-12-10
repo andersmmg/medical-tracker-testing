@@ -292,11 +292,11 @@
 		{:else}
 			<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each openConcerns as concern (concern.id)}
-					<div class="flex items-center">
+					<div class="flex items-stretch">
 						<button
 							type="button"
 							onclick={() => goto(`/concerns/${concern.id}`)}
-							class="flex min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 pr-1 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+							class="flex min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 pr-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 						>
 							<span class="min-w-0 flex-1">
 								<span class="flex min-w-0 items-center gap-1.5">
@@ -312,18 +312,15 @@
 							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
 								{severityText(currentSeverity(concern, entriesFor(concern.id)))}
 							</span>
-							<span class="text-icon-disabled shrink-0">
-								<Icon name="chevron-right" size={17} />
-							</span>
 						</button>
 						{#if appState.canEdit}
 							<button
 								type="button"
-								class="mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
+								class="flex min-h-11 w-11 shrink-0 items-center justify-center border-l border-black/[0.05] text-icon-muted active:bg-black/[0.03] dark:border-white/[0.07] dark:active:bg-white/[0.05]"
 								aria-label={strings.a11y.addEntryFor(concern.title)}
 								onclick={() => addEntry(concern.id)}
 							>
-								<Icon name="edit" size={17} />
+								<Icon name="plus" size={17} />
 							</button>
 						{/if}
 					</div>
