@@ -430,7 +430,8 @@ export async function importProfileFile(
 				severity: row.severity,
 				status: row.status,
 				started_on: row.started_on ? new Date(row.started_on) : null,
-				notes: row.notes ?? null
+				notes: row.notes ?? null,
+				tags: row.tags ?? []
 			});
 			concerns.set(row.id, write.value.id);
 		}

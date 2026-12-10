@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import Field from '$lib/components/Field.svelte';
 	import SeverityPicker from '$lib/components/SeverityPicker.svelte';
+	import TagField from '$lib/components/TagField.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import {
 		CONCERN_STATUSES,
@@ -36,6 +37,8 @@
 	const categories = $derived(profileData.concernCategories);
 	const doctors = $derived(profileData.doctors);
 	const tags = $derived(profileData.concernDoctors);
+	// Every tag in the profile, for the suggestions under the field.
+	const usedTags = $derived(profileData.concerns.flatMap((row) => row.tags ?? []));
 
 	let form = $state<ConcernFields>({
 		title: '',
@@ -43,7 +46,8 @@
 		severity: 3,
 		status: 'active',
 		started_on: null,
-		notes: ''
+		notes: '',
+		tags: []
 	});
 	let started = $state('');
 	let doctorIds = $state<string[]>([]);
@@ -83,6 +87,7 @@
 			form.severity = concern.severity;
 			form.status = concern.status;
 			form.notes = concern.notes ?? '';
+			form.tags = [...(concern.tags ?? [])];
 			started = concern.started_on ? dateInputValue(concern.started_on) : '';
 			doctorIds = tags
 				.filter((tag) => tag.concern_id === concern.id)
@@ -263,6 +268,10 @@
 				bind:value={form.notes}
 				placeholder={strings.concerns.notesPlaceholder}
 			/>
+		</section>
+
+		<section class={CARD_CLASS}>
+			<TagField bind:tags={form.tags} used={usedTags} />
 		</section>
 
 		<section class="{CARD_CLASS} px-4 py-3">

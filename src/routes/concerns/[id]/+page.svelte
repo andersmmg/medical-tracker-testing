@@ -213,6 +213,18 @@
 					)}
 				</p>
 			{/if}
+
+			{#if concern.tags.length > 0}
+				<div class="mt-3 flex flex-wrap gap-1.5">
+					{#each concern.tags as tag (tag)}
+						<span
+							class="max-w-[10rem] truncate rounded-full bg-black/[0.05] px-2.5 py-1 text-[12px] font-medium text-black/65 dark:bg-white/[0.09] dark:text-white/70"
+						>
+							{tag}
+						</span>
+					{/each}
+				</div>
+			{/if}
 		</section>
 
 		{#if appState.canEdit}

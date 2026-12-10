@@ -391,6 +391,12 @@ const concerns = {
 	statusLabel: (label: string) => `Status: ${label}`,
 	statusResolved: 'Resolved',
 	statusWatching: 'Watching',
+	tagAdd: (tag: string) => `Add ${tag}`,
+	tagNew: (tag: string) => `Add “${tag}”`,
+	tagRemove: (tag: string) => `Remove ${tag}`,
+	tags: 'Tags',
+	tagsHint: 'Optional.',
+	tagsPlaceholder: 'Morning',
 	title: 'Title',
 	titlePlaceholder: 'Stomachache'
 } as const;

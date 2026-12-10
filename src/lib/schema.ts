@@ -167,7 +167,9 @@ export const schema = s.defineSchema({
 				status: s.enum('active', 'watching', 'resolved'),
 				/** Date only, at local midnight. */
 				started_on: s.timestamp().optional(),
-				notes: s.string().optional()
+				notes: s.string().optional(),
+				/** Short words, such as "morning" or "after walking". Empty until tagged. */
+				tags: s.array(s.string()).default([])
 			},
 			{
 				profile: s.rel('profiles', 'profile_id'),

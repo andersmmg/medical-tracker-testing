@@ -7,6 +7,7 @@ import type {
 } from '$lib/jazz.generated.ts';
 import { app } from '$lib/jazz.generated.ts';
 import { DEFAULT_CATEGORIES } from '$lib/concerns.ts';
+import { cleanTags } from '$lib/tags.ts';
 
 function clean(value: string): string | null {
 	const trimmed = value.trim();
@@ -20,6 +21,7 @@ export type ConcernFields = {
 	status: ConcernStatus;
 	started_on: Date | null;
 	notes: string;
+	tags: string[];
 };
 
 export function createConcern(db: Db, profileId: string, fields: ConcernFields): Concern {
@@ -30,7 +32,8 @@ export function createConcern(db: Db, profileId: string, fields: ConcernFields):
 		severity: fields.severity,
 		status: fields.status,
 		started_on: fields.started_on,
-		notes: clean(fields.notes)
+		notes: clean(fields.notes),
+		tags: cleanTags(fields.tags)
 	});
 	const concern = write.value;
 	// A new concern opens with one entry from the form: today, the severity
@@ -54,7 +57,8 @@ export function updateConcern(db: Db, id: string, fields: ConcernFields) {
 		severity: fields.severity,
 		status: fields.status,
 		started_on: fields.started_on,
-		notes: clean(fields.notes)
+		notes: clean(fields.notes),
+		tags: cleanTags(fields.tags)
 	});
 }
 
