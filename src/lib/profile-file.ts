@@ -58,6 +58,11 @@ export type ProfileFileRead =
 	| { ok: true; file: ProfileFile; info: ProfileFileInfo }
 	| { ok: false; reason: 'bad' | 'newer' };
 
+/** The same read, keeping the rows that pass and counting the rest. */
+export type ProfileFileSkipped =
+	| { ok: true; file: ProfileFile; info: ProfileFileInfo; skipped: number }
+	| { ok: false; reason: 'bad' | 'newer' };
+
 const stamp = (value: Date): string => value.toISOString();
 const stampOrNull = (value: Date | null): string | null => (value ? stamp(value) : null);
 
@@ -132,17 +137,22 @@ export function profileFileName(name: string, date: Date): string {
 	return `medical-tracker-${slug}-${date.getFullYear()}-${month}-${day}.json`;
 }
 
-/** Hand the file to the browser, so the phone or laptop saves it. */
-export function downloadProfileFile(file: ProfileFile): void {
-	const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
+/** Hand a JSON file to the browser, so the phone or laptop saves it. */
+export function downloadJson(value: unknown, fileName: string): void {
+	const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' });
 	const url = URL.createObjectURL(blob);
 	const link = document.createElement('a');
 	link.href = url;
-	link.download = profileFileName(file.profile.name, new Date());
+	link.download = fileName;
 	document.body.append(link);
 	link.click();
 	link.remove();
 	setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Hand the file to the browser, so the phone or laptop saves it. */
+export function downloadProfileFile(file: ProfileFile): void {
+	downloadJson(file, profileFileName(file.profile.name, new Date()));
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -179,24 +189,173 @@ function hasFields(row: unknown, fields: Record<string, (value: unknown) => bool
 	return Object.entries(fields).every(([key, check]) => check(row[key]));
 }
 
-function readRows(data: Record<string, unknown>, key: string): Record<string, unknown>[] | null {
-	const rows = data[key];
-	if (!Array.isArray(rows)) return null;
-	if (!rows.every((row) => isObject(row) && isFilled(row.id))) return null;
-	const ids = new Set(rows.map((row) => row.id));
-	return ids.size === rows.length ? (rows as Record<string, unknown>[]) : null;
-}
+const ROW_TABLES = [
+	'doctors',
+	'concern_categories',
+	'concerns',
+	'concern_doctors',
+	'concern_entries',
+	'medications',
+	'medication_changes',
+	'visits',
+	'visit_items',
+	'visit_concerns'
+] as const;
 
-const idsOf = (rows: Record<string, unknown>[]) => new Set(rows.map((row) => row.id as string));
-const links = (ids: Set<string>) => (value: unknown) => typeof value === 'string' && ids.has(value);
+type RowTable = (typeof ROW_TABLES)[number];
+type Tables = Record<RowTable, Record<string, unknown>[]>;
+
+const links = (ids: Set<string>) => (value: unknown) =>
+	typeof value === 'string' && ids.has(value);
 const optionalLink = (ids: Set<string>) => (value: unknown) =>
 	value === null || value === undefined || (typeof value === 'string' && ids.has(value));
 
+/** Parents before children, so a row is checked against the rows already kept. */
+const TABLE_ORDER: RowTable[] = [
+	'doctors',
+	'concern_categories',
+	'concerns',
+	'medications',
+	'visits',
+	'concern_doctors',
+	'concern_entries',
+	'medication_changes',
+	'visit_items',
+	'visit_concerns'
+];
+
+function rowChecks(
+	ids: Record<RowTable, Set<string>>
+): Record<RowTable, (row: unknown) => boolean> {
+	return {
+		doctors: (row) =>
+			hasFields(row, {
+				name: isFilled,
+				specialty: isOptionalString,
+				organisation: isOptionalString,
+				phone: isOptionalString,
+				email: isOptionalString,
+				address: isOptionalString,
+				portal_url: isOptionalString,
+				notes: isOptionalString,
+				archived: (value) => typeof value === 'boolean'
+			}),
+		concern_categories: (row) =>
+			hasFields(row, {
+				name: isFilled,
+				colour: isFilled,
+				sort_order: (value) => typeof value === 'number' && Number.isInteger(value)
+			}),
+		concerns: (row) =>
+			hasFields(row, {
+				title: isFilled,
+				category_id: links(ids.concern_categories),
+				severity: (value) => typeof value === 'number' && Number.isInteger(value),
+				status: isEnum(CONCERN_STATUSES),
+				started_on: (value) => value === null || isDate(value),
+				notes: isOptionalString,
+				tags: (value) => value === undefined || (Array.isArray(value) && value.every(isFilled))
+			}),
+		concern_doctors: (row) =>
+			hasFields(row, {
+				concern_id: links(ids.concerns),
+				doctor_id: links(ids.doctors)
+			}),
+		concern_entries: (row) =>
+			hasFields(row, {
+				concern_id: links(ids.concerns),
+				occurred_on: isDate,
+				no_date: (value) => typeof value === 'boolean',
+				severity: (value) => typeof value === 'number' && Number.isInteger(value),
+				note: isOptionalString
+			}),
+		medications: (row) =>
+			hasFields(row, {
+				name: isFilled,
+				strength: isOptionalString,
+				form: isEnum(MEDICATION_FORMS),
+				dosage: isFilled,
+				frequency: isFilled,
+				start_date: (value) => value === null || isDate(value),
+				end_date: (value) => value === null || isDate(value),
+				prescriber_id: optionalLink(ids.doctors),
+				pharmacy: isOptionalString,
+				refills_left: isOptionalInt,
+				status: isEnum(MEDICATION_STATUSES),
+				stop_reason: isOptionalString
+			}),
+		medication_changes: (row) =>
+			hasFields(row, {
+				medication_id: links(ids.medications),
+				appointment_id: optionalLink(ids.visits),
+				kind: isEnum(CHANGE_KINDS),
+				change_text: isOptionalString,
+				note: isOptionalString,
+				occurred_on: isDate,
+				no_date: (value) => typeof value === 'boolean'
+			}),
+		visits: (row) =>
+			hasFields(row, {
+				doctor_id: links(ids.doctors),
+				starts_at: isDate,
+				duration_minutes: isOptionalInt,
+				kind: isEnum(VISIT_KINDS),
+				reason: isFilled,
+				status: isEnum(VISIT_STATUSES),
+				notes: isOptionalString,
+				follow_up_on: (value) => value === null || isDate(value)
+			}),
+		visit_items: (row) =>
+			hasFields(row, {
+				appointment_id: links(ids.visits),
+				kind: isEnum(ITEM_KINDS),
+				concern_id: optionalLink(ids.concerns),
+				medication_id: optionalLink(ids.medications)
+			}),
+		visit_concerns: (row) =>
+			hasFields(row, {
+				concern_id: links(ids.concerns),
+				appointment_id: links(ids.visits)
+			})
+	};
+}
+
 /**
- * Check a whole file before any write, so a bad or newer file changes nothing.
- * The reference checks matter: one dangling doctor id would break a visit.
+ * Every table must be a list of rows with their own ids. A row that fails its
+ * own check, or that points at a row dropped here, is left out of the result.
  */
-export function readProfileFile(raw: string): ProfileFileRead {
+function filterTables(data: Record<string, unknown>): { tables: Tables; skipped: number } | null {
+	const raw = {} as Tables;
+	for (const table of ROW_TABLES) {
+		const rows = data[table];
+		if (!Array.isArray(rows)) return null;
+		if (!rows.every((row) => isObject(row) && isFilled(row.id))) return null;
+		const ids = new Set(rows.map((row) => row.id));
+		if (ids.size !== rows.length) return null;
+		raw[table] = rows as Record<string, unknown>[];
+	}
+
+	const ids = Object.fromEntries(ROW_TABLES.map((table) => [table, new Set<string>()])) as Record<
+		RowTable,
+		Set<string>
+	>;
+	const checks = rowChecks(ids);
+	const tables = {} as Tables;
+	let skipped = 0;
+	for (const table of TABLE_ORDER) {
+		const keep = raw[table].filter((row) => checks[table](row));
+		skipped += raw[table].length - keep.length;
+		tables[table] = keep;
+		for (const row of keep) ids[table].add(row.id as string);
+	}
+	return { tables, skipped };
+}
+
+type ParsedProfile =
+	| { ok: true; file: ProfileFile; info: ProfileFileInfo; skipped: number }
+	| { ok: false; reason: 'bad' | 'newer' };
+
+function parseProfileFile(raw: string, keepGoodRows: boolean): ParsedProfile {
 	let data: unknown;
 	try {
 		data = JSON.parse(raw);
@@ -211,147 +370,40 @@ export function readProfileFile(raw: string): ProfileFileRead {
 	const profile = data.profile;
 	if (!isObject(profile) || !isFilled(profile.name)) return { ok: false, reason: 'bad' };
 
-	const doctors = readRows(data, 'doctors');
-	const categories = readRows(data, 'concern_categories');
-	const concerns = readRows(data, 'concerns');
-	const concernDoctors = readRows(data, 'concern_doctors');
-	const entries = readRows(data, 'concern_entries');
-	const medications = readRows(data, 'medications');
-	const changes = readRows(data, 'medication_changes');
-	const visits = readRows(data, 'visits');
-	const items = readRows(data, 'visit_items');
-	const discussed = readRows(data, 'visit_concerns');
-	const lists = [
-		doctors,
-		categories,
-		concerns,
-		concernDoctors,
-		entries,
-		medications,
-		changes,
-		visits,
-		items,
-		discussed
-	];
-	if (lists.some((rows) => rows === null)) return { ok: false, reason: 'bad' };
-	const [doctorRows, categoryRows, concernRows, tagRows, entryRows, medRows, changeRows, visitRows, itemRows, discussedRows] =
-		lists as Record<string, unknown>[][];
+	const filtered = filterTables(data);
+	if (!filtered) return { ok: false, reason: 'bad' };
+	if (!keepGoodRows && filtered.skipped > 0) return { ok: false, reason: 'bad' };
 
-	const valid =
-		doctorRows.every((row) =>
-			hasFields(row, {
-				name: isFilled,
-				specialty: isOptionalString,
-				organisation: isOptionalString,
-				phone: isOptionalString,
-				email: isOptionalString,
-				address: isOptionalString,
-				portal_url: isOptionalString,
-				notes: isOptionalString,
-				archived: (value) => typeof value === 'boolean'
-			})
-		) &&
-		categoryRows.every((row) =>
-			hasFields(row, {
-				name: isFilled,
-				colour: isFilled,
-				sort_order: (value) => typeof value === 'number' && Number.isInteger(value)
-			})
-		) &&
-		concernRows.every((row) =>
-			hasFields(row, {
-				title: isFilled,
-				category_id: links(idsOf(categoryRows)),
-				severity: (value) => typeof value === 'number' && Number.isInteger(value),
-				status: isEnum(CONCERN_STATUSES),
-				started_on: (value) => value === null || isDate(value),
-				notes: isOptionalString
-			})
-		) &&
-		tagRows.every((row) =>
-			hasFields(row, {
-				concern_id: links(idsOf(concernRows)),
-				doctor_id: links(idsOf(doctorRows))
-			})
-		) &&
-		entryRows.every((row) =>
-			hasFields(row, {
-				concern_id: links(idsOf(concernRows)),
-				occurred_on: isDate,
-				no_date: (value) => typeof value === 'boolean',
-				severity: (value) => typeof value === 'number' && Number.isInteger(value),
-				note: isOptionalString
-			})
-		) &&
-		medRows.every((row) =>
-			hasFields(row, {
-				name: isFilled,
-				strength: isOptionalString,
-				form: isEnum(MEDICATION_FORMS),
-				dosage: isFilled,
-				frequency: isFilled,
-				start_date: (value) => value === null || isDate(value),
-				end_date: (value) => value === null || isDate(value),
-				prescriber_id: optionalLink(idsOf(doctorRows)),
-				pharmacy: isOptionalString,
-				refills_left: isOptionalInt,
-				status: isEnum(MEDICATION_STATUSES),
-				stop_reason: isOptionalString
-			})
-		) &&
-		changeRows.every((row) =>
-			hasFields(row, {
-				medication_id: links(idsOf(medRows)),
-				appointment_id: optionalLink(idsOf(visitRows)),
-				kind: isEnum(CHANGE_KINDS),
-				change_text: isOptionalString,
-				note: isOptionalString,
-				occurred_on: isDate,
-				no_date: (value) => typeof value === 'boolean'
-			})
-		) &&
-		visitRows.every((row) =>
-			hasFields(row, {
-				doctor_id: links(idsOf(doctorRows)),
-				starts_at: isDate,
-				duration_minutes: isOptionalInt,
-				kind: isEnum(VISIT_KINDS),
-				reason: isFilled,
-				status: isEnum(VISIT_STATUSES),
-				notes: isOptionalString,
-				follow_up_on: (value) => value === null || isDate(value)
-			})
-		) &&
-		itemRows.every((row) =>
-			hasFields(row, {
-				appointment_id: links(idsOf(visitRows)),
-				kind: isEnum(ITEM_KINDS),
-				concern_id: optionalLink(idsOf(concernRows)),
-				medication_id: optionalLink(idsOf(medRows))
-			})
-		) &&
-		discussedRows.every((row) =>
-			hasFields(row, {
-				concern_id: links(idsOf(concernRows)),
-				appointment_id: links(idsOf(visitRows))
-			})
-		);
-
-	if (!valid) return { ok: false, reason: 'bad' };
-
-	const file = { ...data, profile } as unknown as ProfileFile;
+	const file = { ...data, profile, ...filtered.tables } as unknown as ProfileFile;
 	return {
 		ok: true,
 		file,
 		info: {
 			name: profile.name.trim(),
-			doctors: doctorRows.length,
-			visits: visitRows.length,
-			medications: medRows.length,
-			concerns: concernRows.length
-		}
+			doctors: filtered.tables.doctors.length,
+			visits: filtered.tables.visits.length,
+			medications: filtered.tables.medications.length,
+			concerns: filtered.tables.concerns.length
+		},
+		skipped: filtered.skipped
 	};
 }
+
+/**
+ * Check a whole file before any write, so a bad or newer file changes nothing.
+ * The reference checks matter: one dangling doctor id would break a visit.
+ */
+export function readProfileFile(raw: string): ProfileFileRead {
+	const result = parseProfileFile(raw, false);
+	if (!result.ok) return result;
+	return { ok: true, file: result.file, info: result.info };
+}
+
+/** The same check, but the rows that pass are kept and the rest are counted. */
+export function readProfileFileWithSkips(raw: string): ProfileFileSkipped {
+	return parseProfileFile(raw, true);
+}
+
 
 /**
  * A name that does not hide an existing profile. A second copy of the same

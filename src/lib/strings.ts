@@ -571,6 +571,32 @@ const settings = {
 	deviceBuild: (version: string, commit: string) => `This device: ${version} · ${commit}`,
 	newestBuild: (label: string) => `Newest build: ${label}`,
 	newVersionFound: 'New version found',
+	backup: 'Backup',
+	backupAdded: (count: number) =>
+		count === 1 ? 'Added 1 profile' : `Added ${count} profiles`,
+	backupAddedHint: 'Open one of the new profiles.',
+	backupBadFile: 'That file is not a Medical Tracker backup. Nothing changed.',
+	backupCount: (profiles: number, records: number) =>
+		`${profiles === 1 ? '1 profile' : `${profiles} profiles`} · ${records === 1 ? '1 record' : `${records} records`}`,
+	backupDownload: 'Download a backup',
+	backupDownloadHint: 'One file with every profile you own.',
+	backupFailed: 'Could not import. Nothing was added.',
+	backupFailedSome: (count: number) =>
+		count === 1 ? '1 profile could not be added.' : `${count} profiles could not be added.`,
+	backupImport: 'Import a backup',
+	backupImportHint: 'Adds the profiles in a backup file.',
+	backupImporting: 'Importing…',
+	backupNewer: 'This backup comes from a newer app version. Update the app, then try again.',
+	backupNothing: 'That backup has no profiles to add.',
+	backupSkipped: (count: number) =>
+		count === 1
+			? '1 record cannot be read. It will be skipped.'
+			: `${count} records cannot be read. They will be skipped.`,
+	backupSkippedAdded: (count: number) =>
+		count === 1 ? '1 record was skipped.' : `${count} records were skipped.`,
+	backupSummary: 'Import this backup?',
+	backupSummaryBody: 'The profiles are added as new ones. Nothing you have is changed.',
+	backupSummaryConfirm: 'Import backup',
 	notChecked: 'Not checked yet',
 	otherProfiles: 'Other profiles',
 	otherProfilesEmpty: 'No other profiles yet.',

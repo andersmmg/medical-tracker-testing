@@ -8,6 +8,18 @@
 	import { forgetIdentity } from '$lib/stores/identity.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { authClient } from '$lib/auth-client.ts';
+	import {
+		buildAccountFile,
+		downloadAccountFile,
+		importAccountFile,
+		readAccountFile,
+		type AccountFile,
+		type AccountFileInfo
+	} from '$lib/account-file.ts';
+	import { importedName } from '$lib/profile-file.ts';
+	import type { Profile } from '$lib/jazz.generated.ts';
+	import { ownedCharts } from '$lib/profiles.ts';
+	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 	import { ACCENTS, HOME_TAB, settings, TABS, type TabHref } from '$lib/stores/settings.svelte.ts';
 	import { update } from '$lib/stores/update.svelte.ts';
@@ -21,14 +33,112 @@
 	unsubscribe as unsubscribePush
 } from '$lib/reminders.ts';
 	import { readArrival } from '$lib/push-arrival.ts';
-import { Segmented, SegmentedButton } from 'konsta/svelte';
-import { getJazzSession } from 'jazz-tools/svelte';
+import { Segmented, SegmentedButton, Sheet } from 'konsta/svelte';
+import { getDb, getJazzSession } from 'jazz-tools/svelte';
 import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
 
 	const session = getJazzSession();
+	const db = getDb();
 	let signOutAllOpen = $state(false);
 	let signingOutAll = $state(false);
+
+	let backupBusy = $state(false);
+	let backupError = $state('');
+	let backupInput = $state<HTMLInputElement>();
+	/** The file waiting for its confirm step, and what it holds. */
+	let backupFile = $state<AccountFile | null>(null);
+	let backupInfo = $state<AccountFileInfo | null>(null);
+	/** The names the new profiles will get, planned the same way the import does. */
+	let backupNames = $state<string[]>([]);
+	/** The profiles added by the last import, for the card that opens them. */
+	let imported = $state<Profile[]>([]);
+	let importedSkipped = $state(0);
+	let importedFailed = $state(0);
+
+	async function downloadBackup() {
+		const accountId = appState.accountId;
+		if (backupBusy || !accountId) return;
+		backupBusy = true;
+		backupError = '';
+		try {
+			downloadAccountFile(await buildAccountFile(db, ownedCharts(appState.profiles, accountId)));
+		} catch {
+			backupError = strings.profile.exportFailed;
+		} finally {
+			backupBusy = false;
+		}
+	}
+
+	async function pickBackup(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		// Clearing the value lets the same file be picked again after a fix.
+		input.value = '';
+		if (!file) return;
+		backupError = '';
+		imported = [];
+		importedSkipped = 0;
+		importedFailed = 0;
+		try {
+			const result = readAccountFile(await file.text());
+			if (!result.ok) {
+				backupError =
+					result.reason === 'newer' ? strings.settings.backupNewer : strings.settings.backupBadFile;
+				return;
+			}
+			backupFile = result.file;
+			backupInfo = result.info;
+			backupNames = plannedNames(result.info.names);
+		} catch {
+			backupError = strings.settings.backupBadFile;
+		}
+	}
+
+	function plannedNames(names: string[]): string[] {
+		const taken = appState.profiles.map((row) => row.name);
+		return names.map((name) => {
+			const next = importedName(name, taken);
+			taken.push(next);
+			return next;
+		});
+	}
+
+	function closeBackup() {
+		if (backupBusy) return;
+		backupFile = null;
+		backupInfo = null;
+		backupNames = [];
+	}
+
+	async function confirmBackup() {
+		const file = backupFile;
+		const accountId = appState.accountId;
+		if (!file || !accountId || backupBusy) return;
+		backupBusy = true;
+		try {
+			const result = await importAccountFile(db, file, {
+				accountId,
+				taken: appState.profiles.map((row) => row.name)
+			});
+			importedSkipped = backupInfo?.skipped ?? 0;
+			importedFailed = result.failed;
+			imported = result.created;
+			if (result.created.length === 0) backupError = strings.settings.backupFailed;
+			else toast.show(strings.settings.backupAdded(result.created.length));
+		} finally {
+			backupBusy = false;
+			backupFile = null;
+			backupInfo = null;
+			backupNames = [];
+		}
+	}
+
+	function openImported(id: string) {
+		appState.setActive(id);
+		imported = [];
+		void goto('/');
+	}
 
 	onMount(() => ui.set({ title: strings.settings.title, back: '/' }));
 
@@ -544,6 +654,76 @@ import { goto } from '$app/navigation';
 	</section>
 
 	<section>
+		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.backup}</p>
+		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<button
+				type="button"
+				class="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-black/[0.03] disabled:opacity-60 dark:active:bg-white/[0.05]"
+				onclick={() => void downloadBackup()}
+				disabled={backupBusy}
+			>
+				<span class="min-w-0">
+					<span class="block text-[14px] font-medium text-black dark:text-white">{strings.settings.backupDownload}</span>
+					<span class="block text-[12px] mt-muted">{strings.settings.backupDownloadHint}</span>
+				</span>
+				<span class="shrink-0 text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
+			</button>
+			<button
+				type="button"
+				class="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-black/[0.03] disabled:opacity-60 dark:active:bg-white/[0.05]"
+				onclick={() => backupInput?.click()}
+				disabled={backupBusy}
+			>
+				<span class="min-w-0">
+					<span class="block text-[14px] font-medium text-black dark:text-white">{strings.settings.backupImport}</span>
+					<span class="block text-[12px] mt-muted">{strings.settings.backupImportHint}</span>
+				</span>
+				<span class="shrink-0 text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
+			</button>
+			<input
+				bind:this={backupInput}
+				type="file"
+				accept="application/json,.json"
+				class="hidden"
+				onchange={pickBackup}
+			/>
+			{#if backupError}
+				<p class="px-4 py-3 text-[12px] text-[#c2564b]" role="alert">{backupError}</p>
+			{/if}
+		</Card>
+
+		{#if imported.length > 0}
+			<Card class="mt-3 divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="px-4 py-3">
+					<p class="text-[13px] font-medium text-black dark:text-white">
+						{strings.settings.backupAdded(imported.length)}
+					</p>
+					<p class="mt-0.5 text-[12px] mt-muted">{strings.settings.backupAddedHint}</p>
+					{#if importedFailed > 0}
+						<p class="mt-1 text-[12px] text-[#c2564b]">{strings.settings.backupFailedSome(importedFailed)}</p>
+					{/if}
+					{#if importedSkipped > 0}
+						<p class="mt-1 text-[12px] text-[#a4442f] dark:text-[#e2a08c]">
+							{strings.settings.backupSkippedAdded(importedSkipped)}
+						</p>
+					{/if}
+				</div>
+				{#each imported as row (row.id)}
+					<button
+						type="button"
+						class="flex min-h-14 w-full items-center gap-3 px-4 py-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+						onclick={() => openImported(row.id)}
+					>
+						<span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: {row.colour}"></span>
+						<span class="min-w-0 flex-1 truncate text-[14px] font-medium text-black dark:text-white">{row.name}</span>
+						<span class="shrink-0 text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
+					</button>
+				{/each}
+			</Card>
+		{/if}
+	</section>
+
+	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.account}</p>
 		<Card>
 			<button
@@ -574,6 +754,48 @@ import { goto } from '$app/navigation';
 		</Card>
 	</section>
 </div>
+
+<Sheet opened={backupInfo !== null} onBackdropClick={closeBackup} class="pb-safe">
+	{#if backupInfo}
+		<div class="contents" use:sheetDrag={{ onClose: closeBackup }}>
+			<div class="pt-2.5 pb-1 flex justify-center">
+				<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
+			</div>
+
+			<div class="px-5 pt-2 pb-1">
+				<h2 class="text-[17px] font-semibold text-black dark:text-white">
+					{strings.settings.backupSummary}
+				</h2>
+				<p class="mt-2 text-[15px] font-medium text-black dark:text-white">
+					{strings.settings.backupCount(backupInfo.profiles, backupInfo.records)}
+				</p>
+				<p class="mt-1 truncate text-[13px] mt-muted">{backupNames.join(' · ')}</p>
+				{#if backupInfo.skipped > 0}
+					<p class="mt-2 text-[12px] text-[#a4442f] dark:text-[#e2a08c]" role="status">
+						{strings.settings.backupSkipped(backupInfo.skipped)}
+					</p>
+				{/if}
+				<p class="mt-3 text-[13px] mt-muted">{strings.settings.backupSummaryBody}</p>
+			</div>
+
+			<div class="px-4 pb-6 pt-4">
+				<button
+					class="w-full h-12 rounded-xl bg-accent-fill text-white text-[15px] font-semibold disabled:opacity-60"
+					onclick={() => void confirmBackup()}
+					disabled={backupBusy}
+				>
+					{backupBusy ? strings.settings.backupImporting : strings.settings.backupSummaryConfirm}
+				</button>
+				<button
+					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white"
+					onclick={closeBackup}
+				>
+					{strings.nav.cancel}
+				</button>
+			</div>
+		</div>
+	{/if}
+</Sheet>
 
 <DeleteSheet
 	bind:open={signOutAllOpen}
