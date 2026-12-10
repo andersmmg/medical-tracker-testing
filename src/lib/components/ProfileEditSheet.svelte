@@ -5,7 +5,7 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
-	import { Sheet } from 'konsta/svelte';
+	import AppSheet from './AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import AppButton from './AppButton.svelte';
 	import Icon from './Icon.svelte';
@@ -68,7 +68,7 @@
 	}
 </script>
 
-<Sheet opened={ui.editProfileId !== null} onBackdropClick={close} class="pb-safe">
+<AppSheet opened={ui.editProfileId !== null} onBackdropClick={close} class="pb-safe">
 	{#if profile}
 		<div class="contents" use:sheetDrag={{ onClose: close }}>
 		<div class="pt-2.5 pb-1 flex justify-center">
@@ -125,4 +125,4 @@
 		</form>
 		</div>
 	{/if}
-</Sheet>
+</AppSheet>

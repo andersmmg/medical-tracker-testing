@@ -33,7 +33,8 @@
 	unsubscribe as unsubscribePush
 } from '$lib/reminders.ts';
 	import { readArrival } from '$lib/push-arrival.ts';
-import { Segmented, SegmentedButton, Sheet } from 'konsta/svelte';
+import { Segmented, SegmentedButton } from 'konsta/svelte';
+import AppSheet from '$lib/components/AppSheet.svelte';
 import { getDb, getJazzSession } from 'jazz-tools/svelte';
 import { onMount } from 'svelte';
 import { goto } from '$app/navigation';
@@ -762,7 +763,7 @@ import { goto } from '$app/navigation';
 	</section>
 </div>
 
-<Sheet opened={backupInfo !== null} onBackdropClick={closeBackup} class="pb-safe">
+<AppSheet opened={backupInfo !== null} onBackdropClick={closeBackup} class="pb-safe">
 	{#if backupInfo}
 		<div class="contents" use:sheetDrag={{ onClose: closeBackup }}>
 			<div class="pt-2.5 pb-1 flex justify-center">
@@ -802,7 +803,7 @@ import { goto } from '$app/navigation';
 			</div>
 		</div>
 	{/if}
-</Sheet>
+</AppSheet>
 
 <DeleteSheet
 	bind:open={signOutAllOpen}

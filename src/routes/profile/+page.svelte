@@ -32,7 +32,7 @@
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { getDb, getJazzSession } from 'jazz-tools/svelte';
-	import { Sheet } from 'konsta/svelte';
+	import AppSheet from '$lib/components/AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -595,7 +595,7 @@
 	onConfirm={() => void confirmDelete()}
 />
 
-<Sheet opened={importInfo !== null} onBackdropClick={closeImport} class="pb-safe">
+<AppSheet opened={importInfo !== null} onBackdropClick={closeImport} class="pb-safe">
 		{#if importInfo}
 			<div
 				class="contents"
@@ -644,7 +644,7 @@
 				</div>
 			</div>
 		{/if}
-	</Sheet>
+	</AppSheet>
 
 {#if isOwner}
 	<DeleteSheet

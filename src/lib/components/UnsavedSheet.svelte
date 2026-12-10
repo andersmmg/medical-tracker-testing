@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { Sheet } from 'konsta/svelte';
+	import AppSheet from './AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -28,7 +28,7 @@
 	}
 </script>
 
-<Sheet opened={unsaved.ask} onBackdropClick={() => unsaved.keep()} class="pb-safe">
+<AppSheet opened={unsaved.ask} onBackdropClick={() => unsaved.keep()} class="pb-safe">
 	{#if unsaved.ask}
 		<div class="contents" use:sheetDrag={{ onClose: () => unsaved.keep() }}>
 			<div class="pt-2.5 pb-1 flex justify-center">
@@ -58,4 +58,4 @@
 			</div>
 		</div>
 	{/if}
-</Sheet>
+</AppSheet>

@@ -2,11 +2,11 @@
 	import { goto } from '$app/navigation';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
-	import { Sheet } from 'konsta/svelte';
 	import Icon from './Icon.svelte';
 	import Skeleton from './Skeleton.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
-	import { handOffSheet } from '$lib/sheets.ts';
+	import { sheetStack } from '$lib/sheets.ts';
+	import AppSheet from './AppSheet.svelte';
 	import { strings } from '$lib/strings.ts';
 
 	let {
@@ -98,12 +98,12 @@
 	}
 
 	function startNewProfile() {
-		handOffSheet(sheetNode);
+		sheetStack.giveWay();
 		close();
 		onNewProfile?.();
 	}
 
-	function pick(item: Action) {
+	async function pick(item: Action) {
 		if (item.profile) {
 			startNewProfile();
 			return;
@@ -113,12 +113,15 @@
 			return;
 		}
 		if (!item.href) return;
+		sheetStack.giveWay();
 		close();
+		// Let the panel go down first, so the page does not move with it.
+		await sheetStack.idle();
 		goto(item.href);
 	}
 </script>
 
-<Sheet opened={open} onBackdropClick={close} class="pb-safe">
+<AppSheet opened={open} onBackdropClick={close} class="pb-safe">
 	<div
 		class="mx-auto flex max-h-[76vh] w-full max-w-2xl flex-col"
 		bind:this={sheetNode}
@@ -272,4 +275,4 @@
 			{/if}
 		</div>
 	</div>
-</Sheet>
+</AppSheet>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Sheet } from 'konsta/svelte';
+	import AppSheet from './AppSheet.svelte';
 	import { tierOf, type DeleteAction } from '$lib/deleteTiers.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { strings } from '$lib/strings.ts';
@@ -114,7 +114,7 @@
 	}
 </script>
 
-<Sheet opened={open} onBackdropClick={cancel} class="pb-safe">
+<AppSheet opened={open} onBackdropClick={cancel} class="pb-safe">
 	{#if open}
 		<div class="contents" use:sheetDrag={{ onClose: cancel }}>
 			<div class="pt-2.5 pb-1 flex justify-center">
@@ -152,4 +152,4 @@
 			</div>
 		</div>
 	{/if}
-</Sheet>
+</AppSheet>

@@ -3,7 +3,8 @@
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
-	import { Button, Sheet } from 'konsta/svelte';
+	import { Button } from 'konsta/svelte';
+	import AppSheet from './AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import Icon from './Icon.svelte';
 
@@ -87,7 +88,7 @@
 	}
 </script>
 
-<Sheet opened={open} onBackdropClick={close} class="pb-safe">
+<AppSheet opened={open} onBackdropClick={close} class="pb-safe">
 	<div class="contents" use:sheetDrag={{ onClose: close }}>
 	<div class="pt-2.5 pb-1 flex justify-center">
 		<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
@@ -139,4 +140,4 @@
 		</Button>
 	</form>
 	</div>
-</Sheet>
+</AppSheet>

@@ -8,10 +8,11 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { forgetIdentity, readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
-	import { handOffSheet } from '$lib/sheets.ts';
+	import { sheetStack } from '$lib/sheets.ts';
+	import AppSheet from './AppSheet.svelte';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, getJazzSession } from 'jazz-tools/svelte';
-	import { Button, Sheet } from 'konsta/svelte';
+	import { Button } from 'konsta/svelte';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 
@@ -68,7 +69,7 @@
 	}
 
 	function startJoin() {
-		handOffSheet(sheetNode);
+		sheetStack.giveWay();
 		close();
 		ui.openJoin();
 	}
@@ -124,13 +125,15 @@
 		}
 	}
 
-	function openManage() {
+	async function openManage() {
+		sheetStack.giveWay();
 		close();
+		await sheetStack.idle();
 		void goto('/profile');
 	}
 </script>
 
-<Sheet opened={open} onBackdropClick={close} class="pb-safe">
+<AppSheet opened={open} onBackdropClick={close} class="pb-safe">
 	<div class="contents" bind:this={sheetNode} use:sheetDrag={{ onClose: close }}>
 	<div class="pt-2.5 pb-1 flex justify-center">
 		<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
@@ -304,4 +307,4 @@
 		</form>
 	{/if}
 	</div>
-</Sheet>
+</AppSheet>
