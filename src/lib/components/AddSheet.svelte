@@ -249,7 +249,7 @@
 									close();
 									goto(`/meds/${med.id}/changes/new`);
 								}}
-								class="flex min-h-14 items-center gap-2 px-4 py-3 active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+								class="flex w-full min-h-14 items-center gap-2 px-4 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 							>
 								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
 									{med.name}{med.strength ? ` ${med.strength}` : ''}
@@ -292,7 +292,7 @@
 									close();
 									goto(`/concerns/${concern.id}/entries/new`);
 								}}
-								class="flex min-h-14 items-center gap-2 px-4 py-3 active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+								class="flex w-full min-h-14 items-center gap-2 px-4 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 							>
 								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
 									{concern.title}

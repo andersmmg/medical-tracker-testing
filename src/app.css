@@ -368,6 +368,14 @@ html.k-ios.dark .mt-card {
 	background-color: #1c1c1e;
 }
 
+/* A divided card draws each line as the row's own bottom border, so a row that
+   sizes to its content gets a short line. Fill the card instead. */
+@layer base {
+	:where(.divide-y) > * {
+		width: 100%;
+	}
+}
+
 /* A row is the Konsta list item, with this app's 16 px side and 12 px end. */
 .mt-row-content {
 	width: 100%;
