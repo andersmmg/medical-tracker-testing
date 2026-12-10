@@ -12,8 +12,9 @@
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 
 	let {
 		medicationId = null,
@@ -52,6 +53,10 @@
 	// only waits on a profile that has not answered yet.
 	const ready = $derived(profileData.loaded);
 
+	const snapshot = () => JSON.stringify([medId, apptId, kind, changeText, note, date]);
+	let opening = $state<string | null>(null);
+	const dirty = $derived(opening !== null && snapshot() !== opening);
+
 	onMount(() => {
 		medId = medicationId ?? '';
 		apptId = visitId ?? '';
@@ -63,6 +68,17 @@
 			hideTabs: true
 		});
 	});
+
+	onMount(() => () => unsaved.reset());
+
+	$effect(() => {
+		if (!ready || opening !== null) return;
+		void tick().then(() => {
+			if (opening === null) opening = snapshot();
+		});
+	});
+
+	$effect(() => unsaved.mark(dirty));
 
 	// The preset visit fills the date once its row is there.
 	$effect(() => {
@@ -88,7 +104,7 @@
 		if (current && current !== profileIdAtStart) void goto(backPath);
 	});
 
-	function save() {
+	async function save() {
 		if (saving || !ready) return;
 		if (!medId) {
 			error = strings.medications.errorChooseMedication;
@@ -115,6 +131,7 @@
 		saving = true;
 		try {
 			addMedicationChange(db, profileIdAtStart, fields);
+			await unsaved.saved();
 			void goto(backPath);
 		} catch (cause) {
 			console.error('Could not save the change', cause);

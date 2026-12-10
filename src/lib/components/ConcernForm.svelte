@@ -21,8 +21,9 @@
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 
 	let {
 		concern = null,
@@ -54,6 +55,10 @@
 	let titleInput = $state<HTMLInputElement | null>(null);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
+	const snapshot = () => JSON.stringify([form, started, [...doctorIds].sort()]);
+	let opening = $state<string | null>(null);
+	const dirty = $derived(opening !== null && snapshot() !== opening);
+
 	const categoryOptions = $derived(
 		categories.slice().sort((a, b) => a.sort_order - b.sort_order)
 	);
@@ -73,6 +78,8 @@
 			hideTabs: true
 		})
 	);
+
+	onMount(() => () => unsaved.reset());
 
 	$effect(() => {
 		if (loaded) return;
@@ -103,6 +110,15 @@
 	});
 
 	$effect(() => {
+		if (!loaded || opening !== null) return;
+		void tick().then(() => {
+			if (opening === null) opening = snapshot();
+		});
+	});
+
+	$effect(() => unsaved.mark(dirty));
+
+	$effect(() => {
 		if (ui.nav) ui.nav.actionBusy = saving;
 	});
 
@@ -119,7 +135,7 @@
 		if (current && current !== profileIdAtStart) void goto(backPath);
 	});
 
-	function save() {
+	async function save() {
 		if (saving || !loaded) return;
 		if (!form.title.trim()) {
 			error = strings.concerns.errorTitle;
@@ -150,12 +166,14 @@
 				updateConcern(db, id, fields);
 				const current = concernDoctors.filter((tag) => tag.concern_id === id);
 				setConcernDoctors(db, profileIdAtStart, id, doctorIds, current);
+				await unsaved.saved();
 				void goto(`/concerns/${id}`, { replaceState: true });
 			} else {
 				const row = createConcern(db, profileIdAtStart, fields);
 				if (doctorIds.length > 0) {
 					setConcernDoctors(db, profileIdAtStart, row.id, doctorIds, []);
 				}
+				await unsaved.saved();
 				void goto(`/concerns/${row.id}`);
 			}
 		} catch (cause) {

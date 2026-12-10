@@ -16,8 +16,9 @@
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 
 	let {
 		category = null,
@@ -46,6 +47,10 @@
 	let confirming = $state(false);
 	let nameInput = $state<HTMLInputElement | null>(null);
 
+	const snapshot = () => JSON.stringify([name, colour]);
+	let opening = $state<string | null>(null);
+	const dirty = $derived(opening !== null && snapshot() !== opening);
+
 	onMount(() =>
 		ui.set({
 			title: editing ? strings.concerns.categoryEditTitle : strings.concerns.categoryNewTitle,
@@ -55,6 +60,8 @@
 			hideTabs: true
 		})
 	);
+
+	onMount(() => () => unsaved.reset());
 
 	$effect(() => {
 		if (loaded) return;
@@ -67,6 +74,15 @@
 		}
 		loaded = true;
 	});
+
+	$effect(() => {
+		if (!loaded || opening !== null) return;
+		void tick().then(() => {
+			if (opening === null) opening = snapshot();
+		});
+	});
+
+	$effect(() => unsaved.mark(dirty));
 
 	$effect(() => {
 		if (ui.nav) ui.nav.actionBusy = saving;
@@ -85,7 +101,7 @@
 		if (current && current !== profileIdAtStart) void goto(backPath);
 	});
 
-	function save() {
+	async function save() {
 		if (saving || !loaded) return;
 		if (!name.trim()) {
 			error = strings.concerns.errorName;
@@ -107,6 +123,7 @@
 			} else {
 				createCategory(db, profileIdAtStart, { name, colour, sort_order: nextOrder });
 			}
+			await unsaved.saved();
 			// From the edit form, go back to the list without a new entry, so back
 			// does not open the edit form again.
 			void goto(backPath, { replaceState: editing });
@@ -118,7 +135,7 @@
 		}
 	}
 
-	function remove() {
+	async function remove() {
 		if (!id || !category || concernCount > 0) return;
 		const row = { ...category };
 		deleting = true;
@@ -126,6 +143,7 @@
 			deleteCategory(db, id);
 			confirming = false;
 			offerUndo(strings.concerns.categoryDeleted, () => restoreCategory(db, row), 'category');
+			await unsaved.saved();
 			void goto(backPath, { replaceState: true });
 		} catch (cause) {
 			console.error('Could not delete the category', cause);

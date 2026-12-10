@@ -13,12 +13,14 @@
 	import SessionSync from './SessionSync.svelte';
 	import Toast from './Toast.svelte';
 	import UpdateBanner from './UpdateBanner.svelte';
+	import UnsavedSheet from './UnsavedSheet.svelte';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { update } from '$lib/stores/update.svelte.ts';
 	import { HOME_TAB, settings, TABS } from '$lib/stores/settings.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -165,7 +167,13 @@
 
 	function goBack() {
 		forcedBack = true;
-		if (nav?.back) go(nav.back);
+		if (!nav?.back) return;
+		// A form with changes asks first; the sheet sends the person on.
+		if (unsaved.dirty) {
+			unsaved.askToLeave(nav.back);
+			return;
+		}
+		go(nav.back);
 	}
 
 	/** A form or a sheet in the way holds the update reload until it closes. */
@@ -361,6 +369,7 @@
 	<JoinSheet open={ui.joinOpen} onClose={() => ui.closeJoin()} />
 	<ProfileEditSheet />
 	<div class="mt-edge" aria-hidden="true"></div>
+	<UnsavedSheet />
 	<Toast compact={!!nav?.hideTabs} />
 	<UpdateBanner compact={!!nav?.hideTabs} onUpdate={applyUpdate} />
 </App>

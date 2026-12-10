@@ -9,8 +9,9 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 
 	let {
 		doctor = null,
@@ -38,6 +39,10 @@
 	let nameInput = $state<HTMLInputElement | null>(null);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
+	const snapshot = () => JSON.stringify(form);
+	let opening = $state<string | null>(null);
+	const dirty = $derived(opening !== null && snapshot() !== opening);
+
 	onMount(() =>
 		ui.set({
 			title: editing ? strings.doctors.editTitle : strings.doctors.newDoctor,
@@ -47,6 +52,8 @@
 			hideTabs: true
 		})
 	);
+
+	onMount(() => () => unsaved.reset());
 
 	// The edit route renders at once, then the doctor arrives from the local store.
 	$effect(() => {
@@ -70,6 +77,15 @@
 		if (ui.nav) ui.nav.actionBusy = saving;
 	});
 
+	$effect(() => {
+		if (!loaded || opening !== null) return;
+		void tick().then(() => {
+			if (opening === null) opening = snapshot();
+		});
+	});
+
+	$effect(() => unsaved.mark(dirty));
+
 	// A viewer has no place on this screen.
 	$effect(() => {
 		if (!appState.loading && appState.role && !appState.canEdit) void goto(backPath);
@@ -85,7 +101,7 @@
 		if (current && current !== profileIdAtStart) void goto(backPath);
 	});
 
-	function save() {
+	async function save() {
 		if (saving || !loaded) return;
 		if (!form.name.trim()) {
 			error = strings.doctors.errorName;
@@ -106,9 +122,11 @@
 		try {
 			if (editing && id) {
 				updateDoctor(db, id, form);
+				await unsaved.saved();
 				void goto(`/doctors/${id}`, { replaceState: true });
 			} else {
 				const row = createDoctor(db, profileIdAtStart, form);
+				await unsaved.saved();
 				void goto(`/doctors/${row.id}`);
 			}
 		} catch (cause) {

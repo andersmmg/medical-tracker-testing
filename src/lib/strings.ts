@@ -706,6 +706,14 @@ const common = {
 	yesterday: 'Yesterday'
 } as const;
 
+/** The question before a form with unsaved changes is left. */
+const unsaved = {
+	body: 'Your changes are not saved.',
+	discard: 'Discard',
+	stay: 'Stay',
+	title: 'Discard changes?'
+} as const;
+
 /** Save and load failures, and the text a viewer sees. */
 const errors = {
 	createProfile: 'Couldn\'t create profile.',
@@ -756,6 +764,7 @@ export const strings = {
 	reminders,
 	auth,
 	common,
+	unsaved,
 	errors,
 	a11y
 } as const;

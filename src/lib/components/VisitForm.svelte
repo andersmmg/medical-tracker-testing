@@ -23,8 +23,9 @@
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 
 	let {
 		visit = null,
@@ -69,6 +70,12 @@
 	);
 	const hasDoctors = $derived(doctors.some((d) => !d.archived) || !!doctorId);
 
+	// The form as it opened: the person is warned only when it differs now.
+	const formValues = () =>
+		JSON.stringify([doctorId, date, time, duration, kind, reason, status, notes, followUp]);
+	let opening = $state<string | null>(null);
+	const dirty = $derived(opening !== null && formValues() !== opening);
+
 	onMount(() =>
 		ui.set({
 			title: editing ? strings.visits.editTitle : strings.visits.newVisit,
@@ -78,6 +85,8 @@
 			hideTabs: true
 		})
 	);
+
+	onMount(() => () => unsaved.reset());
 
 	// The edit route renders at once, then the visit arrives from the local store.
 	$effect(() => {
@@ -108,6 +117,17 @@
 		if (ui.nav) ui.nav.actionBusy = saving;
 	});
 
+	// The opening values are read after the first pass, so a doctor picked for
+	// the person or a row that arrives late never counts as a change.
+	$effect(() => {
+		if (!loaded || opening !== null) return;
+		void tick().then(() => {
+			if (opening === null) opening = formValues();
+		});
+	});
+
+	$effect(() => unsaved.mark(dirty));
+
 	// A viewer has no place on this screen.
 	$effect(() => {
 		if (!appState.loading && appState.role && !appState.canEdit) void goto(backPath);
@@ -129,7 +149,7 @@
 		showFailure(message, element);
 	}
 
-	function save() {
+	async function save() {
 		if (saving || !loaded) return;
 		if (!doctorId) {
 			fail(strings.visits.pickADoctor, 'doctor', doctorSelect);
@@ -168,10 +188,12 @@
 		try {
 			if (editing && id) {
 				updateAppointment(db, id, fields);
+				await unsaved.saved();
 				// Replace the edit entry, so back leaves the record instead of re-entering the form.
 				void goto(`/visits/${id}`, { replaceState: true });
 			} else {
 				const row = createAppointment(db, profileIdAtStart, fields);
+				await unsaved.saved();
 				void goto(`/visits/${row.id}`);
 			}
 		} catch (cause) {

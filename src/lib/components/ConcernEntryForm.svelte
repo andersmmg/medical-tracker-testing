@@ -13,8 +13,9 @@
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 
 	/** One quick screen: severity, a line, the date. Save sits in the top bar. */
 	let { concernId }: { concernId: string } = $props();
@@ -42,6 +43,10 @@
 	let saving = $state(false);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
+	const snapshot = () => JSON.stringify([severity, note, date, tags]);
+	let opening = $state<string | null>(null);
+	const dirty = $derived(opening !== null && snapshot() !== opening);
+
 	onMount(() =>
 		ui.set({
 			title: strings.concerns.addEntry,
@@ -58,6 +63,17 @@
 		severity = clampSeverity(currentSeverity(concern, story));
 		ready = true;
 	});
+
+	onMount(() => () => unsaved.reset());
+
+	$effect(() => {
+		if (!ready || opening !== null) return;
+		void tick().then(() => {
+			if (opening === null) opening = snapshot();
+		});
+	});
+
+	$effect(() => unsaved.mark(dirty));
 
 	$effect(() => {
 		if (ui.nav) ui.nav.actionBusy = saving;
@@ -76,7 +92,7 @@
 		if (current && current !== profileIdAtStart) void goto(backPath);
 	});
 
-	function save() {
+	async function save() {
 		if (saving || !profileIdAtStart) return;
 		const day = dateOnly(date);
 		error = null;
@@ -89,6 +105,7 @@
 				note,
 				tags
 			});
+			await unsaved.saved();
 			void goto(backPath);
 		} catch (cause) {
 			console.error('Could not save the entry', cause);
