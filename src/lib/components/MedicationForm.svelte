@@ -266,7 +266,6 @@
 				bind:element={dosageInput}
 				invalid={invalid === 'dosage'}
 				placeholder={strings.medications.dosagePlaceholder}
-				hint={strings.medications.dosageHint}
 				required
 			/>
 			<Field

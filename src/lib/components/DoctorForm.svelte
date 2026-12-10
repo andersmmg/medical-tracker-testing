@@ -200,7 +200,6 @@
 				inputmode="url"
 				bind:value={form.portal_url}
 				placeholder={strings.doctors.portalPlaceholder}
-				hint={strings.doctors.portalHint}
 			/>
 		</section>
 
