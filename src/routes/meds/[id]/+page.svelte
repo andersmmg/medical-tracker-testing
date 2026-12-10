@@ -21,6 +21,7 @@
 		viewLabel,
 		viewStatus
 	} from '$lib/medications.ts';
+	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -40,6 +41,10 @@
 			.slice()
 			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
 	);
+	// Five changes at a time, newest first. The rest stay one tap away.
+	let shownChanges = $state(STEP);
+	const visibleHistory = $derived(history.slice(0, shownChanges));
+	const hiddenChanges = $derived(history.length - visibleHistory.length);
 	const prescriber = $derived(
 		profileData.doctors.find((doc) => doc.id === med?.prescriber_id) ?? null
 	);
@@ -267,7 +272,7 @@
 				<p class="px-1 py-2 text-[13px] mt-muted">{strings.medications.noChanges}</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-					{#each history as change (change.id)}
+					{#each visibleHistory as change (change.id)}
 						<div class="px-3.5 py-3">
 							<div class="flex items-center justify-between gap-2">
 																	<p class="text-[14px] font-medium text-black dark:text-white">
@@ -309,6 +314,9 @@
 						</div>
 					{/each}
 				</div>
+				{#if hiddenChanges > 0}
+					<ShowMore hidden={hiddenChanges} onclick={() => (shownChanges += STEP)} />
+				{/if}
 			{/if}
 		</div>
 

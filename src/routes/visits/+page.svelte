@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
 	import { byName, CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { formatTime, relativeDays, VISIT_STATUS_LABELS } from '$lib/dates.ts';
 	import { strings } from '$lib/strings.ts';
@@ -34,6 +35,15 @@
 			.filter((visit) => visit.status !== 'upcoming')
 			.sort((a, b) => b.starts_at.getTime() - a.starts_at.getTime())
 	);
+	// Five past visits at a time, newest first. The rest stay one tap away.
+	let shownPast = $state(STEP);
+	const visiblePast = $derived(past.slice(0, shownPast));
+	const hiddenPast = $derived(past.length - visiblePast.length);
+	// A new doctor filter starts from the top again.
+	$effect(() => {
+		void doctorFilter;
+		shownPast = STEP;
+	});
 	const chips = $derived(
 		doctorRows.filter((doctor) => all.some((visit) => visit.doctor_id === doctor.id)).sort(byName)
 	);
@@ -177,7 +187,7 @@
 					{strings.visits.past}
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-					{#each past as visit (visit.id)}
+					{#each visiblePast as visit (visit.id)}
 						<button type="button" onclick={() => openVisit(visit)} class={ROW_CLASS}>
 							<span class="w-9 shrink-0 text-center">
 								<span class="block text-[10px] uppercase tracking-wide mt-muted">
@@ -210,6 +220,9 @@
 						</button>
 					{/each}
 				</div>
+				{#if hiddenPast > 0}
+					<ShowMore hidden={hiddenPast} onclick={() => (shownPast += STEP)} />
+				{/if}
 			</div>
 		{/if}
 	</div>

@@ -5,6 +5,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
+	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import {
 		CONCERN_STATUSES,
@@ -62,6 +63,10 @@
 			.filter((doctor) => doctor !== undefined)
 	);
 	const firstEntry = $derived(story.length > 0 ? story[story.length - 1] : null);
+	// Five rows at a time, newest first. The rest stay one tap away.
+	let shownEntries = $state(STEP);
+	const visibleStory = $derived(story.slice(0, shownEntries));
+	const hiddenEntries = $derived(story.length - visibleStory.length);
 	/** Visits where this concern came up, newest first. */
 	const discussedVisits = $derived.by(() => {
 		const ids = new Set(
@@ -332,7 +337,7 @@
 				<p class="px-1 pb-2 text-[13px] mt-muted">{strings.concerns.noEntriesYetAdd}</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-					{#each story as entry (entry.id)}
+					{#each visibleStory as entry (entry.id)}
 						<div class="px-3.5 py-3 flex gap-3">
 							<div class="shrink-0 w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] flex items-center justify-center">
 								<span class="text-[14px] font-semibold text-black dark:text-white">{entry.severity}</span>
@@ -379,6 +384,9 @@
 						</div>
 					{/each}
 				</div>
+				{#if hiddenEntries > 0}
+					<ShowMore hidden={hiddenEntries} onclick={() => (shownEntries += STEP)} />
+				{/if}
 			{/if}
 		</div>
 

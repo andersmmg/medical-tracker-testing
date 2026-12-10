@@ -6,6 +6,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import QuietMark from '$lib/components/QuietMark.svelte';
 	import Saved from '$lib/components/Saved.svelte';
+	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
 	import { CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
 	import {
 		CONCERN_STATUS_LABELS,
@@ -75,6 +76,10 @@
 			.filter((v) => v.status !== 'upcoming')
 			.sort((a, b) => b.starts_at.getTime() - a.starts_at.getTime())
 	);
+	// Five past visits at a time, newest first. The rest stay one tap away.
+	let shownPast = $state(STEP);
+	const visiblePast = $derived(past.slice(0, shownPast));
+	const hiddenPast = $derived(past.length - visiblePast.length);
 	const portal = $derived(doctor?.portal_url ? normaliseUrl(doctor.portal_url) : null);
 	/** Medicines this doctor prescribes. */
 	const prescribed = $derived(
@@ -266,7 +271,7 @@
 				<p class="px-1 py-2 text-[13px] mt-muted">{strings.doctors.emptyNoPastVisits}</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-					{#each past as visit (visit.id)}
+					{#each visiblePast as visit (visit.id)}
 						<button type="button" onclick={() => goto(`/visits/${visit.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
@@ -282,6 +287,9 @@
 						</button>
 					{/each}
 				</div>
+				{#if hiddenPast > 0}
+					<ShowMore hidden={hiddenPast} onclick={() => (shownPast += STEP)} />
+				{/if}
 			{/if}
 		</div>
 

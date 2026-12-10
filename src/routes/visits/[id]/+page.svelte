@@ -5,6 +5,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
+	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
 	import { CARD_CLASS, ROW_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
 	import { isOpen } from '$lib/concerns.ts';
 	import { deleteAppointment, setAppointmentStatus } from '$lib/data/appointments.ts';
@@ -54,6 +55,11 @@
 			.slice()
 			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
 	);
+
+	// Five changes at a time, newest first. The rest stay one tap away.
+	let shownChanges = $state(STEP);
+	const visibleChanges = $derived(visitChanges.slice(0, shownChanges));
+	const hiddenChanges = $derived(visitChanges.length - visibleChanges.length);
 
 	/** What this visit has marked to raise. */
 	const bringUps = $derived.by(() => {
@@ -528,7 +534,7 @@
 				<p class="px-1 text-[13px] mt-muted">{strings.visits.emptyNoChanges}</p>
 			{:else}
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-					{#each visitChanges as change (change.id)}
+					{#each visibleChanges as change (change.id)}
 						<button type="button" onclick={() => goto(`/meds/${change.medication_id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
@@ -546,6 +552,9 @@
 						</button>
 					{/each}
 				</div>
+				{#if hiddenChanges > 0}
+					<ShowMore hidden={hiddenChanges} onclick={() => (shownChanges += STEP)} />
+				{/if}
 			{/if}
 		</div>
 

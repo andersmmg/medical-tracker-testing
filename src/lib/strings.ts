@@ -29,6 +29,7 @@ const app = {
 	searchNoMatch: (query: string) => `Nothing matches “${query}”.`,
 	sheetCommon: 'Common',
 	sheetRare: 'Rare',
+	showMore: (count: number) => `Show ${count} more`,
 	tryAgain: 'Try again',
 	update: 'Update',
 	updateReady: 'New version ready',
