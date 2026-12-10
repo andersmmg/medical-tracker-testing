@@ -107,4 +107,17 @@ class UnsavedState {
 	}
 }
 
+/** The first real touch of a form, so the values before it count as the ones it opened with. */
+export function startOnEdit(node: HTMLElement, mark: () => void) {
+	const start = () => mark();
+	node.addEventListener('pointerdown', start);
+	node.addEventListener('keydown', start);
+	return {
+		destroy() {
+			node.removeEventListener('pointerdown', start);
+			node.removeEventListener('keydown', start);
+		}
+	};
+}
+
 export const unsaved = new UnsavedState();

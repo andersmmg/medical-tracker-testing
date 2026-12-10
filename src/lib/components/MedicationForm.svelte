@@ -15,9 +15,9 @@
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
+	import { startOnEdit, unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
-	import { onMount, tick } from 'svelte';
+	import { onMount } from 'svelte';
 
 	let {
 		medication = null,
@@ -67,6 +67,10 @@
 	let opening = $state<string | null>(null);
 	const dirty = $derived(opening !== null && snapshot() !== opening);
 
+	function startEditing() {
+		if (opening === null) opening = snapshot();
+	}
+
 	onMount(() =>
 		ui.set({
 			title: editing ? strings.medications.editMedication : strings.medications.newMedication,
@@ -104,13 +108,6 @@
 
 	$effect(() => {
 		if (ui.nav) ui.nav.actionBusy = saving;
-	});
-
-	$effect(() => {
-		if (!ready || opening !== null) return;
-		void tick().then(() => {
-			if (opening === null) opening = snapshot();
-		});
 	});
 
 	$effect(() => unsaved.mark(dirty));
@@ -224,7 +221,7 @@
 	<div class="mt-skel h-16 rounded-2xl"></div>
 </div>
 {:else}
-	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit}>
+	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit} use:startOnEdit={startEditing}>
 		<p class="px-1 text-[13px] mt-muted">{strings.medications.copyPrescription}</p>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">

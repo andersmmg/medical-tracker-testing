@@ -13,9 +13,9 @@
 	import { strings } from '$lib/strings.ts';
 	import { showFailure } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
-	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
+	import { startOnEdit, unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
-	import { onMount, tick } from 'svelte';
+	import { onMount } from 'svelte';
 
 	/** One quick screen: severity, a line, the date. Save sits in the top bar. */
 	let { concernId }: { concernId: string } = $props();
@@ -47,6 +47,10 @@
 	let opening = $state<string | null>(null);
 	const dirty = $derived(opening !== null && snapshot() !== opening);
 
+	function startEditing() {
+		if (opening === null) opening = snapshot();
+	}
+
 	onMount(() =>
 		ui.set({
 			title: strings.concerns.addEntry,
@@ -65,13 +69,6 @@
 	});
 
 	onMount(() => () => unsaved.reset());
-
-	$effect(() => {
-		if (!ready || opening !== null) return;
-		void tick().then(() => {
-			if (opening === null) opening = snapshot();
-		});
-	});
 
 	$effect(() => unsaved.mark(dirty));
 
@@ -128,7 +125,7 @@
 	<div class="mt-skel h-16 rounded-2xl"></div>
 </div>
 {:else}
-	<form class="px-4 pb-6 space-y-3" onsubmit={onSubmit}>
+	<form class="px-4 pb-6 space-y-3" onsubmit={onSubmit} use:startOnEdit={startEditing}>
 		<div class="px-1">
 			<p class="text-[13px] mt-muted">{concern.title}</p>
 		</div>
