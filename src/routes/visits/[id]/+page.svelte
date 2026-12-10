@@ -4,7 +4,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, ROW_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
 	import { isOpen } from '$lib/concerns.ts';
 	import { deleteAppointment, setAppointmentStatus } from '$lib/data/appointments.ts';
 	import {
@@ -236,6 +236,63 @@
 	/>
 {:else}
 	<div class="px-3 space-y-3">
+		<section class="{CARD_CLASS} p-4">
+			<div class="flex items-start justify-between gap-3">
+				<div class="min-w-0">
+					<span
+						class="inline-flex items-center rounded-lg bg-black/[0.045] px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted dark:bg-white/[0.07]"
+					>
+						{VISIT_STATUS_LABELS[visit.status]}
+					</span>
+					<h1
+						class="mt-1 text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white"
+					>
+						{formatDateLong(visit.starts_at)}
+					</h1>
+					<p class="mt-0.5 text-[15px] text-black/70 dark:text-white/75">
+						{formatTime(visit.starts_at)}
+						{#if visit.duration_minutes}
+							· {strings.visits.minutes(visit.duration_minutes)}
+						{/if}
+						· {VISIT_KIND_LABELS[visit.kind]}
+					</p>
+				</div>
+				<Saved state={saved} />
+			</div>
+
+			{#if doctor}
+				<button type="button"
+					onclick={() => goto(`/doctors/${doctor.id}`)}
+					class="mt-4 flex max-w-full items-center gap-2.5 rounded-xl bg-black/[0.035] px-3 py-2.5 dark:bg-white/[0.06]"
+				>
+					<span
+						class="w-8 h-8 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center text-[13px] font-semibold"
+					>
+						{doctor.name.charAt(0).toUpperCase()}
+					</span>
+					<span class="min-w-0 flex-1">
+						<span class="block text-[14px] font-medium text-black dark:text-white truncate">
+							{doctor.name}
+						</span>
+						{#if doctor.specialty}
+							<span class="block text-[12px] mt-muted truncate">{doctor.specialty}</span>
+						{/if}
+					</span>
+					<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
+				</button>
+			{/if}
+			{#if visit.reason}
+				<div
+					class="mt-3 flex items-start gap-2.5 rounded-xl bg-black/[0.035] px-3 py-2.5 dark:bg-white/[0.06]"
+				>
+					<span class="mt-px shrink-0 text-icon-muted"><Icon name="note" size={16} /></span>
+					<span class="min-w-0 flex-1 text-[14px] leading-snug text-black dark:text-white"
+						>{visit.reason}</span
+					>
+				</div>
+			{/if}
+				</section>
+
 		{#if visit.status === 'upcoming' || bringUps.length > 0}
 			<section>
 				<div class="flex items-center justify-between px-1 pb-2">
@@ -251,28 +308,28 @@
 
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#if bringUps.length === 0}
-						<p class="px-3.5 py-3 text-[13px] mt-muted">
+						<p class="px-3.5 py-2.5 text-[13px] mt-muted">
 							{strings.visits.emptyNotMarked}
 						</p>
 					{:else}
 						{#each bringUps as item (item.id)}
-							<div class="flex min-h-14 items-center gap-3 px-4 py-2.5">
+							<div class="flex min-h-11 items-center gap-2.5 px-3.5 py-1">
 								<span class="shrink-0 text-icon-muted">
-									<Icon name={item.kind === 'concern' ? 'concerns' : 'meds'} size={17} />
+									<Icon name={item.kind === 'concern' ? 'concerns' : 'meds'} size={16} />
 								</span>
-								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
+								<span class="min-w-0 flex-1 truncate text-[14px] text-black dark:text-white">
 									{itemLabel(item)}
 								</span>
 								{#if appState.canEdit}
 									<button
-										class="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
+										class="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 										aria-label={strings.visits.removeFromList(itemLabel(item))}
 										onclick={() =>
 											item.kind === 'concern'
 												? toggleConcernItem(item.concern_id ?? '')
 												: toggleMedicationItem(item.medication_id ?? '')}
 									>
-										<Icon name="close" size={16} />
+										<Icon name="close" size={15} />
 									</button>
 								{/if}
 							</div>
@@ -344,106 +401,37 @@
 			</section>
 		{/if}
 
-		<section class="{CARD_CLASS} p-4">
-			<div class="flex items-start justify-between gap-3">
-				<div class="min-w-0">
-					<span
-						class="inline-flex items-center rounded-lg bg-black/[0.045] px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted dark:bg-white/[0.07]"
-					>
-						{VISIT_STATUS_LABELS[visit.status]}
-					</span>
-					<h1
-						class="mt-1 text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white"
-					>
-						{formatDateLong(visit.starts_at)}
-					</h1>
-					<p class="mt-0.5 text-[15px] text-black/70 dark:text-white/75">
-						{formatTime(visit.starts_at)}
-						{#if visit.duration_minutes}
-							· {strings.visits.minutes(visit.duration_minutes)}
-						{/if}
-						· {VISIT_KIND_LABELS[visit.kind]}
-					</p>
-				</div>
-				<Saved state={saved} />
-			</div>
-
-			{#if doctor}
-				<button type="button"
-					onclick={() => goto(`/doctors/${doctor.id}`)}
-					class="mt-4 flex items-center gap-2.5 rounded-xl bg-black/[0.035] px-3 py-2.5 dark:bg-white/[0.06]"
-				>
-					<span
-						class="w-8 h-8 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center text-[13px] font-semibold"
-					>
-						{doctor.name.charAt(0).toUpperCase()}
-					</span>
-					<span class="min-w-0 flex-1">
-						<span class="block text-[14px] font-medium text-black dark:text-white truncate">
-							{doctor.name}
-						</span>
-						{#if doctor.specialty}
-							<span class="block text-[12px] mt-muted truncate">{doctor.specialty}</span>
-						{/if}
-					</span>
-					<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
-				</button>
-			{/if}
-		</section>
-
 		<div>
 			<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-				{strings.visits.reason}
+				{strings.visits.status}
 			</p>
-			<div class="{CARD_CLASS} p-3.5">
-				<p class="text-[15px] leading-relaxed text-black dark:text-white">{visit.reason}</p>
-			</div>
-		</div>
-
-		{#if visit.notes}
-			<div>
-				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.visits.notes}
-				</p>
-				<div class="{CARD_CLASS} p-3.5">
-					<p class="text-[14px] leading-relaxed text-black dark:text-white whitespace-pre-line">
-						{visit.notes}
-					</p>
-				</div>
-			</div>
-		{/if}
-
-		{#if visit.follow_up_on}
-			<div class="{CARD_CLASS} flex items-center justify-between px-3.5 py-3">
-				<span class="flex items-center gap-2 text-[14px] text-black dark:text-white">
-					<span class="text-icon-muted"><Icon name="calendar" size={17} /></span>
-					{strings.visits.followUp}
-				</span>
-				<span class="text-[14px] mt-muted">{formatDate(visit.follow_up_on)}</span>
-			</div>
-		{/if}
-
-		{#if appState.canEdit}
-			<div>
-				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.visits.status}
-				</p>
-				<div class="grid grid-cols-2 gap-2">
+			<div class="grid grid-cols-2 {SEGMENT_GROUP_CLASS}">
+				{#if appState.canEdit}
 					{#each statuses as option (option.value)}
 						<button
-							class="h-11 rounded-xl text-[14px] font-medium transition-colors {visit.status ===
-							option.value
-								? 'bg-accent-fill text-white'
-								: 'bg-white dark:bg-white/[0.06] text-black/70 dark:text-white/75 border border-black/[0.05] dark:border-white/[0.08]'}"
+							type="button"
+							class={segmentClass(visit.status === option.value, 'h-11')}
 							aria-pressed={visit.status === option.value}
 							onclick={() => changeStatus(option.value)}
 						>
 							{option.label}
 						</button>
 					{/each}
-				</div>
+				{:else}
+					{#each statuses as option (option.value)}
+						<span
+							class={segmentClass(
+								visit.status === option.value,
+								'flex h-11 items-center justify-center'
+							)}
+							aria-current={visit.status === option.value ? 'true' : undefined}
+						>
+							{option.label}
+						</span>
+					{/each}
+				{/if}
 			</div>
-		{/if}
+		</div>
 
 		<div>
 			<div class="flex items-center justify-between px-1 pb-2">
@@ -534,6 +522,29 @@
 				</div>
 			{/if}
 		</div>
+
+		{#if visit.notes}
+			<div>
+				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.visits.notes}
+				</p>
+				<div class="{CARD_CLASS} p-3.5">
+					<p class="text-[14px] leading-relaxed text-black dark:text-white whitespace-pre-line">
+						{visit.notes}
+					</p>
+				</div>
+			</div>
+		{/if}
+
+		{#if visit.follow_up_on}
+			<div class="{CARD_CLASS} flex items-center justify-between px-3.5 py-3">
+				<span class="flex items-center gap-2 text-[14px] text-black dark:text-white">
+					<span class="text-icon-muted"><Icon name="calendar" size={17} /></span>
+					{strings.visits.followUp}
+				</span>
+				<span class="text-[14px] mt-muted">{formatDate(visit.follow_up_on)}</span>
+			</div>
+		{/if}
 
 		{#if appState.canEdit}
 			<div class="pt-1">

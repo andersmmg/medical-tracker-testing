@@ -34,7 +34,7 @@
 	{#if appState.canEdit}
 		<button type="button"
 			onclick={() => goto('/meds/new')}
-			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-3.5 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> {strings.medications.newMedication}
 		</button>

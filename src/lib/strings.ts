@@ -154,7 +154,6 @@ const visits = {
 	reasonPlaceholder: 'Follow-up on blood test',
 	removeFromList: (name: string) => `Remove ${name} from this list`,
 	save: 'Save',
-	setAReason: 'Set a reason',
 	setMinutes: 'Set the minutes as a number',
 	status: 'Status',
 	statusCancelled: 'Cancelled',

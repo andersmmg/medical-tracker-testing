@@ -4,7 +4,19 @@ export const CARD_CLASS =
 	'rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden';
 
 export const ROW_CLASS =
-	'w-full flex items-center gap-3 px-4 py-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]';
+	'w-full flex items-center gap-3 px-3.5 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]';
+
+/** The shared tray behind a row of choices. */
+export const SEGMENT_GROUP_CLASS = 'grid gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]';
+
+/** One choice in a segment group: the marked one sits on a white pill. */
+export function segmentClass(active: boolean, layout = 'h-9'): string {
+	return `${layout} rounded-lg text-[13px] font-medium transition-colors ${
+		active
+			? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
+			: 'text-black/55 dark:text-white/60'
+	}`;
+}
 
 export function byName(a: Doctor, b: Doctor): number {
 	return a.name.localeCompare(b.name);

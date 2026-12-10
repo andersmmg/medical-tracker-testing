@@ -132,9 +132,9 @@
 						</span>
 					</span>
 					<span class="mt-2 block truncate text-[14px] text-black/70 dark:text-white/75">
-						{formatDate(next.starts_at)} · {formatTime(next.starts_at)}{nextDoctor
-							? ` · ${next.reason}`
-							: ''}
+						{[`${formatDate(next.starts_at)} · ${formatTime(next.starts_at)}`, nextDoctor ? next.reason : '']
+							.filter(Boolean)
+							.join(' · ')}
 					</span>
 					{#if nextFrom}
 						<span class="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] px-2 py-0.5">

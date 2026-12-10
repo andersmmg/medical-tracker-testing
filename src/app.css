@@ -368,11 +368,11 @@ html.k-ios.dark .mt-card {
 	background-color: #1c1c1e;
 }
 
-/* A row is the Konsta list item, with this app's 16 px side and 14 px end. */
+/* A row is the Konsta list item, with this app's 16 px side and 12 px end. */
 .mt-row-content {
 	width: 100%;
 	gap: 12px;
-	padding: 14px 16px;
+	padding: 12px 16px;
 	text-align: start;
 	background-color: transparent;
 }
@@ -390,7 +390,7 @@ html.dark .mt-row-content:active {
 }
 
 html.k-ios .mt-row-content {
-	padding-block: 11px;
+	padding-block: 10px;
 	gap: 14px;
 }
 

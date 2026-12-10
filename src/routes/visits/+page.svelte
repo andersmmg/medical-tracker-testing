@@ -68,7 +68,7 @@
 		<button
 			type="button"
 			onclick={() => goto(doctorFilter ? `/visits/new?doctor=${doctorFilter}` : '/visits/new')}
-			class="inline-flex items-center gap-1 h-11 px-4 rounded-full bg-accent-fill text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-3.5 rounded-full bg-accent-fill text-white text-[14px] font-medium"
 		>
 			<Icon name="plus" size={16} /> {strings.visits.newVisit}
 		</button>
@@ -142,7 +142,9 @@
 								<span class="block text-[15px] font-medium text-black dark:text-white truncate">
 									{doctorName(visit.doctor_id)}
 								</span>
-								<span class="block text-[13px] mt-muted truncate">{visit.reason}</span>
+								{#if visit.reason}
+									<span class="block text-[13px] mt-muted truncate">{visit.reason}</span>
+								{/if}
 								{#if from(visit)}
 									{@const owner = from(visit)!}
 									<span class="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] px-2 py-0.5 align-middle">
@@ -183,7 +185,9 @@
 								<span class="block text-[15px] font-medium text-black dark:text-white truncate">
 									{doctorName(visit.doctor_id)}
 								</span>
-								<span class="block text-[13px] mt-muted truncate">{visit.reason}</span>
+								{#if visit.reason}
+									<span class="block text-[13px] mt-muted truncate">{visit.reason}</span>
+								{/if}
 								{#if from(visit)}
 									{@const owner = from(visit)!}
 									<span class="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] px-2 py-0.5 align-middle">

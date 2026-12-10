@@ -3,7 +3,7 @@
 	import { page } from '$app/stores';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { byName, CARD_CLASS } from '$lib/components/ui.ts';
+	import { byName, CARD_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
 	import {
 		createAppointment,
 		updateAppointment,
@@ -140,10 +140,6 @@
 			fail(strings.visits.pickADate, 'date', dateInput);
 			return;
 		}
-		if (!reason.trim()) {
-			fail(strings.visits.setAReason, 'reason', reasonInput);
-			return;
-		}
 		const minutes = duration.trim() ? Number.parseInt(duration, 10) : null;
 		if (minutes !== null && (!Number.isFinite(minutes) || minutes <= 0)) {
 			fail(strings.visits.setMinutes, 'duration', null);
@@ -203,14 +199,6 @@
 		{ value: 'cancelled', label: VISIT_STATUS_LABELS.cancelled },
 		{ value: 'no_show', label: VISIT_STATUS_LABELS.no_show }
 	] as const;
-
-	function segmentClass(active: boolean): string {
-		return `h-9 rounded-lg text-[13px] font-medium transition-colors ${
-			active
-				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
-				: 'text-black/55 dark:text-white/60'
-		}`;
-	}
 </script>
 
 {#if !loaded}
@@ -284,9 +272,7 @@
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.visits.kind}
 				</span>
-				<div
-					class="mt-2 grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
-				>
+				<div class="mt-2 grid grid-cols-3 {SEGMENT_GROUP_CLASS}">
 					{#each kinds as option (option.value)}
 						<button
 							type="button"
@@ -308,15 +294,13 @@
 				bind:element={reasonInput}
 				invalid={invalid === 'reason'}
 				placeholder={strings.visits.reasonPlaceholder}
-				required
+				hint={strings.visits.optional}
 			/>
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.visits.status}
 				</span>
-				<div
-					class="mt-2 grid grid-cols-2 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]"
-				>
+				<div class="mt-2 grid grid-cols-2 {SEGMENT_GROUP_CLASS}">
 					{#each statuses as option (option.value)}
 						<button
 							type="button"
