@@ -73,13 +73,17 @@ class UnsavedState {
 		this.dirty = false;
 		this.ask = false;
 		this.target = null;
-		// Drop the mark in place, so the browser sees one move, not two.
 		this.#held = false;
-		if (held && history.state?.mtUnsaved) {
-			history.replaceState({ ...history.state, mtUnsaved: false }, '');
+		const marked = held && history.state?.mtUnsaved === true;
+		if (target) {
+			// Drop the mark in place; the caller opens the path the person aimed at.
+			if (marked) history.replaceState({ ...history.state, mtUnsaved: false }, '');
+			return target;
 		}
-		if (target) return target;
-		history.back();
+		// A back gesture already moved onto the form, so the guard sits in front
+		// of it: two steps reach the screen the person came from.
+		if (marked) history.go(-2);
+		else history.back();
 		return null;
 	}
 
