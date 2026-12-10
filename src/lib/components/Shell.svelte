@@ -35,10 +35,12 @@
 	let addOpen = $state(false);
 	let searchOpen = $state(false);
 	let searchQuery = $state('');
-	/** A pushed screen slides in one way, our back button the other, the system
-	 *  back gesture not at all: the browser has already moved that page. */
+	/** A pushed screen slides in one way, our back button and the system back the
+	 *  other. Only the browser's own left-edge swipe skips the slide. */
 	let direction = $state<'fwd' | 'back' | 'none'>('fwd');
 	let forcedBack = false;
+	/** When a touch began at the left edge, where the browser starts its swipe. */
+	let edgeTouchAt = 0;
 	/** The only element that scrolls. */
 	let scroller = $state<HTMLElement | null>(null);
 
@@ -87,11 +89,25 @@
 			event.preventDefault();
 		};
 
+		// A swipe from the left edge is the browser's own back, which already slid
+		// the page. A tap clears the mark, so the in-app back button still slides.
+		const onTouchStart = (event: TouchEvent) => {
+			const x = event.touches[0]?.clientX;
+			if (x !== undefined && x <= 16) edgeTouchAt = performance.now();
+		};
+		const onTap = () => {
+			edgeTouchAt = 0;
+		};
+
 		window.addEventListener('popstate', onPop);
 		document.addEventListener('contextmenu', onMenu);
+		window.addEventListener('touchstart', onTouchStart, { passive: true });
+		window.addEventListener('click', onTap, true);
 		return () => {
 			window.removeEventListener('popstate', onPop);
 			document.removeEventListener('contextmenu', onMenu);
+			window.removeEventListener('touchstart', onTouchStart);
+			window.removeEventListener('click', onTap, true);
 			document.documentElement.classList.remove('mt-app');
 		};
 	});
@@ -151,9 +167,11 @@
 	});
 
 	beforeNavigate(({ type }) => {
-		// A popstate page was already animated by the browser (or swapped with
-		// none). Sliding it again is the jump. Our own back button still slides.
-		direction = forcedBack ? 'back' : type === 'popstate' ? 'none' : 'fwd';
+		// Only a left-edge swipe, just finished, brings its own browser slide.
+		const edgeSwipe =
+			type === 'popstate' && edgeTouchAt > 0 && performance.now() - edgeTouchAt < 800;
+		direction = forcedBack ? 'back' : edgeSwipe ? 'none' : type === 'popstate' ? 'back' : 'fwd';
+		edgeTouchAt = 0;
 		forcedBack = false;
 	});
 
