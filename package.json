@@ -1,6 +1,6 @@
 {
   "name": "medical-tracker",
-  "version": "0.6.38",
+  "version": "0.6.39",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "start": "node build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check:lockfile": "node scripts/check-lockfile.mjs",
     "jazz:generate": "jazz-tools generate",
     "auth:generate": "npx --yes @better-auth/cli@1.4.21 generate --config ./auth-generate.ts --output ./src/lib/schema-better-auth/schema.ts --yes"
   },

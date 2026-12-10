@@ -1,6 +1,8 @@
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+COPY scripts/check-lockfile.mjs ./scripts/
+RUN npm run check:lockfile
 RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
