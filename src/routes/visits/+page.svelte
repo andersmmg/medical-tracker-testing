@@ -5,6 +5,7 @@
 	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
 	import { byName, CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { formatTime, relativeDays, VISIT_STATUS_LABELS } from '$lib/dates.ts';
+	import { newestFirst } from '$lib/history.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
@@ -33,7 +34,7 @@
 	const past = $derived(
 		visible
 			.filter((visit) => visit.status !== 'upcoming')
-			.sort((a, b) => b.starts_at.getTime() - a.starts_at.getTime())
+			.sort(newestFirst((row) => row.starts_at))
 	);
 	// Five past visits at a time, newest first. The rest stay one tap away.
 	let shownPast = $state(STEP);

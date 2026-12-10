@@ -7,6 +7,7 @@ import type {
 	MedicationStatus
 } from '$lib/jazz.generated.ts';
 import { app } from '$lib/jazz.generated.ts';
+import { writtenAt } from '$lib/history.ts';
 
 export type MedicationFields = {
 	name: string;
@@ -165,7 +166,8 @@ export function addMedicationChange(
 		note: clean(fields.note),
 		// The column is required, so a cleared date keeps the write time and is marked.
 		occurred_on: fields.occurred_on ?? new Date(),
-		no_date: !fields.occurred_on
+		no_date: !fields.occurred_on,
+		...writtenAt()
 	});
 	if (med) applyChange(db, med, fields);
 	return write.value;

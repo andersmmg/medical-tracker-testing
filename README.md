@@ -201,14 +201,20 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   `status` (`active` | `paused` | `stopped`), `stop_reason`.
 - `medicationChanges`: `profile_id` → profile, `medication_id` → medication, `appointment_id` →
   visit (optional), `kind` (`started` | `stopped` | `dose_changed` | `refilled` | `discussed` |
-  `side_effect`), `change_text`, `note`, `occurred_on`. Rows are appended and never edited.
+  `side_effect`), `change_text`, `note`, `occurred_on` (date only, at local midnight) and
+  `created_at` (the moment the row was written). Rows are appended and never edited.
 - `concernCategories`: `profile_id` → profile, `name`, `colour`, `sort_order`.
 - `concerns`: `profile_id` → profile, `title`, `category_id` → category, `severity` (1-5),
   `status` (`active` | `watching` | `resolved`), `started_on`, `notes`.
 - `concernDoctors`: `profile_id` → profile, `concern_id` → concern, `doctor_id` → doctor. One row
   per pair, so a concern can name several doctors.
-- `concernEntries`: `profile_id` → profile, `concern_id` → concern, `occurred_on`, `severity`,
-  `note`. Rows are appended and never edited.
+- `concernEntries`: `profile_id` → profile, `concern_id` → concern, `occurred_on` (date only, at
+  local midnight), `created_at` (the moment the row was written), `severity`, `note`. Rows are
+  appended and never edited.
+
+A history list sorts newest first by `occurred_on`, then `created_at`, then the row id
+(`src/lib/history.ts`). Rows written before `created_at` existed have none, so they fall back to
+their id, which is made in order.
 - `visitItems`: `profile_id` → profile, `appointment_id` → visit, `kind` (`concern` |
   `medication`), `concern_id`, `medication_id`. One row per item, so two people adding at the same
   time keep both.

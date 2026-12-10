@@ -24,6 +24,7 @@
 		VISIT_KIND_LABELS,
 		VISIT_STATUS_LABELS
 	} from '$lib/dates.ts';
+	import { newestFirst } from '$lib/history.ts';
 	import type { AppointmentStatus, VisitItem } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
@@ -53,7 +54,7 @@
 		medChanges
 			.filter((row) => row.appointment_id === id)
 			.slice()
-			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
+			.sort(newestFirst((row) => row.occurred_on))
 	);
 
 	// Five changes at a time, newest first. The rest stay one tap away.

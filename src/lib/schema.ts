@@ -128,7 +128,12 @@ export const schema = s.defineSchema({
 				 * True when the date was cleared before saving. occurred_on then holds the
 				 * time the row was written, and every screen shows no date.
 				 */
-				no_date: s.boolean().default(false)
+				no_date: s.boolean().default(false),
+				/**
+				 * The moment the row was written. Set once and never changed. Rows from
+				 * older versions have none, so a list falls back to the row id for them.
+				 */
+				created_at: s.timestamp().optional()
 			},
 			{
 				profile: s.rel('profiles', 'profile_id'),
@@ -208,7 +213,9 @@ export const schema = s.defineSchema({
 				severity: s.int(),
 				note: s.string().optional(),
 				/** Short words for this one entry, such as "morning" or "after walking". */
-				tags: s.array(s.string()).default([])
+				tags: s.array(s.string()).default([]),
+				/** The write time. Set once and never changed; see medicationChanges.created_at. */
+				created_at: s.timestamp().optional()
 			},
 			{
 				profile: s.rel('profiles', 'profile_id'),

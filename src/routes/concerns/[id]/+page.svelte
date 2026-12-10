@@ -24,6 +24,7 @@
 	import { restoreConcern, restoreConcernEntry } from '$lib/data/restore.ts';
 	import { offerUndo } from '$lib/deletes.ts';
 	import { formatDate, formatDateMaybe } from '$lib/dates.ts';
+	import { newestFirst } from '$lib/history.ts';
 	import type { ConcernEntry, ConcernStatus } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
@@ -51,7 +52,7 @@
 		entries
 			.filter((row) => row.concern_id === id)
 			.slice()
-			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
+			.sort(newestFirst((row) => row.occurred_on))
 	);
 	const severity = $derived(concern ? currentSeverity(concern, story) : 0);
 	// Worked out from the rows every time, so a new entry or a new status ends it.

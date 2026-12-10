@@ -15,6 +15,7 @@
 	import { offerUndo } from '$lib/deletes.ts';
 	import type { MedicationChange } from '$lib/jazz.generated.ts';
 	import { formatDate } from '$lib/dates.ts';
+	import { newestFirst } from '$lib/history.ts';
 	import {
 		CHANGE_KIND_LABELS,
 		MED_FORM_LABELS,
@@ -39,7 +40,7 @@
 		profileData.medicationChanges
 			.filter((row) => row.medication_id === id)
 			.slice()
-			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
+			.sort(newestFirst((row) => row.occurred_on))
 	);
 	// Five changes at a time, newest first. The rest stay one tap away.
 	let shownChanges = $state(STEP);

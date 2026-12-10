@@ -15,6 +15,7 @@ import type {
 import { app } from '$lib/jazz.generated.ts';
 import { createProfile, deleteProfileRecords, PROFILE_COLOURS } from '$lib/profiles.ts';
 import { cleanTags } from '$lib/tags.ts';
+import { writtenAt } from '$lib/history.ts';
 import { APP_VERSION } from '$lib/version.ts';
 
 /** The marker that tells a Medical Tracker file from any other JSON file. */
@@ -103,7 +104,8 @@ export async function buildProfileFile(db: Db, profile: Profile): Promise<Profil
 		concern_doctors: concernDoctors.map(({ profile_id: _profile, ...row }) => row),
 		concern_entries: entries.map(({ profile_id: _profile, ...row }) => ({
 			...row,
-			occurred_on: stamp(row.occurred_on)
+			occurred_on: stamp(row.occurred_on),
+			created_at: stampOrNull(row.created_at)
 		})),
 		medications: medications.map(({ profile_id: _profile, ...row }) => ({
 			...row,
@@ -112,7 +114,8 @@ export async function buildProfileFile(db: Db, profile: Profile): Promise<Profil
 		})),
 		medication_changes: changes.map(({ profile_id: _profile, ...row }) => ({
 			...row,
-			occurred_on: stamp(row.occurred_on)
+			occurred_on: stamp(row.occurred_on),
+			created_at: stampOrNull(row.created_at)
 		})),
 		visits: visits.map(({ profile_id: _profile, ...row }) => ({
 			...row,
@@ -522,7 +525,8 @@ export async function importProfileFile(
 				no_date: row.no_date,
 				severity: row.severity,
 				note: row.note ?? null,
-				tags
+				tags,
+				...writtenAt(isDate(row.created_at) ? new Date(row.created_at) : new Date())
 			});
 			const at = new Date(row.occurred_on).getTime();
 			const seen = newest.get(row.concern_id);
@@ -613,7 +617,8 @@ export async function importProfileFile(
 				change_text: row.change_text ?? null,
 				note: row.note ?? null,
 				occurred_on: new Date(row.occurred_on),
-				no_date: row.no_date
+				no_date: row.no_date,
+				...writtenAt(isDate(row.created_at) ? new Date(row.created_at) : new Date())
 			});
 		}
 

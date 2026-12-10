@@ -7,6 +7,7 @@ import type {
 } from '$lib/jazz.generated.ts';
 import { app } from '$lib/jazz.generated.ts';
 import { DEFAULT_CATEGORIES } from '$lib/concerns.ts';
+import { writtenAt } from '$lib/history.ts';
 import { cleanTags } from '$lib/tags.ts';
 
 function clean(value: string): string | null {
@@ -43,7 +44,8 @@ export function createConcern(db: Db, profileId: string, fields: ConcernFields):
 		concern_id: concern.id,
 		occurred_on: today,
 		no_date: false,
-		severity: fields.severity
+		severity: fields.severity,
+		...writtenAt()
 	});
 	return concern;
 }
@@ -89,7 +91,8 @@ export function addConcernEntry(db: Db, profileId: string, fields: EntryFields):
 		no_date: !fields.occurred_on,
 		severity: fields.severity,
 		note: clean(fields.note),
-		tags: cleanTags(fields.tags)
+		tags: cleanTags(fields.tags),
+		...writtenAt()
 	});
 	return write.value;
 }
