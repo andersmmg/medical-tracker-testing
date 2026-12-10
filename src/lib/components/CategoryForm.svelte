@@ -125,7 +125,7 @@
 		try {
 			deleteCategory(db, id);
 			confirming = false;
-			offerUndo(strings.concerns.categoryDeleted, () => restoreCategory(db, row));
+			offerUndo(strings.concerns.categoryDeleted, () => restoreCategory(db, row), 'category');
 			void goto(backPath, { replaceState: true });
 		} catch (cause) {
 			console.error('Could not delete the category', cause);
@@ -218,7 +218,7 @@
 			body={strings.concerns.categoryDeleteFree}
 			confirmLabel={strings.nav.delete}
 			cancelLabel={strings.nav.cancel}
-			countdown={3}
+			tier="category"
 			busy={deleting}
 			onConfirm={remove}
 		/>

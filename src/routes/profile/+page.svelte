@@ -236,7 +236,7 @@
 						await new Promise((resolve) => setTimeout(resolve, 100));
 					}
 					if (appState.profiles.some((row) => row.id === doomed)) appState.setActive(doomed);
-				});
+				}, 'profile');
 			}
 			closeDelete();
 			await goto('/');
@@ -589,6 +589,7 @@
 	body={strings.profile.deleteBody}
 	confirmLabel={strings.nav.delete}
 	cancelLabel={strings.profile.keepProfile}
+	tier="profile"
 	busy={deleting}
 	busyLabel={strings.profile.deleting}
 	onConfirm={() => void confirmDelete()}
@@ -652,6 +653,7 @@
 		body={removing ? strings.profile.memberRemoveBody(removing.name) : ''}
 		confirmLabel={strings.profile.memberRemoveConfirm}
 		cancelLabel={removing ? strings.profile.keepMember(removing.name) : strings.nav.cancel}
+		tier="member"
 		busy={removeBusy}
 		busyLabel={strings.profile.memberRemoveBusy}
 		onConfirm={confirmRemove}

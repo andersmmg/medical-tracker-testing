@@ -90,7 +90,7 @@
 		try {
 			deleteMedication(db, med.id);
 			confirming = false;
-			offerUndo(strings.medications.deleted, () => restoreMedication(db, row));
+			offerUndo(strings.medications.deleted, () => restoreMedication(db, row), 'medication');
 			void goto('/meds');
 		} catch (cause) {
 			console.error('Could not delete the medication', cause);
@@ -113,7 +113,7 @@
 			deleteMedicationChange(db, row.id);
 			removingChange = null;
 			changeOpen = false;
-			offerUndo(strings.medications.changeDeleted, () => restoreMedicationChange(db, row));
+			offerUndo(strings.medications.changeDeleted, () => restoreMedicationChange(db, row), 'medicationChange');
 		} catch (cause) {
 			console.error('Could not delete the change', cause);
 			toast.show(strings.medications.saveFailed);
@@ -338,6 +338,7 @@
 		name={med.name}
 		body={strings.medications.deleteBody}
 		confirmLabel={strings.nav.delete}
+		tier="medication"
 		onConfirm={removeMedication}
 	/>
 
@@ -346,7 +347,7 @@
 		title={strings.medications.deleteChangeTitle}
 		name={removingChange ? CHANGE_KIND_LABELS[removingChange.kind] : ''}
 		confirmLabel={strings.nav.delete}
-		countdown={3}
+		tier="medicationChange"
 		onConfirm={confirmRemoveChange}
 	/>
 

@@ -174,7 +174,7 @@
 		try {
 			deleteAppointment(db, visit.id);
 			confirming = false;
-			offerUndo(strings.visits.deleted, () => restoreAppointment(db, row));
+			offerUndo(strings.visits.deleted, () => restoreAppointment(db, row), 'visit');
 			void goto('/visits');
 		} catch (cause) {
 			console.error('Could not delete the visit', cause);
@@ -198,7 +198,7 @@
 			removingItem = null;
 			itemOpen = false;
 			saved = 'saved';
-			offerUndo(strings.visits.itemRemoved, () => restoreVisitItem(db, row));
+			offerUndo(strings.visits.itemRemoved, () => restoreVisitItem(db, row), 'visitItem');
 		} catch (cause) {
 			console.error('Could not remove the item', cause);
 			toast.show(strings.errors.save);
@@ -590,6 +590,7 @@
 		name={visit.reason}
 		body={strings.visits.deleteConfirmBody}
 		confirmLabel={strings.nav.delete}
+		tier="visit"
 		onConfirm={remove}
 	/>
 
@@ -599,7 +600,7 @@
 		name={removingItem ? itemLabel(removingItem) : ''}
 		body={strings.visits.removeItemBody}
 		confirmLabel={strings.visits.removeItem}
-		countdown={3}
+		tier="visitItem"
 		onConfirm={confirmRemoveItem}
 	/>
 {/if}

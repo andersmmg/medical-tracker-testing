@@ -132,7 +132,7 @@
 		try {
 			deleteConcern(db, concern.id);
 			confirming = false;
-			offerUndo(strings.concerns.deleted, () => restoreConcern(db, row));
+			offerUndo(strings.concerns.deleted, () => restoreConcern(db, row), 'concern');
 			void goto('/concerns');
 		} catch (cause) {
 			console.error('Could not delete the concern', cause);
@@ -155,7 +155,7 @@
 			deleteConcernEntry(db, row.id);
 			removingEntry = null;
 			entryOpen = false;
-			offerUndo(strings.concerns.entryDeleted, () => restoreConcernEntry(db, row));
+			offerUndo(strings.concerns.entryDeleted, () => restoreConcernEntry(db, row), 'concernEntry');
 		} catch (cause) {
 			console.error('Could not delete the entry', cause);
 			toast.show(strings.concerns.errorSave);
@@ -372,6 +372,7 @@
 		name={concern.title}
 		body={strings.concerns.deleteBody}
 		confirmLabel={strings.nav.delete}
+		tier="concern"
 		onConfirm={removeConcern}
 	/>
 
@@ -380,7 +381,7 @@
 		title={strings.concerns.deleteEntryTitle}
 		name={removingEntry ? formatDateMaybe(entryDate(removingEntry)) : ''}
 		confirmLabel={strings.nav.delete}
-		countdown={3}
+		tier="concernEntry"
 		onConfirm={confirmRemoveEntry}
 	/>
 {/if}

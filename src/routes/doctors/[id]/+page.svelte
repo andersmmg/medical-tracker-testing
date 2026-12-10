@@ -116,7 +116,7 @@
 		try {
 			deleteDoctor(db, doctor.id);
 			confirming = false;
-			offerUndo(strings.doctors.deleted, () => restoreDoctor(db, row));
+			offerUndo(strings.doctors.deleted, () => restoreDoctor(db, row), 'doctor');
 			void goto('/doctors');
 		} catch (cause) {
 			console.error('Could not delete the doctor', cause);
@@ -371,6 +371,7 @@
 		name={doctor.name}
 		body={strings.doctors.deleteBody}
 		confirmLabel={strings.nav.delete}
+		tier="doctor"
 		onConfirm={removeDoctor}
 	/>
 {/if}

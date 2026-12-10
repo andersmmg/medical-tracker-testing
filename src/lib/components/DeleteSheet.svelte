@@ -1,14 +1,11 @@
 <script lang="ts">
 	import { Sheet } from 'konsta/svelte';
+	import { tierOf, type DeleteAction } from '$lib/deleteTiers.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { strings } from '$lib/strings.ts';
 	import { onMount } from 'svelte';
 
-	/**
-	 * One delete confirmation for the whole app. `countdown` 0 asks at once, for
-	 * a record that matters. A number holds Delete for that many seconds, for the
-	 * small rows that are easy to put back.
-	 */
+	/** One delete confirmation for the whole app: the wait comes from the action's tier. */
 	let {
 		open = $bindable(false),
 		title,
@@ -16,7 +13,7 @@
 		body = '',
 		confirmLabel,
 		cancelLabel = strings.nav.cancel,
-		countdown = 0,
+		tier,
 		busy = false,
 		busyLabel = '',
 		onConfirm
@@ -27,12 +24,13 @@
 		body?: string;
 		confirmLabel: string;
 		cancelLabel?: string;
-		countdown?: number;
+		tier: DeleteAction;
 		busy?: boolean;
 		busyLabel?: string;
 		onConfirm: () => void;
 	} = $props();
 
+	const wait = $derived(tierOf(tier).seconds);
 	let seconds = $state(0);
 	let timer: ReturnType<typeof setInterval> | undefined;
 	let mounted = $state(false);
@@ -58,7 +56,7 @@
 			stop();
 			return;
 		}
-		start(countdown);
+		start(wait);
 	});
 
 	$effect(() => {
@@ -90,9 +88,9 @@
 	function start(from: number) {
 		stop();
 		// A local value, so this effect never reads `seconds` and restarts itself.
-		const wait = Math.max(0, Math.floor(from));
-		seconds = wait;
-		if (wait === 0) return;
+		const count = Math.max(0, Math.floor(from));
+		seconds = count;
+		if (count === 0) return;
 		timer = setInterval(() => {
 			seconds -= 1;
 			if (seconds <= 0) stop();
@@ -105,7 +103,7 @@
 	}
 
 	function cancel() {
-		if (!busy) open = false;
+		open = false;
 	}
 
 	function confirm() {
@@ -135,7 +133,7 @@
 
 			<div class="px-4 pb-6 pt-4">
 				<button
-					class="w-full h-12 rounded-xl bg-[#c2564b] text-white text-[15px] font-semibold disabled:bg-black/[0.07] disabled:text-black/40 dark:disabled:bg-white/10 dark:disabled:text-white/45"
+					class="w-full h-12 rounded-xl bg-[#c2564b] text-white text-[15px] font-semibold tabular-nums disabled:bg-black/[0.07] disabled:text-black/40 dark:disabled:bg-white/10 dark:disabled:text-white/45"
 					onclick={confirm}
 					disabled={blocked}
 				>
@@ -146,9 +144,8 @@
 							: confirmLabel}
 				</button>
 				<button
-					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white disabled:opacity-60"
+					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white"
 					onclick={cancel}
-					disabled={busy}
 				>
 					{cancelLabel}
 				</button>
