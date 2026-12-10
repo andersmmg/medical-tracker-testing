@@ -158,7 +158,7 @@
 			<div
 				class="rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] divide-y divide-black/[0.05] dark:divide-white/[0.07] overflow-hidden"
 			>
-				{#each appState.profiles as profile (profile.id)}
+				{#each appState.chartList as profile (profile.id)}
 					<button
 						class="w-full flex items-center gap-3 px-4 py-3.5 text-left"
 						onclick={() => choose(profile.id)}

@@ -491,6 +491,7 @@ const profile = {
 	sharing: 'Sharing',
 	sharingHint: 'The owner decides who can see this profile.',
 	signOut: 'Sign out',
+	switchedTo: (name: string) => `Switched to ${possessive(name)} chart`,
 	signedInAs: (email: string) => `Signed in as ${email}`,
 	signingOut: 'Signing out…',
 	trackedProfile: 'A profile you track',

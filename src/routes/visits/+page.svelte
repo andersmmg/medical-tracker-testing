@@ -8,6 +8,7 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
+	import { toast } from '$lib/stores/toast.svelte.ts';
 	import type { Appointment } from '$lib/jazz.generated.ts';
 
 	let doctorFilter = $state<string | null>(null);
@@ -49,7 +50,12 @@
 	}
 
 	function openVisit(visit: Appointment) {
-		if (visit.profile_id !== appState.activeProfileId) appState.setActive(visit.profile_id);
+		if (visit.profile_id !== appState.activeProfileId) {
+			// The app switched charts for this tap, so say which one it opened.
+			const name = appState.profiles.find((row) => row.id === visit.profile_id)?.name;
+			appState.setActive(visit.profile_id);
+			if (name) toast.show(strings.profile.switchedTo(name));
+		}
 		void goto(`/visits/${visit.id}`);
 	}
 

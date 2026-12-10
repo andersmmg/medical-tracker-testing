@@ -27,8 +27,30 @@ class AppState {
 		return this.role === 'owner';
 	}
 
+	/**
+	 * The signed-in account's own primary chart. Another account's chart stays
+	 * theirs even when it is its primary, so it is never this one.
+	 */
 	get selfProfile(): Profile | null {
-		return this.profiles.find((p) => p.is_self) ?? null;
+		const mine = this.profiles.find(
+			(p) => p.is_self && !!this.accountId && p.owner_account_id === this.accountId
+		);
+		if (mine) return mine;
+		// Until the account is known, the first primary keeps the app drawing.
+		return this.accountId ? null : (this.profiles.find((p) => p.is_self) ?? null);
+	}
+
+	/** Charts in menu order: my primary, my own charts, then shared ones. */
+	get chartList(): Profile[] {
+		const primary = this.selfProfile;
+		const rest = this.profiles
+			.filter((profile) => profile.id !== primary?.id)
+			.sort((a, b) => {
+				const aMine = a.owner_account_id === this.accountId ? 0 : 1;
+				const bMine = b.owner_account_id === this.accountId ? 0 : 1;
+				return aMine - bMine || a.name.localeCompare(b.name);
+			});
+		return primary ? [primary, ...rest] : rest;
 	}
 
 	/** The off-profile bar shows when the active chart is not the signed-in person's own. */
@@ -51,7 +73,10 @@ class AppState {
 		const stillThere = sorted.some((p) => p.id === this.activeProfileId);
 		if (!stillThere) {
 			const next =
-				sorted.find((p) => p.id === stored) ?? sorted.find((p) => p.is_self) ?? sorted[0];
+				sorted.find((p) => p.id === stored) ??
+				sorted.find((p) => p.is_self && p.owner_account_id === this.accountId) ??
+				sorted.find((p) => p.is_self) ??
+				sorted[0];
 			this.activeProfileId = next?.id ?? null;
 		}
 		if (this.activeProfileId) this.remember(this.activeProfileId);
