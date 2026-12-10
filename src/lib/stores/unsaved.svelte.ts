@@ -1,3 +1,5 @@
+import { untrack } from 'svelte';
+
 /**
  * One form is open at a time. While it holds changes, the store keeps one
  * history entry in front of it, so a back gesture lands there and the person
@@ -14,7 +16,9 @@ class UnsavedState {
 
 	/** The open form reports whether it holds changes. */
 	mark(value: boolean) {
-		if (value === this.dirty) return;
+		// Read the stored flag without tracking it: a discard clears it on purpose,
+		// and the form must not put it back before the person has gone.
+		if (value === untrack(() => this.dirty)) return;
 		this.dirty = value;
 		if (value) {
 			this.hold();
