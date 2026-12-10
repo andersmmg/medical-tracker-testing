@@ -313,20 +313,38 @@
 		</div>
 
 		{#if appState.canEdit}
-			<div class="space-y-2">
+			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#if status !== 'stopped' && status !== 'ended'}
 					<button
-						class="w-full h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] text-[15px] font-medium text-[#c2564b]"
+						type="button"
+						class="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 						onclick={() => (stopping = true)}
 					>
-						{strings.medications.stopMedication}
+						<span
+							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c2564b]/10 text-[#c2564b]"
+						>
+							<Icon name="stop" size={17} />
+						</span>
+						<span class="min-w-0 flex-1 text-[15px] font-medium text-[#c2564b]">
+							{strings.medications.stopMedication}
+						</span>
+						<span class="shrink-0 text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
 					</button>
 				{/if}
 				<button
-					class="w-full h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] text-[15px] font-medium text-[#c2564b]"
+					type="button"
+					class="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 					onclick={() => (confirming = true)}
 				>
-					{strings.medications.deleteMedication}
+					<span
+						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c2564b]/10 text-[#c2564b]"
+					>
+						<Icon name="trash" size={17} />
+					</span>
+					<span class="min-w-0 flex-1 text-[15px] font-medium text-[#c2564b]">
+						{strings.medications.deleteMedication}
+					</span>
+					<span class="shrink-0 text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
 				</button>
 			</div>
 		{/if}

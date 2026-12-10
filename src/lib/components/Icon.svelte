@@ -107,6 +107,9 @@
 	{:else if name === 'tag'}
 		<path d="M12.4 3.5H20v7.6l-8.4 8.4a1.6 1.6 0 0 1-2.2 0l-5.4-5.4a1.6 1.6 0 0 1 0-2.2z" />
 		<circle cx="16.3" cy="7.4" r="1.3" />
+	{:else if name === 'stop'}
+		<circle cx="12" cy="12" r="8.5" />
+		<rect x="9" y="9" width="6" height="6" rx="1.2" fill="currentColor" stroke="none" />
 	{:else if name === 'alert'}
 		<path d="M12 4 21 20H3z" />
 		<path d="M12 10v4.5M12 17.5v.1" />
