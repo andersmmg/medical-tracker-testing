@@ -25,41 +25,70 @@
 		concerns.slice().sort((a, b) => a.title.localeCompare(b.title))
 	);
 
-	const actions = [
-		{
-			href: '/visits/new',
-			icon: 'visits',
-			label: strings.app.newVisit,
-			hint: strings.app.newVisitHint
-		},
-		{
-			href: '/doctors/new',
-			icon: 'doctors',
-			label: strings.app.newDoctor,
-			hint: strings.app.newDoctorHint
-		},
-		{
-			href: '/meds/new',
-			icon: 'meds',
-			label: strings.app.newMedication,
-			hint: strings.app.newMedicationHint
-		}
-	] as const;
+	type Action = {
+		icon: string;
+		label: string;
+		hint?: string;
+		href?: string;
+		mode?: Mode;
+		profile?: boolean;
+	};
 
-	const laterActions = [
+	const groups: { label: string; items: Action[] }[] = [
 		{
-			href: '/concerns/new',
-			icon: 'concerns',
-			label: strings.app.newConcern,
-			hint: strings.app.newConcernHint
+			label: strings.app.sheetCommon,
+			items: [
+				{
+					icon: 'note',
+					label: strings.app.logEntry,
+					hint: strings.app.logEntryHint,
+					mode: 'concerns'
+				},
+				{
+					icon: 'visits',
+					label: strings.app.newVisit,
+					hint: strings.app.newVisitHint,
+					href: '/visits/new'
+				},
+				{
+					icon: 'meds',
+					label: strings.app.newMedication,
+					hint: strings.app.newMedicationHint,
+					href: '/meds/new'
+				},
+				{
+					icon: 'doctors',
+					label: strings.app.newDoctor,
+					hint: strings.app.newDoctorHint,
+					href: '/doctors/new'
+				},
+				{
+					icon: 'concerns',
+					label: strings.app.newConcern,
+					hint: strings.app.newConcernHint,
+					href: '/concerns/new'
+				}
+			]
 		},
 		{
-			href: '/concerns/categories/new',
-			icon: 'tag',
-			label: strings.app.newCategory,
-			hint: strings.app.newCategoryHint
+			label: strings.app.sheetRare,
+			items: [
+				{
+					icon: 'refresh',
+					label: strings.app.addChange,
+					hint: strings.app.addChangeHint,
+					mode: 'meds'
+				},
+				{
+					icon: 'tag',
+					label: strings.app.newCategory,
+					hint: strings.app.newCategoryHint,
+					href: '/concerns/categories/new'
+				},
+				{ icon: 'users', label: strings.app.newProfile, profile: true }
+			]
 		}
-	] as const;
+	];
 
 	function close() {
 		open = false;
@@ -69,6 +98,20 @@
 	function startNewProfile() {
 		close();
 		onNewProfile?.();
+	}
+
+	function pick(item: Action) {
+		if (item.profile) {
+			startNewProfile();
+			return;
+		}
+		if (item.mode) {
+			mode = item.mode;
+			return;
+		}
+		if (!item.href) return;
+		close();
+		goto(item.href);
 	}
 </script>
 
@@ -100,121 +143,41 @@
 
 		<div class="mt-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-2">
 			{#if mode === 'main'}
-				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.app.sheetRecord}
-				</p>
-				<div class="space-y-2">
-					{#each actions as action (action.href)}
-						<button
-							type="button"
-							onclick={() => {
-								close();
-								goto(action.href);
-							}}
-							class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"
-						>
-							<span
-								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
+				{#each groups as group, index (group.label)}
+					<p
+						class="px-1 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted {index === 0
+							? 'pb-2'
+							: 'pt-4 pb-2'}"
+					>
+						{group.label}
+					</p>
+					<div
+						class="divide-y divide-black/[0.05] overflow-hidden rounded-2xl bg-black/[0.035] dark:divide-white/[0.07] dark:bg-white/[0.06]"
+					>
+						{#each group.items as item (item.label)}
+							<button
+								type="button"
+								onclick={() => pick(item)}
+								class="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 							>
-								<Icon name={action.icon} size={20} />
-							</span>
-							<span class="flex-1">
-								<span class="block text-[16px] font-medium text-black dark:text-white">
-									{action.label}
+								<span
+									class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
+								>
+									<Icon name={item.icon} size={20} />
 								</span>
-								<span class="block text-[12px] mt-muted">{action.hint}</span>
-							</span>
-							<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
-						</button>
-					{/each}
-				</div>
-
-				<p class="px-1 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.app.sheetFollowMedicine}
-				</p>
-				<button
-					class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"
-					onclick={() => (mode = 'meds')}
-				>
-					<span
-						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
-					>
-						<Icon name="refresh" size={20} />
-					</span>
-					<span class="flex-1">
-						<span class="block text-[16px] font-medium text-black dark:text-white">
-							{strings.app.addChange}
-						</span>
-						<span class="block text-[12px] mt-muted">{strings.app.addChangeHint}</span>
-					</span>
-					<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
-				</button>
-
-				<p class="px-1 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.nav.concerns}
-				</p>
-				<div class="space-y-2">
-					{#each laterActions as action (action.href)}
-						<button
-							type="button"
-							onclick={() => {
-								close();
-								goto(action.href);
-							}}
-							class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"
-						>
-							<span
-								class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
-							>
-								<Icon name={action.icon} size={20} />
-							</span>
-							<span class="flex-1">
-								<span class="block text-[16px] font-medium text-black dark:text-white">
-									{action.label}
+								<span class="min-w-0 flex-1">
+									<span class="block text-[16px] font-medium text-black dark:text-white">
+										{item.label}
+									</span>
+									{#if item.hint}
+										<span class="block text-[12px] mt-muted">{item.hint}</span>
+									{/if}
 								</span>
-								<span class="block text-[12px] mt-muted">{action.hint}</span>
-							</span>
-							<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
-						</button>
-					{/each}
-					<button
-						class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"
-						onclick={() => (mode = 'concerns')}
-					>
-						<span
-							class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
-						>
-							<Icon name="note" size={20} />
-						</span>
-						<span class="flex-1">
-							<span class="block text-[16px] font-medium text-black dark:text-white">
-								{strings.app.logEntry}
-							</span>
-							<span class="block text-[12px] mt-muted">{strings.app.logEntryHint}</span>
-						</span>
-						<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
-					</button>
-				</div>
-
-				<p class="px-1 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.app.sheetProfile}
-				</p>
-				<button
-					class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"
-					onclick={startNewProfile}
-				>
-					<span
-						class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent dark:bg-accent/[0.14]"
-					>
-						<Icon name="users" size={20} />
-					</span>
-					<span class="flex-1">
-						<span class="block text-[16px] font-medium text-black dark:text-white">
-							{strings.app.newProfile}
-						</span>
-					</span>
-					<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
-				</button>
+								<span class="text-icon-disabled"><Icon name="chevron-right" size={18} /></span>
+							</button>
+						{/each}
+					</div>
+				{/each}
 			{:else if mode === 'meds'}
 				<p class="px-1 pb-2 text-[13px] mt-muted">{strings.app.whichMedicine}</p>
 				{#if !profileData.loaded}
