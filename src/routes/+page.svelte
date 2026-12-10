@@ -106,9 +106,59 @@
 	function severityText(value: number): string {
 		return strings.home.severityText(value, severityWord(value));
 	}
+
+	// A new profile has nothing in it yet. The card waits for every table to
+	// answer, so it never shows on a profile that has rows, and the viewer of
+	// someone else's empty profile is not offered forms it cannot use.
+	const startHere = $derived(
+		profileData.loaded &&
+			appState.canEdit &&
+			doctors.length === 0 &&
+			medications.length === 0 &&
+			concerns.length === 0 &&
+			profileData.appointments.length === 0
+	);
+
+	const startHereSteps = [
+		{ href: '/doctors/new', label: strings.home.startHereDoctor },
+		{ href: '/meds/new', label: strings.home.startHereMedication },
+		{ href: '/concerns/new', label: strings.home.startHereConcern }
+	];
 </script>
 
 <div class="space-y-3 px-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+	{#if startHere}
+		<div class="lg:col-span-2">
+			<Card class="p-3.5">
+				<p class="text-[14px] font-semibold text-black dark:text-white">
+					{strings.home.startHereTitle}
+				</p>
+				<div class="mt-1.5 space-y-0.5">
+					{#each startHereSteps as step, index (step.href)}
+						<button
+							type="button"
+							class="flex min-h-11 w-full items-center gap-3 rounded-lg px-1 text-left active:bg-black/[0.04] dark:active:bg-white/[0.06]"
+							onclick={() => goto(step.href)}
+						>
+							<span
+								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/10 text-[12px] font-semibold text-accent dark:bg-accent/[0.14]"
+								aria-hidden="true"
+							>
+								{index + 1}
+							</span>
+							<span class="min-w-0 flex-1 truncate text-[14px] text-black dark:text-white">
+								{step.label}
+							</span>
+							<span class="shrink-0 text-icon-disabled" aria-hidden="true">
+								<Icon name="chevron-right" size={17} />
+							</span>
+						</button>
+					{/each}
+				</div>
+			</Card>
+		</div>
+	{/if}
+
 	<div>
 	<div class="flex items-center justify-between px-1 pb-2">
 		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionNextVisit}</p>
