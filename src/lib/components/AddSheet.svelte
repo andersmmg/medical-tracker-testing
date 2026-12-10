@@ -6,6 +6,7 @@
 	import Icon from './Icon.svelte';
 	import Skeleton from './Skeleton.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
+	import { handOffSheet } from '$lib/sheets.ts';
 	import { strings } from '$lib/strings.ts';
 
 	let {
@@ -15,6 +16,7 @@
 
 	type Mode = 'main' | 'meds' | 'concerns';
 	let mode = $state<Mode>('main');
+	let sheetNode = $state<HTMLElement>();
 
 	const medications = $derived(profileData.medications);
 	const concerns = $derived(profileData.concerns);
@@ -96,6 +98,7 @@
 	}
 
 	function startNewProfile() {
+		handOffSheet(sheetNode);
 		close();
 		onNewProfile?.();
 	}
@@ -118,6 +121,7 @@
 <Sheet opened={open} onBackdropClick={close} class="pb-safe">
 	<div
 		class="mx-auto flex max-h-[76vh] w-full max-w-2xl flex-col"
+		bind:this={sheetNode}
 		use:sheetDrag={{ onClose: close }}
 	>
 		<div class="mx-auto h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>

@@ -8,6 +8,7 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { forgetIdentity, readIdentity, saveIdentity } from '$lib/stores/identity.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
+	import { handOffSheet } from '$lib/sheets.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb, getJazzSession } from 'jazz-tools/svelte';
 	import { Button, Sheet } from 'konsta/svelte';
@@ -28,6 +29,7 @@
 	let error = $state<string | null>(null);
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 	let signingOut = $state(false);
+	let sheetNode = $state<HTMLElement>();
 	const storedIdentity = readIdentity();
 	const accountId = $derived($session.user?.accountId ?? storedIdentity?.accountId ?? null);
 	// The saved address shows at once; the session call below only refreshes it.
@@ -66,6 +68,7 @@
 	}
 
 	function startJoin() {
+		handOffSheet(sheetNode);
 		close();
 		ui.openJoin();
 	}
@@ -128,7 +131,7 @@
 </script>
 
 <Sheet opened={open} onBackdropClick={close} class="pb-safe">
-	<div class="contents" use:sheetDrag={{ onClose: close }}>
+	<div class="contents" bind:this={sheetNode} use:sheetDrag={{ onClose: close }}>
 	<div class="pt-2.5 pb-1 flex justify-center">
 		<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
 	</div>
