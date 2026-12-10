@@ -306,7 +306,9 @@
 				multiline
 				rows={4}
 				bind:value={note}
-				placeholder={strings.medications.changeNotePlaceholder}
+				placeholder={kind === 'stopped'
+					? strings.medications.stopNotePlaceholder
+					: strings.medications.changeNotePlaceholder}
 			/>
 		</section>
 

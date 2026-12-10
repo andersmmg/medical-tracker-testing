@@ -4,6 +4,7 @@
 	import { byName, CARD_CLASS } from '$lib/components/ui.ts';
 	import {
 		createMedication,
+		stopMedicationWithNote,
 		updateMedication,
 		type MedicationFields
 	} from '$lib/data/medications.ts';
@@ -39,8 +40,7 @@
 		prescriber_id: '',
 		pharmacy: '',
 		refills_left: null,
-		status: 'active',
-		stop_reason: ''
+		status: 'active'
 	});
 	let start = $state('');
 	let end = $state('');
@@ -99,7 +99,6 @@
 		form.pharmacy = medication.pharmacy ?? '';
 		form.refills_left = medication.refills_left;
 		form.status = medication.status;
-		form.stop_reason = medication.stop_reason ?? '';
 		start = medication.start_date ? dateInputValue(medication.start_date) : '';
 		end = medication.end_date ? dateInputValue(medication.end_date) : '';
 		refills = medication.refills_left != null ? String(medication.refills_left) : '';
@@ -179,7 +178,12 @@
 		saving = true;
 		try {
 			if (editing && id) {
+				const stopped = medication?.status === 'stopped';
 				updateMedication(db, id, fields);
+				// A status set to Stopped here leaves the same trail as the Stop sheet.
+				if (fields.status === 'stopped' && !stopped && medication) {
+					stopMedicationWithNote(db, medication.profile_id ?? profileIdAtStart, medication, '');
+				}
 				await unsaved.saved();
 				void goto(`/meds/${id}`, { replaceState: true });
 			} else {
@@ -210,7 +214,6 @@
 
 	function onStatus(next: MedicationFields['status']) {
 		form.status = next;
-		if (next !== 'stopped') form.stop_reason = '';
 	}
 </script>
 
@@ -346,14 +349,6 @@
 						{/each}
 					</div>
 				</div>
-				{#if form.status === 'stopped'}
-					<Field
-						label={strings.medications.stopReasonLabel}
-						bind:value={form.stop_reason}
-						placeholder={strings.medications.reasonPlaceholder}
-						hint={strings.medications.optionalHint}
-					/>
-				{/if}
 			</section>
 		{/if}
 

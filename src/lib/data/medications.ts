@@ -20,7 +20,6 @@ export type MedicationFields = {
 	pharmacy: string;
 	refills_left: number | null;
 	status: MedicationStatus;
-	stop_reason: string;
 };
 
 function clean(value: string): string | null {
@@ -42,8 +41,7 @@ export function createMedication(db: Db, profileId: string, fields: MedicationFi
 		prescriber_id: clean(fields.prescriber_id),
 		pharmacy: clean(fields.pharmacy),
 		refills_left: fields.refills_left,
-		status: fields.status,
-		stop_reason: clean(fields.stop_reason)
+		status: fields.status
 	});
 	return write.value;
 }
@@ -60,13 +58,13 @@ export function updateMedication(db: Db, id: string, fields: MedicationFields) {
 		prescriber_id: clean(fields.prescriber_id),
 		pharmacy: clean(fields.pharmacy),
 		refills_left: fields.refills_left,
-		status: fields.status,
-		stop_reason: clean(fields.stop_reason)
+		status: fields.status
 	});
 }
 
-export function stopMedication(db: Db, id: string, reason: string) {
-	db.update(app.medications, id, { status: 'stopped', stop_reason: clean(reason) });
+/** The row keeps no reason of its own: the Stopped change holds the note. */
+export function stopMedication(db: Db, id: string) {
+	db.update(app.medications, id, { status: 'stopped', stop_reason: null });
 }
 
 export function deleteMedication(db: Db, id: string) {
@@ -112,7 +110,7 @@ function applyChange(db: Db, med: Medication, fields: ChangeFields) {
 		return;
 	}
 	if (fields.kind === 'stopped') {
-		stopMedication(db, med.id, fields.change_text || med.stop_reason || '');
+		stopMedication(db, med.id);
 		return;
 	}
 	if (fields.kind === 'started') {
@@ -122,6 +120,33 @@ function applyChange(db: Db, med: Medication, fields: ChangeFields) {
 			start_date: med.start_date ?? fields.occurred_on ?? new Date()
 		});
 	}
+}
+
+/**
+ * Stop a medication and write the Stopped change in one go, so the note lands
+ * in the history and the status moves with it. An empty note is still a change.
+ */
+export function stopMedicationWithNote(
+	db: Db,
+	profileId: string,
+	med: Medication,
+	note: string
+): MedicationChange {
+	return addMedicationChange(
+		db,
+		profileId,
+		{
+			medication_id: med.id,
+			appointment_id: '',
+			kind: 'stopped',
+			change_text: '',
+			new_dosage: '',
+			new_frequency: '',
+			note,
+			occurred_on: new Date()
+		},
+		med
+	);
 }
 
 /** One appended row. Changes are never edited in place. */

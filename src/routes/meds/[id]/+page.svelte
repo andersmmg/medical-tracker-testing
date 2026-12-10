@@ -9,7 +9,7 @@
 	import {
 		deleteMedication,
 		deleteMedicationChange,
-		stopMedication
+		stopMedicationWithNote
 	} from '$lib/data/medications.ts';
 	import { restoreMedication, restoreMedicationChange } from '$lib/data/restore.ts';
 	import { offerUndo } from '$lib/deletes.ts';
@@ -128,7 +128,8 @@
 	function confirmStop() {
 		if (!med) return;
 		try {
-			stopMedication(db, med.id, stopReason);
+			// One write: the note lands in the Stopped change and the status moves.
+			stopMedicationWithNote(db, med.profile_id ?? profileIdAtStart ?? '', med, stopReason);
 			saved = 'saved';
 			stopping = false;
 			stopReason = '';
@@ -391,13 +392,13 @@
 				<p class="mt-1 text-[13px] mt-muted">{strings.medications.stopDialogText}</p>
 				<label class="mt-4 block">
 					<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-						{strings.medications.reasonLabel}
+						{strings.medications.stopNoteLabel}
 					</span>
 					<textarea
 						class="mt-1.5 block w-full rounded-xl bg-black/[0.04] dark:bg-white/[0.07] px-3 py-2.5 text-[16px] text-black dark:text-white placeholder:text-black/25 dark:placeholder:text-white/25 focus:outline-none"
 						rows="3"
 						bind:value={stopReason}
-						placeholder={strings.medications.reasonPlaceholder}
+						placeholder={strings.medications.stopNotePlaceholder}
 					></textarea>
 				</label>
 				<div class="flex gap-2 mt-4">
