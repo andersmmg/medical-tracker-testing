@@ -106,3 +106,20 @@ export function lastEntryText(
 export function isOpen(concern: Pick<Concern, 'status'>): boolean {
 	return concern.status === 'active' || concern.status === 'watching';
 }
+
+/** An active concern with no entry for this many days gets a nudge. */
+export const QUIET_DAYS = 14;
+
+/**
+ * True when an active concern has no entry for QUIET_DAYS days or more.
+ * With no entries at all, the count starts at the concern's own date.
+ */
+export function isQuiet(
+	concern: Pick<Concern, 'status' | 'started_on'>,
+	entries: Pick<ConcernEntry, 'occurred_on' | 'severity' | 'no_date'>[]
+): boolean {
+	if (concern.status !== 'active') return false;
+	const latest = lastActivity(concern, entries);
+	if (!latest) return false;
+	return -daysFromToday(latest) >= QUIET_DAYS;
+}

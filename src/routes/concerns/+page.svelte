@@ -2,9 +2,11 @@
 	import { goto } from '$app/navigation';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import QuietMark from '$lib/components/QuietMark.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import {
 		currentSeverity,
+		isQuiet,
 		lastActivity,
 		lastEntryText,
 		severityWord
@@ -194,8 +196,11 @@
 								style="background-color: {group.category.colour}"
 							></span>
 							<span class="min-w-0 flex-1">
-								<span class="block text-[15px] font-medium text-black dark:text-white truncate">
-									{concern.title}
+								<span class="flex min-w-0 items-center gap-1.5">
+									<span class="truncate text-[15px] font-medium text-black dark:text-white">
+										{concern.title}
+									</span>
+									{#if isQuiet(concern, entriesFor(concern.id))}<QuietMark />{/if}
 								</span>
 								<span class="block text-[12px] {ageColour(concern.id)}">
 									{daysText(concern.id)}
@@ -218,8 +223,11 @@
 				{#each orphanRows as concern (concern.id)}
 					<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
-							<span class="block text-[15px] font-medium text-black dark:text-white truncate">
-								{concern.title}
+							<span class="flex min-w-0 items-center gap-1.5">
+								<span class="truncate text-[15px] font-medium text-black dark:text-white">
+									{concern.title}
+								</span>
+								{#if isQuiet(concern, entriesFor(concern.id))}<QuietMark />{/if}
 							</span>
 							<span class="block text-[12px] mt-muted">{daysText(concern.id)}</span>
 						</span>

@@ -10,6 +10,7 @@
 		CONCERN_STATUSES,
 		currentSeverity,
 		entryDate,
+		isQuiet,
 		latestEntry,
 		severityWord
 	} from '$lib/concerns.ts';
@@ -52,6 +53,8 @@
 			.sort((a, b) => b.occurred_on.getTime() - a.occurred_on.getTime())
 	);
 	const severity = $derived(concern ? currentSeverity(concern, story) : 0);
+	// Worked out from the rows every time, so a new entry or a new status ends it.
+	const quiet = $derived(concern ? isQuiet(concern, story) : false);
 	const taggedDoctors = $derived(
 		concernDoctors
 			.filter((tag) => tag.concern_id === id)
@@ -177,6 +180,51 @@
 	/>
 {:else}
 	<div class="px-3 space-y-3">
+		{#if quiet}
+			<section
+				class="rounded-2xl border border-[#b07d18]/25 bg-[#fdf6e7] p-4 dark:border-[#e0b25a]/25 dark:bg-[#e0b25a]/[0.08]"
+			>
+				<div class="flex items-start gap-2.5">
+					<span class="mt-0.5 shrink-0 text-[#b07d18] dark:text-[#e0b25a]">
+						<Icon name="alert" size={18} />
+					</span>
+					<div class="min-w-0 flex-1">
+						<p class="text-[14px] font-medium text-black dark:text-white">
+							{strings.concerns.quietTitle}
+						</p>
+						<p class="mt-1 text-[13px] leading-relaxed text-black/65 dark:text-white/70">
+							{strings.concerns.quietBody}
+						</p>
+					</div>
+				</div>
+				{#if appState.canEdit}
+					<div class="mt-3 flex flex-wrap gap-2">
+						<button
+							type="button"
+							class="inline-flex min-h-11 items-center rounded-full border border-black/[0.1] bg-white px-3.5 text-[13px] font-medium text-black/75 dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-white/80"
+							onclick={() => changeStatus('watching')}
+						>
+							{strings.concerns.quietWatching}
+						</button>
+						<button
+							type="button"
+							class="inline-flex min-h-11 items-center rounded-full border border-black/[0.1] bg-white px-3.5 text-[13px] font-medium text-black/75 dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-white/80"
+							onclick={() => changeStatus('resolved')}
+						>
+							{strings.concerns.quietResolved}
+						</button>
+						<button
+							type="button"
+							class="inline-flex min-h-11 items-center rounded-full bg-accent-fill px-3.5 text-[13px] font-medium text-white"
+							onclick={() => goto(`/concerns/${id}/entries/new`)}
+						>
+							{strings.concerns.quietEntry}
+						</button>
+					</div>
+				{/if}
+			</section>
+		{/if}
+
 		<section class="{CARD_CLASS} p-4">
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">

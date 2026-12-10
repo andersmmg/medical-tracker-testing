@@ -2,9 +2,10 @@
 	import { goto } from '$app/navigation';
 	import Card from '$lib/components/Card.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import QuietMark from '$lib/components/QuietMark.svelte';
 	import Row from '$lib/components/Row.svelte';
 	import { formatDate, formatTime, relativeDays } from '$lib/dates.ts';
-	import { currentSeverity, isOpen, lastActivity, severityWord } from '$lib/concerns.ts';
+	import { currentSeverity, isOpen, isQuiet, lastActivity, severityWord } from '$lib/concerns.ts';
 	import { viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -298,8 +299,11 @@
 							class="flex min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 pr-1 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 						>
 							<span class="min-w-0 flex-1">
-								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
-									{concern.title}
+								<span class="flex min-w-0 items-center gap-1.5">
+									<span class="truncate text-[14px] font-medium text-black dark:text-white">
+										{concern.title}
+									</span>
+									{#if isQuiet(concern, entriesFor(concern.id))}<QuietMark />{/if}
 								</span>
 								<span class="block text-[12px] mt-muted truncate">
 									{concern.status === 'watching' ? strings.home.statusWatching : strings.home.statusActive}
