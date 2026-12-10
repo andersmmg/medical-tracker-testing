@@ -62,6 +62,14 @@ export function setConcernStatus(db: Db, id: string, status: ConcernStatus) {
 	db.update(app.concerns, id, { status });
 }
 
+export function deleteConcern(db: Db, id: string) {
+	db.delete(app.concerns, id);
+}
+
+export function deleteConcernEntry(db: Db, id: string) {
+	db.delete(app.concernEntries, id);
+}
+
 export type EntryFields = {
 	concern_id: string;
 	occurred_on: Date | null;

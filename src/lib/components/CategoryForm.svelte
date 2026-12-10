@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import { CONCERN_COLOURS } from '$lib/concerns.ts';
@@ -8,6 +9,8 @@
 		deleteCategory,
 		updateCategory
 	} from '$lib/data/concerns.ts';
+	import { restoreCategory } from '$lib/data/restore.ts';
+	import { offerUndo } from '$lib/deletes.ts';
 	import type { ConcernCategory } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -40,6 +43,7 @@
 	let invalid = $state(false);
 	let saving = $state(false);
 	let deleting = $state(false);
+	let confirming = $state(false);
 	let nameInput = $state<HTMLInputElement | null>(null);
 
 	onMount(() =>
@@ -115,10 +119,13 @@
 	}
 
 	function remove() {
-		if (!id || concernCount > 0) return;
+		if (!id || !category || concernCount > 0) return;
+		const row = { ...category };
 		deleting = true;
 		try {
 			deleteCategory(db, id);
+			confirming = false;
+			offerUndo(strings.concerns.categoryDeleted, () => restoreCategory(db, row));
 			void goto(backPath, { replaceState: true });
 		} catch (cause) {
 			console.error('Could not delete the category', cause);
@@ -190,7 +197,7 @@
 						type="button"
 						class="shrink-0 h-10 px-4 rounded-xl text-[14px] font-medium text-[#c2564b] bg-black/[0.04] dark:bg-white/[0.07] disabled:opacity-40"
 						disabled={concernCount > 0 || deleting}
-						onclick={remove}
+						onclick={() => (confirming = true)}
 					>
 						{strings.concerns.categoryDelete}
 					</button>
@@ -202,4 +209,18 @@
 			<p class="px-1 text-[13px] text-[#c2564b]" role="alert">{error}</p>
 		{/if}
 	</form>
+
+	{#if editing && category}
+		<DeleteSheet
+			bind:open={confirming}
+			title={strings.concerns.categoryDeleteConfirm}
+			name={category.name}
+			body={strings.concerns.categoryDeleteFree}
+			confirmLabel={strings.nav.delete}
+			cancelLabel={strings.nav.cancel}
+			countdown={3}
+			busy={deleting}
+			onConfirm={remove}
+		/>
+	{/if}
 {/if}

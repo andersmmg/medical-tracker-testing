@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import { CARD_CLASS, ROW_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
 	import { isOpen } from '$lib/concerns.ts';
 	import { deleteAppointment, setAppointmentStatus } from '$lib/data/appointments.ts';
+	import { restoreAppointment, restoreVisitItem } from '$lib/data/restore.ts';
+	import { offerUndo } from '$lib/deletes.ts';
 	import {
 		addVisitConcern,
 		addVisitItem,
@@ -20,7 +23,7 @@
 		VISIT_KIND_LABELS,
 		VISIT_STATUS_LABELS
 	} from '$lib/dates.ts';
-	import type { AppointmentStatus } from '$lib/jazz.generated.ts';
+	import type { AppointmentStatus, VisitItem } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -119,6 +122,8 @@
 
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 	let confirming = $state(false);
+	let removingItem = $state<VisitItem | null>(null);
+	let itemOpen = $state(false);
 
 	const statuses = [
 		{ value: 'upcoming', label: VISIT_STATUS_LABELS.upcoming },
@@ -165,14 +170,38 @@
 
 	function remove() {
 		if (!visit) return;
+		const row = { ...visit };
 		try {
 			deleteAppointment(db, visit.id);
 			confirming = false;
+			offerUndo(strings.visits.deleted, () => restoreAppointment(db, row));
 			void goto('/visits');
 		} catch (cause) {
 			console.error('Could not delete the visit', cause);
 			confirming = false;
 			toast.show(strings.visits.couldNotDelete);
+		}
+	}
+
+	function requestRemoveItem(item: VisitItem) {
+		if (!appState.canEdit) return;
+		removingItem = item;
+		itemOpen = true;
+	}
+
+	function confirmRemoveItem() {
+		const item = removingItem;
+		if (!item) return;
+		const row = { ...item };
+		try {
+			removeVisitItem(db, row.id);
+			removingItem = null;
+			itemOpen = false;
+			saved = 'saved';
+			offerUndo(strings.visits.itemRemoved, () => restoreVisitItem(db, row));
+		} catch (cause) {
+			console.error('Could not remove the item', cause);
+			toast.show(strings.errors.save);
 		}
 	}
 
@@ -182,14 +211,14 @@
 			(item) => item.kind === 'concern' && item.concern_id === concernId
 		);
 		if (existing) {
-			removeVisitItem(db, existing.id);
-		} else {
-			addVisitItem(db, visit.profile_id, {
-				appointment_id: visit.id,
-				kind: 'concern',
-				concern_id: concernId
-			});
+			requestRemoveItem(existing);
+			return;
 		}
+		addVisitItem(db, visit.profile_id, {
+			appointment_id: visit.id,
+			kind: 'concern',
+			concern_id: concernId
+		});
 		saved = 'saved';
 	}
 
@@ -199,14 +228,14 @@
 			(item) => item.kind === 'medication' && item.medication_id === medicationId
 		);
 		if (existing) {
-			removeVisitItem(db, existing.id);
-		} else {
-			addVisitItem(db, visit.profile_id, {
-				appointment_id: visit.id,
-				kind: 'medication',
-				medication_id: medicationId
-			});
+			requestRemoveItem(existing);
+			return;
 		}
+		addVisitItem(db, visit.profile_id, {
+			appointment_id: visit.id,
+			kind: 'medication',
+			medication_id: medicationId
+		});
 		saved = 'saved';
 	}
 
@@ -324,10 +353,7 @@
 									<button
 										class="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 										aria-label={strings.visits.removeFromList(itemLabel(item))}
-										onclick={() =>
-											item.kind === 'concern'
-												? toggleConcernItem(item.concern_id ?? '')
-												: toggleMedicationItem(item.medication_id ?? '')}
+										onclick={() => requestRemoveItem(item)}
 									>
 										<Icon name="close" size={15} />
 									</button>
@@ -558,35 +584,22 @@
 		{/if}
 	</div>
 
-	{#if confirming}
-		<div
-			class="fixed inset-0 z-40 bg-black/40 flex items-center justify-center px-6"
-			role="dialog"
-			aria-modal="true"
-			aria-label={strings.visits.deleteConfirmTitle}
-		>
-			<div class="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1c1f1e] p-5 shadow-xl">
-				<p class="text-[17px] font-semibold text-black dark:text-white">
-					{strings.visits.deleteConfirmTitle}
-				</p>
-				<p class="mt-1 text-[14px] leading-relaxed mt-muted">
-					{strings.visits.deleteConfirmBody}
-				</p>
-				<div class="flex gap-2 mt-5">
-					<button
-						class="flex-1 h-11 rounded-xl bg-black/[0.05] dark:bg-white/[0.09] text-[15px] font-medium text-black dark:text-white"
-						onclick={() => (confirming = false)}
-					>
-						{strings.visits.cancel}
-					</button>
-					<button
-						class="flex-1 h-11 rounded-xl bg-[#c2564b] text-white text-[15px] font-medium"
-						onclick={remove}
-					>
-						{strings.visits.delete}
-					</button>
-				</div>
-			</div>
-		</div>
-	{/if}
+	<DeleteSheet
+		bind:open={confirming}
+		title={strings.visits.deleteConfirmTitle}
+		name={visit.reason}
+		body={strings.visits.deleteConfirmBody}
+		confirmLabel={strings.nav.delete}
+		onConfirm={remove}
+	/>
+
+	<DeleteSheet
+		bind:open={itemOpen}
+		title={strings.visits.removeItemTitle}
+		name={removingItem ? itemLabel(removingItem) : ''}
+		body={strings.visits.removeItemBody}
+		confirmLabel={strings.visits.removeItem}
+		countdown={3}
+		onConfirm={confirmRemoveItem}
+	/>
 {/if}

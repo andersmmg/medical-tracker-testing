@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import { CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
 	import { CONCERN_STATUS_LABELS, currentSeverity, isOpen, severityWord } from '$lib/concerns.ts';
-	import { normaliseUrl, setDoctorArchived } from '$lib/data/doctors.ts';
+	import { deleteDoctor, normaliseUrl, setDoctorArchived } from '$lib/data/doctors.ts';
+	import { restoreDoctor } from '$lib/data/restore.ts';
+	import { offerUndo } from '$lib/deletes.ts';
 	import {
 		formatDate,
 		formatDateTime,
@@ -14,6 +17,7 @@
 		VISIT_STATUS_LABELS
 	} from '$lib/dates.ts';
 	import { strings } from '$lib/strings.ts';
+	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -74,6 +78,7 @@
 	);
 
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
+	let confirming = $state(false);
 
 	function openEdit() {
 		void goto(`/doctors/${id}/edit`, { replaceState: true });
@@ -103,6 +108,21 @@
 		if (!doctor) return;
 		setDoctorArchived(db, doctor.id, !doctor.archived);
 		saved = 'saved';
+	}
+
+	function removeDoctor() {
+		if (!doctor) return;
+		const row = { ...doctor };
+		try {
+			deleteDoctor(db, doctor.id);
+			confirming = false;
+			offerUndo(strings.doctors.deleted, () => restoreDoctor(db, row));
+			void goto('/doctors');
+		} catch (cause) {
+			console.error('Could not delete the doctor', cause);
+			confirming = false;
+			toast.show(strings.doctors.errorSave);
+		}
 	}
 </script>
 
@@ -335,7 +355,22 @@
 				<p class="mt-2 text-[11px] mt-muted text-center">
 					{strings.doctors.archivedHint}
 				</p>
+				<button
+					class="mt-3 w-full h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] text-[15px] font-medium text-[#c2564b]"
+					onclick={() => (confirming = true)}
+				>
+					{strings.doctors.deleteDoctor}
+				</button>
 			</div>
 		{/if}
 	</div>
+
+	<DeleteSheet
+		bind:open={confirming}
+		title={strings.doctors.deleteTitle}
+		name={doctor.name}
+		body={strings.doctors.deleteBody}
+		confirmLabel={strings.nav.delete}
+		onConfirm={removeDoctor}
+	/>
 {/if}

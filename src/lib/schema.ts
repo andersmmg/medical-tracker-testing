@@ -345,19 +345,10 @@ export const permissions = definePermissions({
 	medicationChanges: {
 		read: (change) => allowedTo.read(change.profile),
 		insert: (change) => canWriteChart(change.profile_id),
-		// Append only: no role can edit or delete a change row.
-		update: (change) =>
-			exists.profileMembers({
-				profile_id: change.profile_id,
-				member_account_id: session.user,
-				role: []
-			}),
-		delete: (change) =>
-			exists.profileMembers({
-				profile_id: change.profile_id,
-				member_account_id: session.user,
-				role: []
-			})
+		// The interface never edits a change. The policy allows a write so that a
+		// mistaken one can be deleted and then restored.
+		update: (change) => canWriteChart(change.profile_id),
+		delete: (change) => canWriteChart(change.profile_id)
 	},
 
 	concernCategories: {
@@ -384,19 +375,10 @@ export const permissions = definePermissions({
 	concernEntries: {
 		read: (entry) => allowedTo.read(entry.profile),
 		insert: (entry) => canWriteChart(entry.profile_id),
-		// Append only: no role can edit or delete an entry row.
-		update: (entry) =>
-			exists.profileMembers({
-				profile_id: entry.profile_id,
-				member_account_id: session.user,
-				role: []
-			}),
-		delete: (entry) =>
-			exists.profileMembers({
-				profile_id: entry.profile_id,
-				member_account_id: session.user,
-				role: []
-			})
+		// The interface never edits an entry. The policy allows a write so that a
+		// mistaken one can be deleted and then restored.
+		update: (entry) => canWriteChart(entry.profile_id),
+		delete: (entry) => canWriteChart(entry.profile_id)
 	},
 
 	visitItems: {

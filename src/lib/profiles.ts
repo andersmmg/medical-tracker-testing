@@ -1,5 +1,20 @@
 import type { Db } from 'jazz-tools';
-import { app, type Profile } from '$lib/jazz.generated.ts';
+import {
+	app,
+	type Appointment,
+	type Concern,
+	type ConcernCategory,
+	type ConcernDoctor,
+	type ConcernEntry,
+	type Doctor,
+	type Medication,
+	type MedicationChange,
+	type Profile,
+	type ProfileMember,
+	type VisitConcern,
+	type VisitItem
+} from '$lib/jazz.generated.ts';
+import { settle } from '$lib/data/restore.ts';
 
 /** Every record of a profile, then the memberships, then the profile itself. */
 export async function deleteProfileRecords(db: Db, profileId: string): Promise<void> {
@@ -38,6 +53,108 @@ export async function deleteProfileRecords(db: Db, profileId: string): Promise<v
 		await db.delete(app.profileMembers, row.id).wait(global);
 	}
 	await db.delete(app.profiles, profileId).wait(global);
+}
+
+/** Everything a profile holds, so a delete can be undone within a few seconds. */
+export type ProfileBackup = {
+	profile: Profile;
+	members: ProfileMember[];
+	doctors: Doctor[];
+	categories: ConcernCategory[];
+	concerns: Concern[];
+	concernDoctors: ConcernDoctor[];
+	concernEntries: ConcernEntry[];
+	medications: Medication[];
+	medicationChanges: MedicationChange[];
+	appointments: Appointment[];
+	visitItems: VisitItem[];
+	visitConcerns: VisitConcern[];
+};
+
+export async function readProfileBackup(db: Db, profile: Profile): Promise<ProfileBackup> {
+	const id = profile.id;
+	const [members, doctors, categories, concerns, concernDoctors, concernEntries, medications, medicationChanges, appointments, visitItems, visitConcerns] =
+		await Promise.all([
+			db.all(app.profileMembers.where({ profile_id: id })),
+			db.all(app.doctors.where({ profile_id: id })),
+			db.all(app.concernCategories.where({ profile_id: id })),
+			db.all(app.concerns.where({ profile_id: id })),
+			db.all(app.concernDoctors.where({ profile_id: id })),
+			db.all(app.concernEntries.where({ profile_id: id })),
+			db.all(app.medications.where({ profile_id: id })),
+			db.all(app.medicationChanges.where({ profile_id: id })),
+			db.all(app.appointments.where({ profile_id: id })),
+			db.all(app.visitItems.where({ profile_id: id })),
+			db.all(app.visitConcerns.where({ profile_id: id }))
+		]);
+	const copy = <T>(rows: T[]) => rows.map((row) => ({ ...row }));
+	return {
+		profile: { ...profile },
+		members: copy(members),
+		doctors: copy(doctors),
+		categories: copy(categories),
+		concerns: copy(concerns),
+		concernDoctors: copy(concernDoctors),
+		concernEntries: copy(concernEntries),
+		medications: copy(medications),
+		medicationChanges: copy(medicationChanges),
+		appointments: copy(appointments),
+		visitItems: copy(visitItems),
+		visitConcerns: copy(visitConcerns)
+	};
+}
+
+/**
+ * Put a whole profile back with its old ids. The profile and its memberships
+ * wait for the server; the rows below them follow on the same sync queue.
+ */
+export async function restoreProfileBackup(db: Db, backup: ProfileBackup): Promise<void> {
+	const { id, ...profile } = backup.profile;
+	await settle(db.restore(app.profiles, id, profile));
+	for (const row of backup.members) {
+		const { id: memberId, ...data } = row;
+		await settle(db.restore(app.profileMembers, memberId, data));
+	}
+	for (const row of backup.doctors) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.doctors, rowId, data);
+	}
+	for (const row of backup.categories) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.concernCategories, rowId, data);
+	}
+	for (const row of backup.concerns) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.concerns, rowId, data);
+	}
+	for (const row of backup.concernEntries) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.concernEntries, rowId, data);
+	}
+	for (const row of backup.concernDoctors) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.concernDoctors, rowId, data);
+	}
+	for (const row of backup.medications) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.medications, rowId, data);
+	}
+	for (const row of backup.appointments) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.appointments, rowId, data);
+	}
+	for (const row of backup.visitItems) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.visitItems, rowId, data);
+	}
+	for (const row of backup.visitConcerns) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.visitConcerns, rowId, data);
+	}
+	for (const row of backup.medicationChanges) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.medicationChanges, rowId, data);
+	}
 }
 
 /** The profiles one account owns, oldest first. Ids are ULIDs, so they sort by age. */

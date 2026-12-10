@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client.ts';
+	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { initial } from '$lib/components/ui.ts';
 	import Saved from '$lib/components/Saved.svelte';
@@ -14,7 +15,15 @@
 		type ProfileFile,
 		type ProfileFileInfo
 	} from '$lib/profile-file.ts';
-	import { deleteProfileRecords, formatShareCode, newShareCode, ownedCharts } from '$lib/profiles.ts';
+	import { offerUndo } from '$lib/deletes.ts';
+	import {
+		deleteProfileRecords,
+		formatShareCode,
+		newShareCode,
+		ownedCharts,
+		readProfileBackup,
+		restoreProfileBackup
+	} from '$lib/profiles.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -25,7 +34,7 @@
 	import { getDb, getJazzSession } from 'jazz-tools/svelte';
 	import { Sheet } from 'konsta/svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
-	import { onDestroy, onMount } from 'svelte';
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 
 	const db = getDb();
@@ -55,19 +64,13 @@
 	let copied = $state(false);
 	let roleBusy = $state<string | null>(null);
 	let removing = $state<{ id: string; name: string } | null>(null);
+	let removeOpen = $state(false);
 	let removeBusy = $state(false);
 	let actionError = $state('');
 	let deleteOpen = $state(false);
-	let countdown = $state(5);
 	let deleting = $state(false);
-	let countdownTimer: ReturnType<typeof setInterval> | undefined;
-	let deleteHeld = $state(false);
-	let deleteHref = '';
 	/** The profile the open dialog belongs to, so it never acts on another. */
 	let deleteFor: string | null = null;
-	// The remove sheet holds one history entry, so back closes it.
-	let heldBySheet = $state(false);
-	let heldHref = '';
 	let exporting = $state(false);
 	let importFile = $state<ProfileFile | null>(null);
 	let importInfo = $state<ProfileFileInfo | null>(null);
@@ -77,30 +80,8 @@
 	let importHref = '';
 	let fileInput: HTMLInputElement | undefined = $state();
 
-	$effect(() => {
-		if (removing && !heldBySheet) {
-			heldBySheet = true;
-			heldHref = location.href;
-			history.pushState({ ...history.state, mtSheet: true }, '');
-		}
-	});
-
-	$effect(() => {
-		if (removing || !heldBySheet) return;
-		heldBySheet = false;
-		if (history.state?.mtSheet && location.href === heldHref) history.back();
-	});
-
 	onMount(() => {
 		const onPop = () => {
-			if (removing) {
-				heldBySheet = false;
-				removing = null;
-			}
-			if (deleteOpen) {
-				deleteHeld = false;
-				closeDelete();
-			}
 			if (importInfo) {
 				importHeld = false;
 				closeImport();
@@ -125,45 +106,14 @@
 		if (history.state?.mtSheet && location.href === importHref) history.back();
 	});
 
-	// The delete sheet holds one history entry too, so back closes it.
-	$effect(() => {
-		if (deleteOpen && !deleteHeld) {
-			deleteHeld = true;
-			deleteHref = location.href;
-			history.pushState({ ...history.state, mtSheet: true }, '');
-		}
-	});
-
-	$effect(() => {
-		if (deleteOpen || !deleteHeld) return;
-		deleteHeld = false;
-		if (history.state?.mtSheet && location.href === deleteHref) history.back();
-	});
-
-	onDestroy(() => {
-		if (countdownTimer) clearInterval(countdownTimer);
-	});
-
 	function openDelete() {
 		deleteFor = active?.id ?? null;
 		deleteOpen = true;
-		countdown = 5;
-		if (countdownTimer) clearInterval(countdownTimer);
-		countdownTimer = setInterval(() => {
-			countdown -= 1;
-			if (countdown <= 0 && countdownTimer) {
-				clearInterval(countdownTimer);
-				countdownTimer = undefined;
-			}
-		}, 1000);
 	}
 
 	function closeDelete() {
-		if (countdownTimer) clearInterval(countdownTimer);
-		countdownTimer = undefined;
 		deleteOpen = false;
 		deleteFor = null;
-		countdown = 5;
 	}
 
 	// The profile can vanish under the open dialog; it must never delete another.
@@ -250,9 +200,12 @@
 
 	async function confirmDelete() {
 		const doomed = deleteFor;
-		if (!doomed || countdown > 0 || deleting) return;
+		if (!doomed || deleting) return;
 		deleting = true;
 		try {
+			const profile = appState.profiles.find((row) => row.id === doomed);
+			const backup = profile ? await readProfileBackup(db, profile) : null;
+			const primaryFlags = mine.map((row) => ({ id: row.id, is_self: row.is_self }));
 			await deleteProfileRecords(db, doomed);
 			// The oldest chart left takes over as this account's primary chart.
 			const rest = mine.filter((row) => row.id !== doomed);
@@ -271,8 +224,20 @@
 				}
 				appState.setActive(next.id);
 			}
-			// Leave the sheet's history entry alone: this screen is going away.
-			deleteHeld = false;
+			if (backup) {
+				offerUndo(strings.profile.deleted, async () => {
+					await restoreProfileBackup(db, backup);
+					for (const row of primaryFlags) {
+						db.update(app.profiles, row.id, { is_self: row.is_self });
+					}
+					// The profile query adds the row a moment after the restore.
+					for (let attempt = 0; attempt < 20; attempt += 1) {
+						if (appState.profiles.some((row) => row.id === doomed)) break;
+						await new Promise((resolve) => setTimeout(resolve, 100));
+					}
+					if (appState.profiles.some((row) => row.id === doomed)) appState.setActive(doomed);
+				});
+			}
 			closeDelete();
 			await goto('/');
 		} catch {
@@ -362,6 +327,7 @@
 		try {
 			await db.delete(app.profileMembers, removing.id).wait({ tier: 'global' });
 			removing = null;
+			removeOpen = false;
 		} catch {
 			actionError = strings.errors.removeMember;
 		} finally {
@@ -525,7 +491,10 @@
 								</div>
 								<button
 									class="h-8 px-2 text-[13px] font-medium text-[#c2564b] disabled:opacity-50"
-									onclick={() => (removing = { id: member.id, name })}
+									onclick={() => {
+										removing = { id: member.id, name };
+										removeOpen = true;
+									}}
 								>
 									{strings.profile.memberRemove}
 								</button>
@@ -614,54 +583,16 @@
 	{/if}
 </div>
 
-<Sheet
-	opened={deleteOpen}
-	onBackdropClick={() => {
-		if (!deleting) closeDelete();
-	}}
-	class="pb-safe"
->
-	{#if active}
-		<div
-			class="contents"
-			use:sheetDrag={{ onClose: () => {
-				if (!deleting) closeDelete();
-			} }}
-		>
-			<div class="pt-2.5 pb-1 flex justify-center">
-				<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
-			</div>
-
-			<div class="px-5 pt-2 pb-1">
-				<h2 class="text-[17px] font-semibold text-black dark:text-white">
-					{strings.profile.deleteTitle(active.name)}
-				</h2>
-				<p class="mt-2 text-[13px] mt-muted">{strings.profile.deleteBody}</p>
-			</div>
-
-			<div class="px-4 pb-6 pt-4">
-				<button
-					class="w-full h-12 rounded-xl bg-[#c2564b] text-white text-[15px] font-semibold disabled:opacity-60"
-					onclick={confirmDelete}
-					disabled={countdown > 0 || deleting}
-				>
-					{deleting
-						? strings.profile.deleting
-						: countdown > 0
-							? strings.profile.deleteWaiting(countdown)
-							: strings.profile.deleteConfirm}
-				</button>
-				<button
-					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white"
-					onclick={closeDelete}
-					disabled={deleting}
-				>
-					{strings.profile.keepProfile}
-				</button>
-			</div>
-		</div>
-	{/if}
-</Sheet>
+<DeleteSheet
+	bind:open={deleteOpen}
+	title={active ? strings.profile.deleteTitle(active.name) : strings.profile.deleteProfile}
+	body={strings.profile.deleteBody}
+	confirmLabel={strings.nav.delete}
+	cancelLabel={strings.profile.keepProfile}
+	busy={deleting}
+	busyLabel={strings.profile.deleting}
+	onConfirm={() => void confirmDelete()}
+/>
 
 <Sheet opened={importInfo !== null} onBackdropClick={closeImport} class="pb-safe">
 		{#if importInfo}
@@ -715,50 +646,14 @@
 	</Sheet>
 
 {#if isOwner}
-	<Sheet
-		opened={removing !== null}
-		onBackdropClick={() => {
-			if (!removeBusy) removing = null;
-		}}
-		class="pb-safe"
-	>
-		{#if removing}
-			<div
-				class="contents"
-				use:sheetDrag={{ onClose: () => {
-					if (!removeBusy) removing = null;
-				} }}
-			>
-			<div class="pt-2.5 pb-1 flex justify-center">
-				<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
-			</div>
-
-			<div class="px-5 pt-2 pb-1">
-				<h2 class="text-[17px] font-semibold text-black dark:text-white">
-					{strings.profile.memberRemoveTitle(removing.name)}
-				</h2>
-				<p class="mt-2 text-[13px] mt-muted">
-					{strings.profile.memberRemoveBody(removing.name)}
-				</p>
-			</div>
-
-			<div class="px-4 pb-6 pt-4">
-				<button
-					class="w-full h-12 rounded-xl bg-[#c2564b] text-white text-[15px] font-semibold disabled:opacity-60"
-					onclick={confirmRemove}
-					disabled={removeBusy}
-				>
-					{removeBusy ? strings.profile.memberRemoveBusy : strings.profile.memberRemoveConfirm}
-				</button>
-				<button
-					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white"
-					onclick={() => (removing = null)}
-					disabled={removeBusy}
-				>
-					{strings.profile.keepMember(removing.name)}
-				</button>
-			</div>
-			</div>
-		{/if}
-	</Sheet>
+	<DeleteSheet
+		bind:open={removeOpen}
+		title={removing ? strings.profile.memberRemoveTitle(removing.name) : strings.profile.memberRemoveConfirm}
+		body={removing ? strings.profile.memberRemoveBody(removing.name) : ''}
+		confirmLabel={strings.profile.memberRemoveConfirm}
+		cancelLabel={removing ? strings.profile.keepMember(removing.name) : strings.nav.cancel}
+		busy={removeBusy}
+		busyLabel={strings.profile.memberRemoveBusy}
+		onConfirm={confirmRemove}
+	/>
 {/if}

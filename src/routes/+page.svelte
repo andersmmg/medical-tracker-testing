@@ -89,6 +89,10 @@
 		return concernEntries.filter((entry) => entry.concern_id === concernId);
 	}
 
+	function addEntry(concernId: string) {
+		void goto(`/concerns/${concernId}/entries/new?from=home`);
+	}
+
 	function openNext(visit: { id: string; profile_id: string }) {
 		if (visit.profile_id !== appState.activeProfileId) {
 			// The app switched profiles for this tap, so say which one it opened.
@@ -237,22 +241,38 @@
 		{:else}
 			<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 				{#each openConcerns as concern (concern.id)}
-					<Row onclick={() => goto(`/concerns/${concern.id}`)}>
-						<span class="min-w-0 flex-1">
-							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
-								{concern.title}
+					<div class="flex items-center">
+						<button
+							type="button"
+							onclick={() => goto(`/concerns/${concern.id}`)}
+							class="flex min-w-0 flex-1 items-center gap-3 py-3 pl-3.5 pr-1 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+						>
+							<span class="min-w-0 flex-1">
+								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
+									{concern.title}
+								</span>
+								<span class="block text-[12px] mt-muted truncate">
+									{concern.status === 'watching' ? strings.home.statusWatching : strings.home.statusActive}
+								</span>
 							</span>
-							<span class="block text-[12px] mt-muted truncate">
-								{concern.status === 'watching' ? strings.home.statusWatching : strings.home.statusActive}
+							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
+								{severityText(currentSeverity(concern, entriesFor(concern.id)))}
 							</span>
-						</span>
-						<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
-							{severityText(currentSeverity(concern, entriesFor(concern.id)))}
-						</span>
-						<span class="text-icon-disabled shrink-0">
-							<Icon name="chevron-right" size={17} />
-						</span>
-					</Row>
+							<span class="text-icon-disabled shrink-0">
+								<Icon name="chevron-right" size={17} />
+							</span>
+						</button>
+						{#if appState.canEdit}
+							<button
+								type="button"
+								class="mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
+								aria-label={strings.a11y.addEntryFor(concern.title)}
+								onclick={() => addEntry(concern.id)}
+							>
+								<Icon name="edit" size={17} />
+							</button>
+						{/if}
+					</div>
 				{/each}
 			</Card>
 		{/if}

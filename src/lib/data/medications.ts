@@ -69,6 +69,14 @@ export function stopMedication(db: Db, id: string, reason: string) {
 	db.update(app.medications, id, { status: 'stopped', stop_reason: clean(reason) });
 }
 
+export function deleteMedication(db: Db, id: string) {
+	db.delete(app.medications, id);
+}
+
+export function deleteMedicationChange(db: Db, id: string) {
+	db.delete(app.medicationChanges, id);
+}
+
 export type ChangeFields = {
 	medication_id: string;
 	appointment_id: string;

@@ -57,3 +57,7 @@ export function updateDoctor(db: Db, id: string, fields: DoctorFields) {
 export function setDoctorArchived(db: Db, id: string, archived: boolean) {
 	db.update(app.doctors, id, { archived });
 }
+
+export function deleteDoctor(db: Db, id: string) {
+	db.delete(app.doctors, id);
+}

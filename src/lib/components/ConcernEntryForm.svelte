@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import SeverityPicker from '$lib/components/SeverityPicker.svelte';
@@ -18,7 +19,10 @@
 	let { concernId }: { concernId: string } = $props();
 
 	const db = getDb();
-	const backPath = $derived(`/concerns/${concernId}`);
+	/** The Home row opens this form too, and back then means Home. */
+	const backPath = $derived(
+		$page.url.searchParams.get('from') === 'home' ? '/' : `/concerns/${concernId}`
+	);
 
 	const concerns = $derived(profileData.concerns);
 	const entries = $derived(profileData.concernEntries);

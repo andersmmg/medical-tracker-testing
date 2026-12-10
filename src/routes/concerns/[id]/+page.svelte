@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
@@ -12,9 +13,16 @@
 		latestEntry,
 		severityWord
 	} from '$lib/concerns.ts';
-	import { ensureDefaultCategories, setConcernStatus } from '$lib/data/concerns.ts';
+	import {
+		deleteConcern,
+		deleteConcernEntry,
+		ensureDefaultCategories,
+		setConcernStatus
+	} from '$lib/data/concerns.ts';
+	import { restoreConcern, restoreConcernEntry } from '$lib/data/restore.ts';
+	import { offerUndo } from '$lib/deletes.ts';
 	import { formatDate, formatDateMaybe } from '$lib/dates.ts';
-	import type { ConcernStatus } from '$lib/jazz.generated.ts';
+	import type { ConcernEntry, ConcernStatus } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -69,6 +77,9 @@
 	}
 
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
+	let confirming = $state(false);
+	let removingEntry = $state<ConcernEntry | null>(null);
+	let entryOpen = $state(false);
 
 	$effect(() => {
 		if (!appState.canEdit || !appState.activeProfileId) return;
@@ -113,6 +124,42 @@
 
 	function severityText(value: number): string {
 		return strings.concerns.severityText(value, severityWord(value));
+	}
+
+	function removeConcern() {
+		if (!concern) return;
+		const row = { ...concern };
+		try {
+			deleteConcern(db, concern.id);
+			confirming = false;
+			offerUndo(strings.concerns.deleted, () => restoreConcern(db, row));
+			void goto('/concerns');
+		} catch (cause) {
+			console.error('Could not delete the concern', cause);
+			confirming = false;
+			toast.show(strings.concerns.errorSave);
+		}
+	}
+
+	function requestRemoveEntry(entry: ConcernEntry) {
+		if (!appState.canEdit) return;
+		removingEntry = entry;
+		entryOpen = true;
+	}
+
+	function confirmRemoveEntry() {
+		const entry = removingEntry;
+		if (!entry) return;
+		const row = { ...entry };
+		try {
+			deleteConcernEntry(db, row.id);
+			removingEntry = null;
+			entryOpen = false;
+			offerUndo(strings.concerns.entryDeleted, () => restoreConcernEntry(db, row));
+		} catch (cause) {
+			console.error('Could not delete the entry', cause);
+			toast.show(strings.concerns.errorSave);
+		}
 	}
 </script>
 
@@ -246,7 +293,21 @@
 									<p class="text-[14px] font-medium text-black dark:text-white">
 										{severityWord(entry.severity) || strings.concerns.level(entry.severity)}
 									</p>
-									<p class="text-[12px] mt-muted shrink-0">{formatDateMaybe(entryDate(entry))}</p>
+									<span class="flex shrink-0 items-center gap-1">
+										<p class="text-[12px] mt-muted shrink-0">{formatDateMaybe(entryDate(entry))}</p>
+										{#if appState.canEdit}
+											<button
+												type="button"
+												class="-my-2.5 -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
+												aria-label={strings.concerns.deleteEntryAria(
+													formatDateMaybe(entryDate(entry))
+												)}
+												onclick={() => requestRemoveEntry(entry)}
+											>
+												<Icon name="trash" size={16} />
+											</button>
+										{/if}
+									</span>
 								</div>
 								{#if entry.note}
 									<p class="text-[13px] mt-muted whitespace-pre-line">{entry.note}</p>
@@ -287,12 +348,39 @@
 		{/if}
 
 		{#if appState.canEdit}
-			<button type="button"
-				onclick={() => goto(`/concerns/${concern.id}/entries/new`)}
-				class="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-accent-fill text-white text-[16px] font-medium"
-			>
-				<Icon name="plus" size={20} /> {strings.concerns.addEntry}
-			</button>
+			<div class="space-y-2">
+				<button type="button"
+					onclick={() => goto(`/concerns/${concern.id}/entries/new`)}
+					class="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-accent-fill text-white text-[16px] font-medium"
+				>
+					<Icon name="plus" size={20} /> {strings.concerns.addEntry}
+				</button>
+				<button
+					type="button"
+					class="w-full h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] text-[15px] font-medium text-[#c2564b]"
+					onclick={() => (confirming = true)}
+				>
+					{strings.concerns.deleteConcern}
+				</button>
+			</div>
 		{/if}
 	</div>
+
+	<DeleteSheet
+		bind:open={confirming}
+		title={strings.concerns.deleteTitle}
+		name={concern.title}
+		body={strings.concerns.deleteBody}
+		confirmLabel={strings.nav.delete}
+		onConfirm={removeConcern}
+	/>
+
+	<DeleteSheet
+		bind:open={entryOpen}
+		title={strings.concerns.deleteEntryTitle}
+		name={removingEntry ? formatDateMaybe(entryDate(removingEntry)) : ''}
+		confirmLabel={strings.nav.delete}
+		countdown={3}
+		onConfirm={confirmRemoveEntry}
+	/>
 {/if}
