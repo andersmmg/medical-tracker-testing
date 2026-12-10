@@ -126,6 +126,8 @@ import { goto } from '$app/navigation';
 			imported = result.created;
 			if (result.created.length === 0) backupError = strings.settings.backupFailed;
 			else toast.show(strings.settings.backupAdded(result.created.length));
+		} catch {
+			backupError = strings.settings.backupFailed;
 		} finally {
 			backupBusy = false;
 			backupFile = null;
@@ -134,7 +136,12 @@ import { goto } from '$app/navigation';
 		}
 	}
 
-	function openImported(id: string) {
+	async function openImported(id: string) {
+		// The profile query adds the new row a moment after the write.
+		for (let attempt = 0; attempt < 20; attempt += 1) {
+			if (appState.profiles.some((row) => row.id === id)) break;
+			await new Promise((resolve) => setTimeout(resolve, 100));
+		}
 		appState.setActive(id);
 		imported = [];
 		void goto('/');
