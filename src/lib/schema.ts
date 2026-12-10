@@ -167,9 +167,7 @@ export const schema = s.defineSchema({
 				status: s.enum('active', 'watching', 'resolved'),
 				/** Date only, at local midnight. */
 				started_on: s.timestamp().optional(),
-				notes: s.string().optional(),
-				/** Short words, such as "morning" or "after walking". Empty until tagged. */
-				tags: s.array(s.string()).default([])
+				notes: s.string().optional()
 			},
 			{
 				profile: s.rel('profiles', 'profile_id'),
@@ -208,7 +206,9 @@ export const schema = s.defineSchema({
 				/** True when the date was cleared before saving; see medicationChanges.no_date. */
 				no_date: s.boolean().default(false),
 				severity: s.int(),
-				note: s.string().optional()
+				note: s.string().optional(),
+				/** Short words for this one entry, such as "morning" or "after walking". */
+				tags: s.array(s.string()).default([])
 			},
 			{
 				profile: s.rel('profiles', 'profile_id'),

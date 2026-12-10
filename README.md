@@ -116,8 +116,8 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
 - **Concern detail**: the severity now, the story as a list of entries (newest first), the tagged
   doctors with links, and a big **Add entry** button that opens one short screen: pick a severity,
   type a line, save. The status changes with one tap.
-- **Concern entries** are appended, one row per event: date, severity and a short note. No edits,
-  no deletes, so the story stays true.
+- **Concern entries** are appended, one row per event: date, severity, a short note and optional
+  tags such as "after walking" or "morning". No edits, no deletes, so the story stays true.
 - **Categories** (`/concerns/categories`): seeded per profile with pain, sleep, mood, stomach, skin
   and other. The owner adds, renames, recolours and reorders them. A category that still has
   concerns cannot be deleted, and the page says why.

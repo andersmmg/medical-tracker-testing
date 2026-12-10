@@ -39,7 +39,7 @@
 	const categories = $derived(profileData.concernCategories);
 	const entries = $derived(profileData.concernEntries);
 	const doctors = $derived(profileData.doctors);
-	const tags = $derived(profileData.concernDoctors);
+	const concernDoctors = $derived(profileData.concernDoctors);
 	const appointments = $derived(profileData.appointments);
 	const discussedRows = $derived(profileData.visitConcerns);
 
@@ -53,7 +53,7 @@
 	);
 	const severity = $derived(concern ? currentSeverity(concern, story) : 0);
 	const taggedDoctors = $derived(
-		tags
+		concernDoctors
 			.filter((tag) => tag.concern_id === id)
 			.map((tag) => doctors.find((doctor) => doctor.id === tag.doctor_id))
 			.filter((doctor) => doctor !== undefined)
@@ -214,17 +214,6 @@
 				</p>
 			{/if}
 
-			{#if concern.tags.length > 0}
-				<div class="mt-3 flex flex-wrap gap-1.5">
-					{#each concern.tags as tag (tag)}
-						<span
-							class="max-w-[10rem] truncate rounded-full bg-black/[0.05] px-2.5 py-1 text-[12px] font-medium text-black/65 dark:bg-white/[0.09] dark:text-white/70"
-						>
-							{tag}
-						</span>
-					{/each}
-				</div>
-			{/if}
 		</section>
 
 		{#if appState.canEdit}
@@ -323,6 +312,17 @@
 								</div>
 								{#if entry.note}
 									<p class="text-[13px] mt-muted whitespace-pre-line">{entry.note}</p>
+								{/if}
+								{#if entry.tags.length > 0}
+									<div class="mt-1.5 flex flex-wrap gap-1">
+										{#each entry.tags as tag (tag)}
+											<span
+												class="max-w-[9rem] truncate rounded-full bg-black/[0.05] px-2 py-0.5 text-[11px] font-medium text-black/60 dark:bg-white/[0.09] dark:text-white/65"
+											>
+												{tag}
+											</span>
+										{/each}
+									</div>
 								{/if}
 								{#if latestEntry(story)?.id === entry.id}
 									<p class="text-[11px] text-accent">{strings.concerns.latest}</p>

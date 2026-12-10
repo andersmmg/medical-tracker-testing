@@ -21,7 +21,6 @@ export type ConcernFields = {
 	status: ConcernStatus;
 	started_on: Date | null;
 	notes: string;
-	tags: string[];
 };
 
 export function createConcern(db: Db, profileId: string, fields: ConcernFields): Concern {
@@ -32,8 +31,7 @@ export function createConcern(db: Db, profileId: string, fields: ConcernFields):
 		severity: fields.severity,
 		status: fields.status,
 		started_on: fields.started_on,
-		notes: clean(fields.notes),
-		tags: cleanTags(fields.tags)
+		notes: clean(fields.notes)
 	});
 	const concern = write.value;
 	// A new concern opens with one entry from the form: today, the severity
@@ -57,8 +55,7 @@ export function updateConcern(db: Db, id: string, fields: ConcernFields) {
 		severity: fields.severity,
 		status: fields.status,
 		started_on: fields.started_on,
-		notes: clean(fields.notes),
-		tags: cleanTags(fields.tags)
+		notes: clean(fields.notes)
 	});
 }
 
@@ -79,6 +76,7 @@ export type EntryFields = {
 	occurred_on: Date | null;
 	severity: number;
 	note: string;
+	tags: string[];
 };
 
 /** One appended row in the story. Never edited, never deleted. */
@@ -90,7 +88,8 @@ export function addConcernEntry(db: Db, profileId: string, fields: EntryFields):
 		occurred_on: fields.occurred_on ?? new Date(),
 		no_date: !fields.occurred_on,
 		severity: fields.severity,
-		note: clean(fields.note)
+		note: clean(fields.note),
+		tags: cleanTags(fields.tags)
 	});
 	return write.value;
 }

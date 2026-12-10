@@ -4,6 +4,7 @@
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import SeverityPicker from '$lib/components/SeverityPicker.svelte';
+	import TagField from '$lib/components/TagField.svelte';
 	import { clampSeverity, currentSeverity } from '$lib/concerns.ts';
 	import { addConcernEntry } from '$lib/data/concerns.ts';
 	import { dateInputValue, dateOnly } from '$lib/dates.ts';
@@ -29,9 +30,12 @@
 
 	const concern = $derived(concerns.find((row) => row.id === concernId) ?? null);
 	const story = $derived(entries.filter((row) => row.concern_id === concernId));
+	// Every tag on an entry in this profile, for the suggestions under the field.
+	const usedTags = $derived(entries.flatMap((row) => row.tags ?? []));
 
 	let severity = $state(3);
 	let note = $state('');
+	let tags = $state<string[]>([]);
 	let date = $state(dateInputValue(new Date()));
 	let ready = $state(false);
 	let error = $state<string | null>(null);
@@ -82,7 +86,8 @@
 				concern_id: concernId,
 				occurred_on: day,
 				severity: clampSeverity(severity),
-				note
+				note,
+				tags
 			});
 			void goto(backPath);
 		} catch (cause) {
@@ -132,6 +137,10 @@
 				bind:value={date}
 				hint={strings.concerns.optional}
 			/>
+		</section>
+
+		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07]">
+			<TagField bind:tags used={usedTags} />
 		</section>
 
 		{#if error}

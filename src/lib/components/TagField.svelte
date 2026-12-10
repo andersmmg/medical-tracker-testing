@@ -3,7 +3,7 @@
 	import { strings } from '$lib/strings.ts';
 	import { addTag, suggestTags } from '$lib/tags.ts';
 
-	/** `used` is every tag already on a concern in this profile, repeats and all. */
+	/** `used` is every tag already on an entry in this profile, repeats and all. */
 	let {
 		tags = $bindable<string[]>([]),
 		used = []

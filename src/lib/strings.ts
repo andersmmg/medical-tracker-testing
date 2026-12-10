@@ -395,8 +395,8 @@ const concerns = {
 	tagNew: (tag: string) => `Add “${tag}”`,
 	tagRemove: (tag: string) => `Remove ${tag}`,
 	tags: 'Tags',
-	tagsHint: 'Optional.',
-	tagsPlaceholder: 'Morning',
+	tagsHint: 'For this entry.',
+	tagsPlaceholder: 'After walking',
 	title: 'Title',
 	titlePlaceholder: 'Stomachache'
 } as const;

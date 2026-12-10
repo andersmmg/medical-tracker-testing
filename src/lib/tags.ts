@@ -1,6 +1,6 @@
 /**
- * Tags are short words for a concern. No commas, no syntax: the field adds
- * one tag at a time, and a tag is trimmed and repeats are dropped.
+ * Tags are short words for one concern entry. No commas, no syntax: the field
+ * adds one tag at a time, and a tag is trimmed and repeats are dropped.
  */
 export function cleanTags(tags: string[]): string[] {
 	const out: string[] = [];
@@ -21,8 +21,8 @@ export function addTag(tags: string[], raw: string): string[] {
 }
 
 /**
- * Tags already used in the profile that start with the typed text, most used
- * first, then by name. A tag the concern already has is not offered.
+ * Tags already used on entries in the profile that start with the typed text,
+ * most used first, then by name. A tag the entry already has is not offered.
  */
 export function suggestTags(
 	used: string[],

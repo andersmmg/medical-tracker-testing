@@ -14,6 +14,7 @@ import type {
 } from '$lib/jazz.generated.ts';
 import { app } from '$lib/jazz.generated.ts';
 import { createProfile, deleteProfileRecords, PROFILE_COLOURS } from '$lib/profiles.ts';
+import { cleanTags } from '$lib/tags.ts';
 import { APP_VERSION } from '$lib/version.ts';
 
 /** The marker that tells a Medical Tracker file from any other JSON file. */
@@ -155,6 +156,10 @@ export function downloadProfileFile(file: ProfileFile): void {
 	downloadJson(file, profileFileName(file.profile.name, new Date()));
 }
 
+/** Files from 0.6.32 put tags on the concern row itself. */
+const legacyTags = (row: object): string[] =>
+	cleanTags((row as { tags?: string[] }).tags ?? []);
+
 const isObject = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -254,6 +259,7 @@ function rowChecks(
 				status: isEnum(CONCERN_STATUSES),
 				started_on: (value) => value === null || isDate(value),
 				notes: isOptionalString,
+				// 0.6.32 files carry tags here; the importer moves them to the newest entry.
 				tags: (value) => value === undefined || (Array.isArray(value) && value.every(isFilled))
 			}),
 		concern_doctors: (row) =>
@@ -267,7 +273,8 @@ function rowChecks(
 				occurred_on: isDate,
 				no_date: (value) => typeof value === 'boolean',
 				severity: (value) => typeof value === 'number' && Number.isInteger(value),
-				note: isOptionalString
+				note: isOptionalString,
+				tags: (value) => value === undefined || (Array.isArray(value) && value.every(isFilled))
 			}),
 		medications: (row) =>
 			hasFields(row, {
@@ -472,6 +479,7 @@ export async function importProfileFile(
 		}
 
 		const concerns = new Map<string, string>();
+		const legacyTagsByConcern = new Map<string, string[]>();
 		for (const row of file.concerns) {
 			const categoryId = categories.get(row.category_id);
 			if (!categoryId) continue;
@@ -482,10 +490,12 @@ export async function importProfileFile(
 				severity: row.severity,
 				status: row.status,
 				started_on: row.started_on ? new Date(row.started_on) : null,
-				notes: row.notes ?? null,
-				tags: row.tags ?? []
+				notes: row.notes ?? null
 			});
 			concerns.set(row.id, write.value.id);
+			// 0.6.32 kept tags on the concern. They belong to the newest entry now.
+			const legacy = legacyTags(row);
+			if (legacy.length > 0) legacyTagsByConcern.set(row.id, legacy);
 		}
 
 		for (const row of file.concern_doctors) {
@@ -499,17 +509,30 @@ export async function importProfileFile(
 			});
 		}
 
+		/** The newest entry of each concern, to take any concern-level tags. */
+		const newest = new Map<string, { id: string; at: number; tags: string[] }>();
 		for (const row of file.concern_entries) {
 			const concernId = concerns.get(row.concern_id);
 			if (!concernId) continue;
-			db.insert(app.concernEntries, {
+			const tags = cleanTags(row.tags ?? []);
+			const write = db.insert(app.concernEntries, {
 				profile_id: profile.id,
 				concern_id: concernId,
 				occurred_on: new Date(row.occurred_on),
 				no_date: row.no_date,
 				severity: row.severity,
-				note: row.note ?? null
+				note: row.note ?? null,
+				tags
 			});
+			const at = new Date(row.occurred_on).getTime();
+			const seen = newest.get(row.concern_id);
+			if (!seen || at >= seen.at) newest.set(row.concern_id, { id: write.value.id, at, tags });
+		}
+
+		for (const [oldId, legacy] of legacyTagsByConcern) {
+			const target = newest.get(oldId);
+			if (!target) continue;
+			db.update(app.concernEntries, target.id, { tags: cleanTags([...target.tags, ...legacy]) });
 		}
 
 		const medications = new Map<string, string>();
