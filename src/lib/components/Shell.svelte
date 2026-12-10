@@ -264,7 +264,7 @@
 					class="truncate text-[10px] font-semibold uppercase tracking-[0.14em]"
 					style="color: {barTextColour}"
 				>
-					{strings.app.chartStrip(appState.activeProfile.name)}
+					{strings.app.profileStrip(appState.activeProfile.name)}
 				</span>
 			</div>
 		{/if}

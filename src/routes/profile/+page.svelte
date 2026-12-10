@@ -275,7 +275,7 @@
 						{active.name}
 					</h1>
 					<p class="text-[12px] mt-muted">
-						{active.is_self ? strings.profile.yourChart : strings.profile.trackedProfile}
+						{active.is_self ? strings.profile.yourProfile : strings.profile.trackedProfile}
 					</p>
 				</div>
 				{#if isOwner}

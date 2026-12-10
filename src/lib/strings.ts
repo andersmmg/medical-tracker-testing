@@ -6,7 +6,7 @@ const app = {
 	addChangeHint: 'New dose, refill, side effect.',
 	addFirstOne: 'Add the first one',
 	addToProfile: (name: string) => `Add to ${name || 'this profile'}`,
-	chartStrip: (name: string) => `${possessive(name)} chart`,
+	profileStrip: (name: string) => `${possessive(name)} profile`,
 	logEntry: 'Log entry',
 	logEntryHint: 'Pick a severity and add a line.',
 	name: 'Medical Tracker',
@@ -24,10 +24,10 @@ const app = {
 	noConcernsYet: 'No concerns yet',
 	noMedicationsYet: 'No medications yet',
 	openFailed: 'Could not open the app',
-	opening: 'Opening your charts…',
+	opening: 'Opening your profiles…',
 	searchHint: 'Type name, reason or words from a note',
 	searchNoMatch: (query: string) => `Nothing matches “${query}”.`,
-	sheetChart: 'Chart',
+	sheetProfile: 'Profile',
 	sheetFollowMedicine: 'Follow a medication',
 	sheetRecord: 'Record',
 	tryAgain: 'Try again',
@@ -56,7 +56,7 @@ const nav = {
 	profile: 'Profile',
 	save: 'Save',
 	search: 'Search',
-	searchPlaceholder: 'Search this chart',
+	searchPlaceholder: 'Search this profile',
 	visits: 'Visits'
 } as const;
 
@@ -116,7 +116,7 @@ const visits = {
 	edit: 'Edit',
 	editTitle: 'Edit visit',
 	emptyNoChanges: 'No changes at this visit.',
-	emptyNoConcerns: 'No concerns in this chart yet.',
+	emptyNoConcerns: 'No concerns in this profile yet.',
 	emptyNoConcernsMarked: 'No concerns marked.',
 	emptyNoCurrentMeds: 'No current medications.',
 	emptyNoDoctorConcerns: 'No open concerns with this doctor.',
@@ -341,7 +341,7 @@ const concerns = {
 	newTitle: 'New concern',
 	noCategories: 'No categories',
 	noCategoriesText: 'Add one to group concerns.',
-	noDoctors: 'No doctors in this chart yet.',
+	noDoctors: 'No doctors in this profile yet.',
 	noEntries: 'No entries',
 	noEntriesYet: 'No entries yet',
 	noEntriesYetAdd: 'No entries yet. Add one?',
@@ -429,7 +429,7 @@ const doctors = {
 const profile = {
 	accountFallback: 'your account',
 	addProfile: 'New profile',
-	chartStrip: (name: string) => `${possessive(name)} chart`,
+	strip: (name: string) => `${possessive(name)} profile`,
 	close: 'Close',
 	colour: 'Colour',
 	colourLabel: (colour: string) => `Use colour ${colour}`,
@@ -477,11 +477,11 @@ const profile = {
 	noProfiles: 'No profiles yet.',
 	owned: 'You own this profile.',
 	owner: 'Owner',
-	primaryChart: 'Primary chart',
+	primaryProfile: 'Primary profile',
 	profiles: 'Profiles',
 	roleEditor: 'Editor',
 	roleViewer: 'Viewer',
-	secondaryChart: 'Secondary chart',
+	secondaryProfile: 'Secondary profile',
 	shareVisits: 'Show this profile\'s visits on my primary profile',
 	shareVisitsHint: 'Your primary profile can then show these visits in Visits and on Home.',
 	shareCode: 'Share code',
@@ -491,13 +491,13 @@ const profile = {
 	sharing: 'Sharing',
 	sharingHint: 'The owner decides who can see this profile.',
 	signOut: 'Sign out',
-	switchedTo: (name: string) => `Switched to ${possessive(name)} chart`,
+	switchedTo: (name: string) => `Switched to ${possessive(name)} profile`,
 	signedInAs: (email: string) => `Signed in as ${email}`,
 	signingOut: 'Signing out…',
 	trackedProfile: 'A profile you track',
 	visitsSection: 'Visits',
 	you: 'You',
-	yourChart: 'Your chart'
+	yourProfile: 'Your profile'
 } as const;
 
 /** Appearance, theme, accent, component style, tabs, updates and about. */
@@ -593,7 +593,7 @@ const auth = {
 	passwordPlaceholderNew: 'At least 8 characters',
 	privacy: 'Private and self-hosted.',
 	signIn: 'Sign in',
-	signInHint: 'Sign in to open your charts.',
+	signInHint: 'Sign in to open your profiles.',
 	signUpHint: 'Add anyone you care for next.',
 	submitting: 'One moment…',
 	tagline: 'Your health records, in one place.',
@@ -625,17 +625,17 @@ const errors = {
 	joinOwn: 'This is your own profile.',
 	joinSignedOut: 'Sign in again to join.',
 	joinSlow: 'Timed out. Check your connection and try again.',
-	readOnlyChart: 'This chart is read only. Ask the owner for editor access to manage records.',
+	readOnlyProfile: 'This profile is read only. Ask the owner for editor access to manage records.',
 	removeMember: 'Couldn\'t remove that member. Try again.',
 	roleChange: 'Couldn\'t change that role. Try again.',
 	save: 'Couldn\'t save. Try again.',
-	viewerAdd: 'You can only view this chart. Ask the owner for edit access.'
+	viewerAdd: 'You can only view this profile. Ask the owner for edit access.'
 } as const;
 
 /** Labels that only a screen reader hears. */
 const a11y = {
 	add: 'Add',
-	addUnavailable: 'Add, not available on this chart',
+	addUnavailable: 'Add, not available on this profile',
 	appSettings: 'App settings',
 	back: 'Back',
 	clearField: (label: string) => `Clear ${label.toLowerCase()}`,
@@ -645,7 +645,7 @@ const a11y = {
 	loadingResults: 'Loading results',
 	mainNav: 'Main',
 	search: 'Search',
-	searchField: 'Search this chart',
+	searchField: 'Search this profile',
 	searchResults: 'Search results',
 	severity: 'Severity',
 	severityStep: (value: number, word: string) => (word ? `${value} ${word}` : String(value)),

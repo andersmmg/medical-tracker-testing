@@ -111,7 +111,7 @@ self.addEventListener('push', (event) => {
 	);
 });
 
-// A tap opens the app at the chart, or brings the open one forward.
+// A tap opens the app at the profile, or brings the open one forward.
 self.addEventListener('notificationclick', (event) => {
 	event.notification.close();
 	const url = event.notification.data?.url || '/';

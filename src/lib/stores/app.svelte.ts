@@ -28,7 +28,7 @@ class AppState {
 	}
 
 	/**
-	 * The signed-in account's own primary chart. Another account's chart stays
+	 * The signed-in account's own primary profile. Another account's profile stays
 	 * theirs even when it is its primary, so it is never this one.
 	 */
 	get selfProfile(): Profile | null {
@@ -40,8 +40,8 @@ class AppState {
 		return this.accountId ? null : (this.profiles.find((p) => p.is_self) ?? null);
 	}
 
-	/** Charts in menu order: my primary, my own charts, then shared ones. */
-	get chartList(): Profile[] {
+	/** Profiles in menu order: my primary, my own profiles, then shared ones. */
+	get profileList(): Profile[] {
 		const primary = this.selfProfile;
 		const rest = this.profiles
 			.filter((profile) => profile.id !== primary?.id)
@@ -53,7 +53,7 @@ class AppState {
 		return primary ? [primary, ...rest] : rest;
 	}
 
-	/** The off-profile bar shows when the active chart is not the signed-in person's own. */
+	/** The off-profile bar shows when the active profile is not the signed-in person's own. */
 	get showProfileBar(): boolean {
 		const active = this.activeProfile;
 		if (!active) return false;

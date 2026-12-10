@@ -75,7 +75,7 @@
 		if (!appState.loading && appState.role && !appState.canEdit) void goto(backPath);
 	});
 
-	// A profile switch in the middle of a form would save to the wrong chart.
+	// A profile switch in the middle of a form would save to the wrong profile.
 	$effect(() => {
 		const current = appState.activeProfileId;
 		if (!profileIdAtStart) {

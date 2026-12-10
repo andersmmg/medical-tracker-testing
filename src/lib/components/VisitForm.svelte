@@ -98,7 +98,7 @@
 		loaded = true;
 	});
 
-	// One doctor in the chart? Pick it.
+	// One doctor in the profile? Pick it.
 	$effect(() => {
 		if (!loaded || doctorId || options.length !== 1) return;
 		doctorId = options[0].id;
@@ -113,7 +113,7 @@
 		if (!appState.loading && appState.role && !appState.canEdit) void goto(backPath);
 	});
 
-	// A profile switch in the middle of a form would save to the wrong chart.
+	// A profile switch in the middle of a form would save to the wrong profile.
 	$effect(() => {
 		const current = appState.activeProfileId;
 		if (!profileIdAtStart) {

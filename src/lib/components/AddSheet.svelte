@@ -197,7 +197,7 @@
 				</div>
 
 				<p class="px-1 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.app.sheetChart}
+					{strings.app.sheetProfile}
 				</p>
 				<button
 					class="flex w-full items-center gap-3 rounded-2xl bg-black/[0.035] px-4 py-3.5 text-left dark:bg-white/[0.06]"

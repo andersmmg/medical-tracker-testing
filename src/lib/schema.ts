@@ -4,7 +4,7 @@ import { tables as authTables, permissions as authPermissions } from './schema-b
 /**
  * Medical Tracker data model.
  *
- * Every chart record carries the profile it belongs to in the same way:
+ * Every record carries the profile it belongs to in the same way:
  *
  *   profile_id: s.uuid(),
  *   profile: s.rel('profiles', 'profile_id'),
@@ -26,7 +26,7 @@ export const schema = s.defineSchema({
 				colour: s.string(),
 				/** Random, readable, 8 characters. Regenerating replaces it. */
 				share_code: s.string(),
-				/** True for the account owner's own chart, false for people they track. */
+				/** True for the account owner's own profile, false for people they track. */
 				is_self: s.boolean().default(false),
 				/** The Jazz account id that owns this profile. */
 				owner_account_id: s.uuid()
@@ -288,7 +288,7 @@ const isProfileMember = (profileId: s.Uuid) =>
 		member_account_id: session.user
 	});
 
-/** The owner and editors write chart records. Viewers do not. */
+/** The owner and editors write records. Viewers do not. */
 const canWriteChart = (profileId: s.Uuid) =>
 	exists.profileMembers({
 		profile_id: profileId,

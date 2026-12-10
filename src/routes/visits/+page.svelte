@@ -51,7 +51,7 @@
 
 	function openVisit(visit: Appointment) {
 		if (visit.profile_id !== appState.activeProfileId) {
-			// The app switched charts for this tap, so say which one it opened.
+			// The app switched profiles for this tap, so say which one it opened.
 			const name = appState.profiles.find((row) => row.id === visit.profile_id)?.name;
 			appState.setActive(visit.profile_id);
 			if (name) toast.show(strings.profile.switchedTo(name));

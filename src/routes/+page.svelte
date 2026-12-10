@@ -91,7 +91,7 @@
 
 	function openNext(visit: { id: string; profile_id: string }) {
 		if (visit.profile_id !== appState.activeProfileId) {
-			// The app switched charts for this tap, so say which one it opened.
+			// The app switched profiles for this tap, so say which one it opened.
 			const name = appState.profiles.find((row) => row.id === visit.profile_id)?.name;
 			appState.setActive(visit.profile_id);
 			if (name) toast.show(strings.profile.switchedTo(name));
@@ -324,7 +324,7 @@
 
 	{#if !appState.canEdit && profileData.loaded && (appointments.length > 0 || activeDoctors.length > 0)}
 		<p class="px-3 text-center text-[12px] mt-muted lg:col-span-2">
-			{strings.errors.readOnlyChart}
+			{strings.errors.readOnlyProfile}
 		</p>
 	{/if}
 </div>

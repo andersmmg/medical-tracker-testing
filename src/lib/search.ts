@@ -55,7 +55,7 @@ type Input = {
 	entryTitle: (entry: ConcernEntry) => string;
 };
 
-/** One searchable list for the whole chart. Built from rows already in the local store. */
+/** One searchable list for the whole profile. Built from rows already in the local store. */
 export function buildIndex(input: Input): SearchDoc[] {
 	const doctorName = new Map(input.doctors.map((doctor) => [doctor.id, doctor.name]));
 	const concernTitle = new Map(input.concerns.map((concern) => [concern.id, concern.title]));

@@ -58,7 +58,7 @@ import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 
 	// The role decides which controls the UI shows. It comes from the store's
 	// member rows, so it is known before the screen draws and does not flash.
-	// Until those rows arrive the chart stays read-only.
+	// Until those rows arrive the profile stays read-only.
 	$effect(() => {
 		const account = accountId ?? readIdentity()?.accountId ?? null;
 		appState.accountId = account;
@@ -72,8 +72,8 @@ import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 		appState.role = mine?.role ?? (profile?.owner_account_id === account ? 'owner' : null);
 	});
 
-	// A new account has no chart yet: make its one chart. A start on an account
-	// that already owns a chart never creates another.
+	// A new account has no profile yet: make its one profile. A start on an account
+	// that already owns a profile never creates another.
 	$effect(() => {
 		const rows = profiles.current;
 		const account = accountId ?? readIdentity()?.accountId ?? null;
