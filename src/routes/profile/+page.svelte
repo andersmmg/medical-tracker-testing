@@ -4,6 +4,16 @@
 	import { initial } from '$lib/components/ui.ts';
 	import Saved from '$lib/components/Saved.svelte';
 	import { app } from '$lib/jazz.generated.ts';
+	import {
+		buildProfileFile,
+		downloadProfileFile,
+		importedColour,
+		importedName,
+		importProfileFile,
+		readProfileFile,
+		type ProfileFile,
+		type ProfileFileInfo
+	} from '$lib/profile-file.ts';
 	import { deleteProfileRecords, formatShareCode, newShareCode, ownedCharts } from '$lib/profiles.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
@@ -58,6 +68,14 @@
 	// The remove sheet holds one history entry, so back closes it.
 	let heldBySheet = $state(false);
 	let heldHref = '';
+	let exporting = $state(false);
+	let importFile = $state<ProfileFile | null>(null);
+	let importInfo = $state<ProfileFileInfo | null>(null);
+	let importError = $state('');
+	let importing = $state(false);
+	let importHeld = $state(false);
+	let importHref = '';
+	let fileInput: HTMLInputElement | undefined = $state();
 
 	$effect(() => {
 		if (removing && !heldBySheet) {
@@ -83,9 +101,28 @@
 				deleteHeld = false;
 				closeDelete();
 			}
+			if (importInfo) {
+				importHeld = false;
+				closeImport();
+			}
 		};
 		window.addEventListener('popstate', onPop);
 		return () => window.removeEventListener('popstate', onPop);
+	});
+
+	// The import sheet holds one history entry too, so back closes it.
+	$effect(() => {
+		if (importInfo && !importHeld) {
+			importHeld = true;
+			importHref = location.href;
+			history.pushState({ ...history.state, mtSheet: true }, '');
+		}
+	});
+
+	$effect(() => {
+		if (importInfo || !importHeld) return;
+		importHeld = false;
+		if (history.state?.mtSheet && location.href === importHref) history.back();
 	});
 
 	// The delete sheet holds one history entry too, so back closes it.
@@ -135,6 +172,81 @@
 		const stillThere = appState.profiles.some((profile) => profile.id === deleteFor);
 		if (!stillThere || appState.activeProfileId !== deleteFor) closeDelete();
 	});
+
+	function closeImport() {
+		if (importing) return;
+		importInfo = null;
+		importFile = null;
+		importError = '';
+	}
+
+	async function exportProfile() {
+		if (!active || exporting) return;
+		exporting = true;
+		try {
+			downloadProfileFile(await buildProfileFile(db, active));
+		} catch {
+			toast.show(strings.profile.exportFailed);
+		} finally {
+			exporting = false;
+		}
+	}
+
+	async function pickFile(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		// Clearing the value lets the same file be picked again after a fix.
+		input.value = '';
+		if (!file) return;
+		importError = '';
+		try {
+			const result = readProfileFile(await file.text());
+			if (!result.ok) {
+				importError =
+					result.reason === 'newer' ? strings.profile.importNewer : strings.profile.importBadFile;
+				return;
+			}
+			importFile = result.file;
+			importInfo = result.info;
+		} catch {
+			importError = strings.profile.importBadFile;
+		}
+	}
+
+	async function confirmImport() {
+		if (!importFile || !accountId || importing) return;
+		importing = true;
+		importError = '';
+		try {
+			const name = importedName(
+				importFile.profile.name,
+				appState.profiles.map((profile) => profile.name)
+			);
+			const created = await importProfileFile(db, importFile, {
+				name,
+				colour: importedColour(importFile.profile.colour),
+				accountId
+			});
+			importFile = null;
+			importInfo = null;
+			// This screen is going away, so leave its history entry alone.
+			importHeld = false;
+			toast.show(strings.profile.importDone(name));
+			// The profile query adds the new row a moment after the write.
+			for (let attempt = 0; attempt < 20; attempt += 1) {
+				if (appState.profiles.some((profile) => profile.id === created.id)) break;
+				await new Promise((resolve) => setTimeout(resolve, 100));
+			}
+			if (appState.profiles.some((profile) => profile.id === created.id)) {
+				appState.setActive(created.id);
+			}
+			await goto('/');
+		} catch {
+			importError = strings.profile.importFailed;
+		} finally {
+			importing = false;
+		}
+	}
 
 	async function confirmDelete() {
 		const doomed = deleteFor;
@@ -439,6 +551,47 @@
 				<p class="mt-2 text-[13px] mt-muted">{strings.profile.sharingHint}</p>
 			</section>
 		{/if}
+		<section
+			class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden"
+		>
+			<button
+				type="button"
+				class="flex w-full items-center justify-between px-5 py-3.5 text-left active:bg-black/[0.03] disabled:opacity-60 dark:active:bg-white/[0.05]"
+				onclick={() => void exportProfile()}
+				disabled={exporting}
+			>
+				<span>
+					<span class="block text-[14px] font-medium text-black dark:text-white">{strings.profile.exportProfile}</span>
+					<span class="block text-[12px] mt-muted">{strings.profile.exportHint}</span>
+				</span>
+				<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
+			</button>
+			<button
+				type="button"
+				class="flex w-full items-center justify-between border-t border-black/[0.05] px-5 py-3.5 text-left active:bg-black/[0.03] disabled:opacity-60 dark:border-white/[0.07] dark:active:bg-white/[0.05]"
+				onclick={() => fileInput?.click()}
+				disabled={importing}
+			>
+				<span>
+					<span class="block text-[14px] font-medium text-black dark:text-white">{strings.profile.importProfile}</span>
+					<span class="block text-[12px] mt-muted">{strings.profile.importHint}</span>
+				</span>
+				<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
+			</button>
+			<input
+				bind:this={fileInput}
+				type="file"
+				accept="application/json,.json"
+				class="hidden"
+				onchange={pickFile}
+			/>
+			{#if importError}
+				<p class="border-t border-black/[0.05] px-5 py-3 text-[12px] text-[#c2564b] dark:border-white/[0.07]" role="alert">
+					{importError}
+				</p>
+			{/if}
+		</section>
+
 		{#if canDelete}
 			<section
 				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden"
@@ -509,6 +662,57 @@
 		</div>
 	{/if}
 </Sheet>
+
+<Sheet opened={importInfo !== null} onBackdropClick={closeImport} class="pb-safe">
+		{#if importInfo}
+			<div
+				class="contents"
+				use:sheetDrag={{ onClose: closeImport }}
+			>
+				<div class="pt-2.5 pb-1 flex justify-center">
+					<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
+				</div>
+
+				<div class="px-5 pt-2 pb-1">
+					<h2 class="text-[17px] font-semibold text-black dark:text-white">
+						{strings.profile.importSummaryTitle}
+					</h2>
+					<p class="mt-2 text-[15px] font-medium text-black dark:text-white truncate">
+						{importInfo.name}
+					</p>
+					<p class="mt-1 text-[13px] mt-muted">
+						{strings.profile.importCounts(
+							importInfo.doctors,
+							importInfo.visits,
+							importInfo.medications,
+							importInfo.concerns
+						)}
+					</p>
+					<p class="mt-3 text-[13px] mt-muted">{strings.profile.importSummaryBody}</p>
+					{#if importError}
+						<p class="mt-2 text-[12px] text-[#c2564b]" role="alert">{importError}</p>
+					{/if}
+				</div>
+
+				<div class="px-4 pb-6 pt-4">
+					<button
+						class="w-full h-12 rounded-xl bg-accent-fill text-white text-[15px] font-semibold disabled:opacity-60"
+						onclick={() => void confirmImport()}
+						disabled={importing}
+					>
+						{importing ? strings.profile.importing : strings.profile.importConfirm}
+					</button>
+					<button
+						class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white disabled:opacity-60"
+						onclick={closeImport}
+						disabled={importing}
+					>
+						{strings.nav.cancel}
+					</button>
+				</div>
+			</div>
+		{/if}
+	</Sheet>
 
 {#if isOwner}
 	<Sheet
