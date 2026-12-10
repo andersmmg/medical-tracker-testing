@@ -567,7 +567,7 @@
 			>
 				<button
 					type="button"
-					class="flex w-full items-center justify-between px-5 py-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+					class="flex min-h-12 w-full items-center justify-between px-5 py-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 					onclick={openDelete}
 				>
 					<span class="text-[14px] font-medium text-[#c2564b]">{strings.profile.deleteProfile}</span>

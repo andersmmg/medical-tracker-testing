@@ -544,7 +544,7 @@ import { goto } from '$app/navigation';
 						type="button"
 						role="checkbox"
 						aria-checked={sharedVisits.ids.includes(profile.id)}
-						class="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+						class="flex min-h-12 w-full items-center gap-3 px-4 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 						onclick={() =>
 							void sharedVisits.setPicked(profile.id, !sharedVisits.ids.includes(profile.id))}
 					>

@@ -3,8 +3,14 @@ import type { Doctor } from '$lib/jazz.generated.ts';
 export const CARD_CLASS =
 	'rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden';
 
-export const ROW_CLASS =
-	'w-full flex items-center gap-3 px-3.5 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]';
+const ROW_BASE =
+	'w-full flex items-center gap-3 min-h-12 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]';
+
+/** One line of a grouped list: 48 px tall, above the 44 px tap minimum. */
+export const ROW_CLASS = `${ROW_BASE} px-3.5 py-3`;
+
+/** A grouped row led by a 32 px circle, at the same 48 px height. */
+export const ROW_CIRCLE_CLASS = `${ROW_BASE} px-4 py-2`;
 
 /** The shared tray behind a row of choices. */
 export const SEGMENT_GROUP_CLASS = 'grid gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]';

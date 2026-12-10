@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client.ts';
 	import Icon from '$lib/components/Icon.svelte';
-	import { initial } from '$lib/components/ui.ts';
+	import { initial, ROW_CIRCLE_CLASS } from '$lib/components/ui.ts';
 	import Saved from '$lib/components/Saved.svelte';
 	import { createProfile, PROFILE_COLOURS } from '$lib/profiles.ts';
 	import { strings } from '$lib/strings.ts';
@@ -206,7 +206,7 @@
 			<div
 				class="mt-3 overflow-hidden rounded-2xl bg-black/[0.03] divide-y divide-black/[0.05] dark:bg-white/[0.06] dark:divide-white/[0.07]"
 			>
-				<button class="w-full flex items-center gap-3 px-4 py-3.5 text-left" onclick={startNew}>
+				<button class={ROW_CIRCLE_CLASS} onclick={startNew}>
 					<span
 						class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
 					>
@@ -217,7 +217,7 @@
 				</button>
 
 				{#if appState.activeProfile}
-					<button class="w-full flex items-center gap-3 px-4 py-3.5 text-left" onclick={openManage}>
+					<button class={ROW_CIRCLE_CLASS} onclick={openManage}>
 						<span
 							class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
 						>
@@ -230,7 +230,7 @@
 					</button>
 				{/if}
 
-				<button class="w-full flex items-center gap-3 px-4 py-3.5 text-left" onclick={startJoin}>
+				<button class={ROW_CIRCLE_CLASS} onclick={startJoin}>
 					<span
 						class="w-8 h-8 rounded-full bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
 					>
@@ -242,7 +242,7 @@
 			</div>
 
 			<button
-				class="mt-3 w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] text-left"
+				class="mt-3 rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] {ROW_CIRCLE_CLASS}"
 				onclick={signOut}
 				disabled={signingOut}
 			>
