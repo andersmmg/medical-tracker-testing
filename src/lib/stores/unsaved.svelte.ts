@@ -69,10 +69,15 @@ class UnsavedState {
 	/** Discard: leave the form. Returns a path to open, or null for one step back. */
 	async discard(): Promise<string | null> {
 		const target = this.target;
+		const held = this.#held;
 		this.dirty = false;
 		this.ask = false;
 		this.target = null;
-		await this.release();
+		// Drop the mark in place, so the browser sees one move, not two.
+		this.#held = false;
+		if (held && history.state?.mtUnsaved) {
+			history.replaceState({ ...history.state, mtUnsaved: false }, '');
+		}
 		if (target) return target;
 		history.back();
 		return null;
