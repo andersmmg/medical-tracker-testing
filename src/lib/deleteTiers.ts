@@ -1,7 +1,8 @@
 /**
  * How much friction each delete gets, in one place.
  *
- * 5s (real work to put back): profile, member, visit, doctor, medication.
+ * 5s (real work to put back): profile, member, visit, doctor, medication,
+ * sign out of all devices.
  * 3s (a normal record): concern, medication change, category, item on a visit.
  * none (one or two taps to rebuild): a single entry in an existing concern.
  *
@@ -13,6 +14,7 @@ export const DELETE_TIERS = {
 	visit: 'major',
 	doctor: 'major',
 	medication: 'major',
+	signOutAll: 'major',
 	concern: 'normal',
 	medicationChange: 'normal',
 	category: 'normal',

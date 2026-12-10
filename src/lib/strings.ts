@@ -544,6 +544,7 @@ const profile = {
 /** Appearance, theme, accent, component style, tabs, updates and about. */
 const settings = {
 	about: 'About',
+	account: 'Account',
 	accent: 'Accent color',
 	accentAmber: 'Amber',
 	accentBlue: 'Blue',
@@ -567,6 +568,13 @@ const settings = {
 	otherProfilesSwitch: 'Show other profiles\' visits',
 	reload: 'Reload app',
 	reloadHint: 'Fully restart the app.',
+	signOutAll: 'Sign out of all devices',
+	signOutAllBody: 'Every device signs out, this one too. Each device must sign in again.',
+	signOutAllBusy: 'Signing out…',
+	signOutAllConfirm: 'Sign out all',
+	signOutAllFailed: 'Could not sign out of all devices. You are still signed in.',
+	signOutAllHint: 'Ends every session, this one too.',
+	signOutAllTitle: 'Sign out of all devices?',
 	styleAuto: 'Match device',
 	styleIos: 'iOS',
 	styleMaterial: 'Material',

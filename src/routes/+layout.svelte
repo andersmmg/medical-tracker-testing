@@ -15,7 +15,10 @@
 	const config: JazzClientConfig = {
 		serverUrl: '/jazz',
 		client: () => import('jazz-tools/local-first'),
-		localFirst: 'now'
+		localFirst: 'now',
+		// A signed-out device keeps no copy of the account's data, so a phone
+		// signed out of every device cannot read it again.
+		clearOnSignOut: true
 	};
 
 	// The worker and the update check start after the first paint, so neither

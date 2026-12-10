@@ -1,9 +1,13 @@
 <script lang="ts">
 	import Card from '$lib/components/Card.svelte';
+	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import AppButton from '$lib/components/AppButton.svelte';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
+	import { forgetIdentity } from '$lib/stores/identity.ts';
+	import { toast } from '$lib/stores/toast.svelte.ts';
+	import { authClient } from '$lib/auth-client.ts';
 	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 	import { ACCENTS, HOME_TAB, settings, TABS, type TabHref } from '$lib/stores/settings.svelte.ts';
 	import { update } from '$lib/stores/update.svelte.ts';
@@ -18,9 +22,42 @@
 } from '$lib/reminders.ts';
 	import { readArrival } from '$lib/push-arrival.ts';
 import { Segmented, SegmentedButton } from 'konsta/svelte';
+import { getJazzSession } from 'jazz-tools/svelte';
 import { onMount } from 'svelte';
+import { goto } from '$app/navigation';
+
+	const session = getJazzSession();
+	let signOutAllOpen = $state(false);
+	let signingOutAll = $state(false);
 
 	onMount(() => ui.set({ title: strings.settings.title, back: '/' }));
+
+	/**
+	 * Every session ends on the server first, so no device keeps access. Only then
+	 * does this one sign out. A failed call changes nothing and says so.
+	 */
+	async function signOutEverywhere() {
+		if (signingOutAll) return;
+		signingOutAll = true;
+		try {
+			const { data, error } = await authClient.revokeSessions();
+			if (error || !data?.status) throw new Error('revoke');
+		} catch {
+			signingOutAll = false;
+			toast.show(strings.settings.signOutAllFailed);
+			return;
+		}
+		try {
+			await session.signOut();
+		} catch {
+			// Unsynced writes: the server session is already gone either way.
+		}
+		appState.reset();
+		forgetIdentity();
+		await session.refresh().catch(() => {});
+		signingOutAll = false;
+		await goto('/');
+	}
 
 	type ReminderReason = '' | 'install' | 'denied' | 'noSupport' | 'saveFailed';
 
@@ -507,6 +544,24 @@ import { onMount } from 'svelte';
 	</section>
 
 	<section>
+		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.account}</p>
+		<Card>
+			<button
+				type="button"
+				class="flex min-h-14 w-full items-center gap-3 px-4 py-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+				onclick={() => (signOutAllOpen = true)}
+			>
+				<span class="shrink-0 text-[#c2564b]"><Icon name="logout" size={18} /></span>
+				<span class="min-w-0 flex-1">
+					<span class="block text-[14px] font-medium text-[#c2564b]">{strings.settings.signOutAll}</span>
+					<span class="block text-[12px] mt-muted">{strings.settings.signOutAllHint}</span>
+				</span>
+				<span class="shrink-0 text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
+			</button>
+		</Card>
+	</section>
+
+	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.about}</p>
 		<Card class="px-4 py-3.5">
 			<div class="flex items-center justify-between gap-3">
@@ -519,3 +574,14 @@ import { onMount } from 'svelte';
 		</Card>
 	</section>
 </div>
+
+<DeleteSheet
+	bind:open={signOutAllOpen}
+	title={strings.settings.signOutAllTitle}
+	body={strings.settings.signOutAllBody}
+	confirmLabel={strings.settings.signOutAllConfirm}
+	tier="signOutAll"
+	busy={signingOutAll}
+	busyLabel={strings.settings.signOutAllBusy}
+	onConfirm={() => void signOutEverywhere()}
+/>
