@@ -82,15 +82,54 @@ export type ChangeFields = {
 	appointment_id: string;
 	kind: MedicationChangeKind;
 	change_text: string;
+	/** The dose a "new dose" change writes to the medication. */
+	new_dosage: string;
+	new_frequency: string;
 	note: string;
 	occurred_on: Date | null;
 };
+
+/**
+ * The medication follows its newest change: a refill takes one away, a new dose
+ * replaces the old one, and a stop uses the same state as the Stop action.
+ * A deleted change leaves the medication as it is, because the columns hold
+ * the current state and the old values are not stored.
+ */
+function applyChange(db: Db, med: Medication, fields: ChangeFields) {
+	if (fields.kind === 'refilled') {
+		if (med.refills_left === null) return;
+		db.update(app.medications, med.id, { refills_left: Math.max(0, med.refills_left - 1) });
+		return;
+	}
+	if (fields.kind === 'dose_changed') {
+		const dosage = fields.new_dosage.trim();
+		const frequency = fields.new_frequency.trim();
+		if (!dosage && !frequency) return;
+		db.update(app.medications, med.id, {
+			dosage: dosage || med.dosage,
+			frequency: frequency || med.frequency
+		});
+		return;
+	}
+	if (fields.kind === 'stopped') {
+		stopMedication(db, med.id, fields.change_text || med.stop_reason || '');
+		return;
+	}
+	if (fields.kind === 'started') {
+		if (med.status === 'active' && med.start_date) return;
+		db.update(app.medications, med.id, {
+			status: 'active',
+			start_date: med.start_date ?? fields.occurred_on ?? new Date()
+		});
+	}
+}
 
 /** One appended row. Changes are never edited in place. */
 export function addMedicationChange(
 	db: Db,
 	profileId: string,
-	fields: ChangeFields
+	fields: ChangeFields,
+	med: Medication | null
 ): MedicationChange {
 	const write = db.insert(app.medicationChanges, {
 		profile_id: profileId,
@@ -103,5 +142,6 @@ export function addMedicationChange(
 		occurred_on: fields.occurred_on ?? new Date(),
 		no_date: !fields.occurred_on
 	});
+	if (med) applyChange(db, med, fields);
 	return write.value;
 }

@@ -30,6 +30,9 @@
 	let apptId = $state('');
 	let kind = $state<MedicationChangeKind>('discussed');
 	let changeText = $state('');
+	let newDosage = $state('');
+	let newFrequency = $state('');
+	let doseFilledFor = $state<string | null>(null);
 	let note = $state('');
 	let date = $state(dateInputValue(new Date()));
 	let error = $state<string | null>(null);
@@ -53,7 +56,8 @@
 	// only waits on a profile that has not answered yet.
 	const ready = $derived(profileData.loaded);
 
-	const snapshot = () => JSON.stringify([medId, apptId, kind, changeText, note, date]);
+	const snapshot = () =>
+		JSON.stringify([medId, apptId, kind, changeText, newDosage, newFrequency, note, date]);
 	let opening = $state<string | null>(null);
 	const dirty = $derived(opening !== null && snapshot() !== opening);
 
@@ -82,6 +86,15 @@
 		if (!profileData.loaded || !visitId || !shownVisit || filledFromVisit) return;
 		date = dateInputValue(shownVisit.starts_at);
 		filledFromVisit = true;
+	});
+
+	// A new dose starts from what the medication says now, so only the changed
+	// half has to be typed.
+	$effect(() => {
+		if (kind !== 'dose_changed' || !shownMed || doseFilledFor === shownMed.id) return;
+		newDosage = shownMed.dosage;
+		newFrequency = shownMed.frequency;
+		doseFilledFor = shownMed.id;
 	});
 
 	$effect(() => {
@@ -120,14 +133,17 @@
 			medication_id: medId,
 			appointment_id: apptId,
 			kind,
-			change_text: changeText,
+			change_text:
+				kind === 'dose_changed' ? [newDosage, newFrequency].filter(Boolean).join(' · ') : changeText,
+			new_dosage: kind === 'dose_changed' ? newDosage : '',
+			new_frequency: kind === 'dose_changed' ? newFrequency : '',
 			note,
 			occurred_on: day
 		};
 		error = null;
 		saving = true;
 		try {
-			addMedicationChange(db, profileIdAtStart, fields);
+			addMedicationChange(db, profileIdAtStart, fields, shownMed);
 			await unsaved.saved();
 			void goto(backPath);
 		} catch (cause) {
@@ -266,12 +282,25 @@
 				bind:value={date}
 				hint={strings.medications.changeDateHint}
 			/>
-			<Field
-				label={strings.medications.changeTextLabel}
-				bind:value={changeText}
-				placeholder={strings.medications.changeTextPlaceholder}
-				hint={strings.medications.changeTextHint}
-			/>
+			{#if kind === 'dose_changed'}
+				<Field
+					label={strings.medications.dosageLabel}
+					bind:value={newDosage}
+					placeholder={strings.medications.dosagePlaceholder}
+				/>
+				<Field
+					label={strings.medications.frequencyLabel}
+					bind:value={newFrequency}
+					placeholder={strings.medications.frequencyPlaceholder}
+				/>
+			{:else}
+				<Field
+					label={strings.medications.changeTextLabel}
+					bind:value={changeText}
+					placeholder={strings.medications.changeTextPlaceholder}
+					hint={strings.medications.changeTextHint}
+				/>
+			{/if}
 			<Field
 				label={strings.medications.changeNoteLabel}
 				multiline
