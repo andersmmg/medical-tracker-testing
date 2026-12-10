@@ -4,7 +4,7 @@
 	import { initial } from '$lib/components/ui.ts';
 	import Saved from '$lib/components/Saved.svelte';
 	import { app } from '$lib/jazz.generated.ts';
-	import { deleteProfileRecords, formatShareCode, newShareCode } from '$lib/profiles.ts';
+	import { deleteProfileRecords, formatShareCode, newShareCode, ownedCharts } from '$lib/profiles.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -26,10 +26,14 @@
 	const active = $derived(appState.activeProfile);
 	const isOwner = $derived(appState.isOwner);
 	const isPrimary = $derived(!!active && active.id === appState.selfProfile?.id);
-	// The primary profile always stays, so an account always has one.
-	const canDelete = $derived(isOwner && !!active && !isPrimary);
 	const picked = $derived(!!active && sharedVisits.ids.includes(active.id));
 	const accountId = $derived($session.user?.accountId ?? null);
+
+	// The last chart an account owns always stays, so it always has one.
+	const mine = $derived(ownedCharts(appState.profiles, accountId ?? ''));
+	const canDelete = $derived(
+		isOwner && !!active && active.owner_account_id === accountId && mine.length > 1
+	);
 
 	// The device's copy shows at once; the session call below only refreshes it.
 	const saved = readIdentity();
@@ -133,10 +137,28 @@
 	});
 
 	async function confirmDelete() {
-		if (!deleteFor || countdown > 0 || deleting) return;
+		const doomed = deleteFor;
+		if (!doomed || countdown > 0 || deleting) return;
 		deleting = true;
 		try {
-			await deleteProfileRecords(db, deleteFor);
+			await deleteProfileRecords(db, doomed);
+			// The oldest chart left takes over as this account's primary chart.
+			const rest = mine.filter((row) => row.id !== doomed);
+			const next = rest[0];
+			if (next) {
+				if (!next.is_self) {
+					await db
+						.update(app.profiles, next.id, { is_self: true })
+						.wait({ tier: 'global' });
+				}
+				for (const row of rest.slice(1)) {
+					if (!row.is_self) continue;
+					await db
+						.update(app.profiles, row.id, { is_self: false })
+						.wait({ tier: 'global' });
+				}
+				appState.setActive(next.id);
+			}
 			// Leave the sheet's history entry alone: this screen is going away.
 			deleteHeld = false;
 			closeDelete();

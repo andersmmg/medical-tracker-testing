@@ -40,6 +40,49 @@ export async function deleteProfileRecords(db: Db, profileId: string): Promise<v
 	await db.delete(app.profiles, profileId).wait(global);
 }
 
+/** The charts one account owns, oldest first. Ids are ULIDs, so they sort by age. */
+export function ownedCharts(rows: Profile[], accountId: string): Profile[] {
+	return rows
+		.filter((row) => row.owner_account_id === accountId)
+		.sort((a, b) => a.id.localeCompare(b.id));
+}
+
+/** One create per account per app run: a second effect pass joins the first. */
+const creating = new Map<string, Promise<Profile | null>>();
+
+/**
+ * The account's own chart, made once and only when it has none. Two app starts
+ * can both find none and both write one; the older chart is then kept and the
+ * empty one this function just made is removed.
+ */
+export function ensureSelfProfile(
+	db: Db,
+	input: { name: string; colour: string; accountId: string }
+): Promise<Profile | null> {
+	const running = creating.get(input.accountId);
+	if (running) return running;
+	const task = (async () => {
+		const rows = () => db.all(app.profiles.where({ owner_account_id: input.accountId }));
+		const before = ownedCharts(await rows(), input.accountId);
+		if (before.length > 0) return before[0];
+		const created = await createProfile(db, { ...input, isSelf: true });
+		// Give a second start's chart a moment to arrive, then keep the older one.
+		let after = ownedCharts(await rows(), input.accountId);
+		for (let attempt = 0; attempt < 3 && after.length < 2; attempt += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 250));
+			after = ownedCharts(await rows(), input.accountId);
+		}
+		if (after.length > 0 && after[0].id !== created.id) {
+			// Another start got there first: reuse its chart, drop the empty one.
+			await deleteProfileRecords(db, created.id);
+			return after[0];
+		}
+		return created;
+	})().finally(() => creating.delete(input.accountId));
+	creating.set(input.accountId, task);
+	return task;
+}
+
 /** A calm, readable palette. Each profile picks one. */
 export const PROFILE_COLOURS = [
 	'#2f7d75',

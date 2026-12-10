@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client.ts';
-	import { createProfile } from '$lib/profiles.ts';
+	import { ensureSelfProfile, ownedCharts } from '$lib/profiles.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
@@ -72,13 +72,15 @@ import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 		appState.role = mine?.role ?? (profile?.owner_account_id === account ? 'owner' : null);
 	});
 
-	// A new account has no profile yet: make its own chart once.
+	// A new account has no chart yet: make its one chart. A start on an account
+	// that already owns a chart never creates another.
 	$effect(() => {
 		const rows = profiles.current;
-		const user = $session.user;
-		if (!user || rows === undefined || rows.length > 0 || bootstrapped) return;
+		const account = accountId ?? readIdentity()?.accountId ?? null;
+		if (!account || rows === undefined || bootstrapped) return;
+		if (ownedCharts(rows, account).length > 0) return;
 		bootstrapped = true;
-		void createSelfProfile(user.accountId);
+		void createSelfProfile(account);
 	});
 
 	async function createSelfProfile(accountId: string) {
@@ -86,13 +88,12 @@ import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 		try {
 			const { data } = await authClient.getSession();
 			const name = data?.user?.name?.trim() || strings.common.myHealth;
-			const profile = await createProfile(db, {
+			const profile = await ensureSelfProfile(db, {
 				name,
 				colour: settings.accentHex,
-				isSelf: true,
 				accountId
 			});
-			appState.setActive(profile.id);
+			if (profile) appState.setActive(profile.id);
 		} catch (error) {
 			bootstrapped = false;
 			console.error('Could not create the first profile', error);
