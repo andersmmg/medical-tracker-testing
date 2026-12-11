@@ -18,6 +18,7 @@ export async function POST({ request }) {
 
 	const body = await request.json().catch(() => ({}));
 	const code = cleanCode(body?.code);
+	// An empty code means sharing is off, so no profile can match it.
 	if (code.length !== 8) return json({ error: 'bad_code' }, { status: 404 });
 
 	// A code is the only way in, so a non-member can look up the profile here

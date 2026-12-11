@@ -238,7 +238,8 @@ export async function createProfile(
 	const profileWrite = db.insert(app.profiles, {
 		name: input.name.trim(),
 		colour: input.colour,
-		share_code: newShareCode(),
+		// Sharing starts off: an empty code means no one can join with it.
+		share_code: '',
 		is_self: input.isSelf,
 		owner_account_id: input.accountId
 	});

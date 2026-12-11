@@ -62,6 +62,7 @@
 		email: saved?.email ?? ''
 	});
 	let codeState = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
+	let codeBusy = $state(false);
 	let copied = $state(false);
 	let roleBusy = $state<string | null>(null);
 	let removing = $state<{ id: string; name: string } | null>(null);
@@ -282,19 +283,32 @@
 		return member.member_email?.trim() || '';
 	}
 
-	async function regenerate() {
-		if (!active || !isOwner || codeState === 'saving') return;
+	// Sharing is on while the profile has a code. Turning it off writes an
+	// empty code, which the join route refuses; members keep their access.
+	const sharing = $derived(!!active && active.share_code.length > 0);
+
+	async function writeCode(code: string) {
+		if (!active || !isOwner || codeBusy) return;
+		codeBusy = true;
 		codeState = 'saving';
 		actionError = '';
 		try {
-			await db
-				.update(app.profiles, active.id, { share_code: newShareCode() })
-				.wait({ tier: 'global' });
+			await db.update(app.profiles, active.id, { share_code: code }).wait({ tier: 'global' });
 			codeState = 'saved';
 			setTimeout(() => (codeState = 'idle'), 2500);
 		} catch {
 			codeState = 'error';
+		} finally {
+			codeBusy = false;
 		}
+	}
+
+	function regenerate() {
+		void writeCode(newShareCode());
+	}
+
+	function setSharing(on: boolean) {
+		void writeCode(on ? newShareCode() : '');
 	}
 
 	async function copyCode() {
@@ -403,42 +417,64 @@
 			<section
 				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
 			>
-				<div class="flex items-center justify-between">
-					<div class="flex items-center gap-2 text-black/50 dark:text-white/60">
+				<div class="flex items-center gap-3">
+					<div class="flex min-w-0 flex-1 items-center gap-2 text-black/50 dark:text-white/60">
 						<Icon name="key" size={18} class="text-icon-muted" />
-						<h2 class="text-[13px] font-medium">{strings.profile.shareCode}</h2>
+						<h2 class="text-[13px] font-medium">{strings.profile.sharing}</h2>
 					</div>
 					<Saved state={codeState} />
-				</div>
-
-				<p class="mt-4 text-[24px] font-semibold mt-code text-black dark:text-white select-all mt-select">
-					{formatShareCode(active.share_code)}
-				</p>
-				<p class="mt-1 text-[12px] mt-muted">
-					{strings.profile.shareCodeHint}
-				</p>
-
-				<div class="mt-4 flex gap-2">
 					<button
-						class="flex-1 h-10 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-medium text-black dark:text-white flex items-center justify-center gap-1.5"
-						onclick={copyCode}
+						type="button"
+						role="switch"
+						aria-checked={sharing}
+						aria-label={strings.profile.sharing}
+						class="relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none disabled:opacity-60 {sharing
+							? 'bg-accent-fill'
+							: 'bg-black/15 dark:bg-white/20'}"
+						onclick={() => setSharing(!sharing)}
+						disabled={codeBusy}
 					>
-						<Icon name="copy" size={16} />
-						{copied ? strings.profile.copied : strings.profile.copy}
-					</button>
-					<button
-						class="flex-1 h-10 rounded-xl bg-accent-fill text-white text-[14px] font-medium flex items-center justify-center gap-1.5 disabled:opacity-60"
-						onclick={regenerate}
-						disabled={codeState === 'saving'}
-					>
-						<Icon name="refresh" size={16} />
-						{strings.profile.newCode}
+						<span
+							class="absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)] transition-transform duration-200 motion-reduce:transition-none {sharing
+								? 'translate-x-[20px]'
+								: 'translate-x-0'}"
+						></span>
 					</button>
 				</div>
 
-				<p class="mt-3 text-[11px] mt-muted">
-					{strings.profile.newCodeHint}
-				</p>
+				{#if sharing}
+					<p class="mt-3 text-[12px] mt-muted">{strings.profile.sharingOffHint}</p>
+					<p class="mt-4 text-[24px] font-semibold mt-code text-black dark:text-white select-all mt-select">
+						{formatShareCode(active.share_code)}
+					</p>
+					<p class="mt-1 text-[12px] mt-muted">
+						{strings.profile.shareCodeHint}
+					</p>
+
+					<div class="mt-4 flex gap-2">
+						<button
+							class="flex-1 h-10 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-medium text-black dark:text-white flex items-center justify-center gap-1.5"
+							onclick={copyCode}
+						>
+							<Icon name="copy" size={16} />
+							{copied ? strings.profile.copied : strings.profile.copy}
+						</button>
+						<button
+							class="flex-1 h-10 rounded-xl bg-accent-fill text-white text-[14px] font-medium flex items-center justify-center gap-1.5 disabled:opacity-60"
+							onclick={regenerate}
+							disabled={codeBusy}
+						>
+							<Icon name="refresh" size={16} />
+							{strings.profile.newCode}
+						</button>
+					</div>
+
+					<p class="mt-3 text-[11px] mt-muted">
+						{strings.profile.newCodeHint}
+					</p>
+				{:else}
+					<p class="mt-3 text-[13px] mt-muted">{strings.profile.sharingOff}</p>
+				{/if}
 			</section>
 
 			<section
