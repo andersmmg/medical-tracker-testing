@@ -268,11 +268,23 @@
 		go(target);
 	}
 
-	/** A form or a sheet in the way holds the update reload until it closes. */
+	/**
+	 * A form, a sheet, search or a field in use holds the update reload until it
+	 * closes. A press during one waits; it never reloads under the person.
+	 */
 	function reloadBlocked() {
-		if (addOpen || switcherOpen || ui.joinOpen || ui.editProfileId || ui.nav?.hideTabs) return true;
-		return !!document.querySelector('[role="dialog"][aria-modal="true"]');
+		if (addOpen || switcherOpen || ui.joinOpen || ui.editProfileId || ui.nav?.hideTabs || searchOpen)
+			return true;
+		if (document.querySelector('[role="dialog"][aria-modal="true"]')) return true;
+		const active = document.activeElement as HTMLElement | null;
+		const tag = active?.tagName;
+		return !!active && (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable);
 	}
+
+	// The update store reloads the screen shown, not the last URL it heard of.
+	$effect(() => {
+		update.screenHref = $page.url.href;
+	});
 
 	async function applyUpdate() {
 		await update.apply(reloadBlocked);

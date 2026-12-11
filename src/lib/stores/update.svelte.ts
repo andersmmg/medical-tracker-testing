@@ -5,13 +5,35 @@ import { APP_VERSION, BUILD_COMMIT } from '$lib/version.ts';
 export type CheckResult = 'idle' | 'checking' | 'current' | 'found' | 'offline' | 'error';
 
 const CHECK_EVERY = 30 * 60 * 1000;
+/** The build whose update the person pressed Apply for, before the reload. */
+const APPLIED_KEY = 'mtAppliedVersion';
 
 type BuildInfo = { version?: string; commit?: string; builtAt?: string };
+
+function appliedVersion(): string | null {
+	try {
+		return sessionStorage.getItem(APPLIED_KEY);
+	} catch {
+		return null;
+	}
+}
+
+function rememberApplied(version: string | null) {
+	if (!version) return;
+	try {
+		sessionStorage.setItem(APPLIED_KEY, version);
+	} catch {
+		// No storage: the reload still happens, it just cannot be recognised.
+	}
+}
 
 /**
  * One small check, never blocking the first paint. It reads /version.json with
  * no-store and asks the browser to look for a new worker. A phone with no
  * network keeps the version it has.
+ *
+ * Every background step is passive. A waiting worker only raises the toast;
+ * only the person's press of Update sends SKIP_WAITING and reloads.
  */
 class UpdateService {
 	latest = $state<string | null>(null);
@@ -22,22 +44,38 @@ class UpdateService {
 	applying = $state(false);
 	/** The user asked to update while a form or sheet was open. */
 	pending = $state(false);
+	/** The route the app shows now. The shell keeps this current. */
+	screenHref: string | null = null;
 
 	registration: ServiceWorkerRegistration | null = null;
 	private started = false;
 	private timer: ReturnType<typeof setInterval> | undefined;
+	/** The version the person dismissed, so the toast returns only for another. */
+	private dismissedFor: string | null = null;
+	/** One reload request per page, whatever asks for it. */
+	private reloading = false;
 
 	/** Call once, after mount. Registration and checks never block anything. */
 	start() {
 		if (!browser || this.started) return;
 		this.started = true;
+		const applied = appliedVersion();
+		// This page is the build the person just applied: no toast for it, and
+		// nothing to promote. Any worker that is waiting here is not his press.
+		if (applied && applied === APP_VERSION) {
+			this.result = 'current';
+			this.latest = APP_VERSION;
+			this.available = false;
+			this.dismissed = true;
+			this.dismissedFor = applied;
+		}
 		if ('serviceWorker' in navigator && import.meta.env.PROD) {
 			void navigator.serviceWorker
 				.register('/sw.js')
 				.then((registration) => {
 					this.registration = registration;
-					// A worker already waiting means a build is ready to apply.
-					if (registration.waiting) this.promote(registration, 'found');
+					// A waiting worker means a build is ready, not that the app
+					// should reload. The toast says so; the press applies it.
 				})
 				.catch(() => undefined);
 		}
@@ -70,7 +108,9 @@ class UpdateService {
 			if (newer) {
 				this.result = 'found';
 				this.available = true;
-				this.dismissed = false;
+				// The toast comes back only for another version, never for the one
+				// the person already dismissed.
+				this.dismissed = this.dismissedFor === info.version;
 			} else {
 				this.result = 'current';
 			}
@@ -96,9 +136,10 @@ class UpdateService {
 
 	dismiss() {
 		this.dismissed = true;
+		this.dismissedFor = this.latest;
 	}
 
-	/** The toast's Update button. Holds the reload while a form or sheet is open. */
+	/** The Update button. Holds the reload while a form, sheet or field is in the way. */
 	async apply(isBlocked: () => boolean) {
 		if (this.applying) return;
 		if (isBlocked()) {
@@ -125,6 +166,7 @@ class UpdateService {
 				// No worker to promote. Reload only if this build is what the network serves.
 				const fresh = await this.remoteBuild();
 				if (fresh && (fresh.version !== APP_VERSION || fresh.commit !== BUILD_COMMIT)) {
+					this.latest = fresh.version ?? this.latest;
 					this.reload();
 				} else {
 					this.applying = false;
@@ -161,24 +203,27 @@ class UpdateService {
 		});
 	}
 
-	private promote(registration: ServiceWorkerRegistration, result?: CheckResult) {
+	/** Only the person's press reaches here. It applies one build, once. */
+	private promote(registration: ServiceWorkerRegistration) {
 		const worker = registration.waiting;
 		if (!worker) {
 			this.applying = false;
 			return;
 		}
-		if (result) this.result = result;
-		let reloaded = false;
+		if (this.reloading) return;
+		rememberApplied(this.latest);
 		const reload = () => {
-			if (reloaded) return;
-			reloaded = true;
+			// A control change after the wait below is not this press: never reload.
+			navigator.serviceWorker.removeEventListener('controllerchange', reload);
+			if (this.reloading) return;
 			this.reload();
 		};
-		navigator.serviceWorker.addEventListener('controllerchange', reload, { once: true });
+		navigator.serviceWorker.addEventListener('controllerchange', reload);
 		worker.postMessage({ type: 'SKIP_WAITING' });
 		// A worker that never takes over must not leave the app stuck or spinning.
 		setTimeout(() => {
-			if (reloaded) return;
+			navigator.serviceWorker.removeEventListener('controllerchange', reload);
+			if (this.reloading) return;
 			this.applying = false;
 			this.result = 'error';
 		}, 8000);
@@ -194,8 +239,25 @@ class UpdateService {
 		}
 	}
 
+	/**
+	 * Reopen the screen the person is looking at. The address bar is put right
+	 * first when it and the screen disagree, so the reload never lands on Home.
+	 */
 	private reload() {
-		// The URL stays the same, so the same route opens again.
+		if (this.reloading) return;
+		this.reloading = true;
+		const shown = this.screenHref;
+		if (shown) {
+			try {
+				const next = new URL(shown);
+				const at = new URL(location.href);
+				if (next.pathname + next.search + next.hash !== at.pathname + at.search + at.hash) {
+					history.replaceState(history.state, '', next.pathname + next.search + next.hash);
+				}
+			} catch {
+				// A bad URL keeps the address bar as it is.
+			}
+		}
 		location.reload();
 	}
 }

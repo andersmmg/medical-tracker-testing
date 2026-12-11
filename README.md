@@ -186,10 +186,13 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
 - **PWA**: manifest, maskable icons, service worker, full-screen standalone display. Light and dark
   follow the device.
 - **Updates**: the app checks for a new build when it opens, when it comes back to the foreground
-  and every 30 minutes. A new build shows a **New version ready** bar with Update and dismiss. Update
-  hands the worker over, deletes the old cache, reloads once on the same route, and waits while a
-  form or a sheet is open. Settings has **Check for updates** (this device, latest found, the result)
-  and **Reload app**. No network means no update and no error loop.
+  and every 30 minutes. Every check is passive: a new build only shows a **New version ready** bar
+  with Update and dismiss, once per version. The app never reloads by itself. Only a press of
+  Update hands the worker over, deletes the old cache and reloads once, on the screen the person
+  was on. It waits while a form, a sheet, search or a field is open, then applies. The applied
+  version is kept, so the same build never reloads or toasts a second time. Settings has **Check
+  for updates** (this device, latest found, the result). No network means no update and no error
+  loop.
 
 ## Data model
 
@@ -269,9 +272,9 @@ CLI and is not edited by hand. Regenerate it with `npm run auth:generate`.
 - SvelteKit route handlers cannot upgrade WebSockets, so `/jazz` uses Jazz's HTTP stream fallback.
   Sync still works; it just does not use a WebSocket. Put a normal reverse proxy in front for TLS.
 - The service worker is built by `scripts/build-sw.mjs` after `vite build`. It carries the build id
-  and the full list of that build's files. A new worker waits; when the app is told to update it
-  takes over, deletes every cache from another build, claims the page and the app reloads once. A
-  worker therefore never serves a file from an older build.
+  and the full list of that build's files. A new worker waits; only the person's press of Update
+  tells it to take over. It then deletes every cache from another build, claims the page and the
+  app reloads once. A worker therefore never serves a file from an older build.
 - After one successful online load, a reload with no network still opens the shell and the last
   synced data. `/version.json` is never cached by the worker, so a check is either fresh or fails.
 - The layout preloads the code of every screen once the app is open, so creating a record offline
