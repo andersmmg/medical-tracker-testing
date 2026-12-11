@@ -262,23 +262,6 @@ select,
 	}
 }
 
-/* The shell marks the 220 ms a page is moving, and only on iOS, where the
-   header blurs. Dropping the blur there stops a full moving page from being
-   blurred again on every frame. The page needs no will-change: the shell paints
-   it one frame in its from-state, which makes the layer before the tween. */
-html.mt-moving .mt-navbar {
-	backdrop-filter: none;
-	-webkit-backdrop-filter: none;
-}
-
-html.k-ios.mt-moving .mt-navbar {
-	background-color: #f7f7f5;
-}
-
-html.k-ios.dark.mt-moving .mt-navbar {
-	background-color: #121413;
-}
-
 /* The system bars take the page colour, so no white strip shows in dark mode.
    Chrome reads color-scheme here and colors its gesture area to match. */
 html {
@@ -444,7 +427,8 @@ html.k-ios .mt-btn {
 }
 
 /* The header keeps its 56 px bar in Material. iOS gets Konsta's 44 px bar
-   with the blurred background and the safe area above it. */
+   with the safe area above it. Both use the page colour, so nothing shows
+   through the bar when a list scrolls under it. */
 .mt-navbar {
 	position: relative;
 	top: auto;
@@ -465,14 +449,10 @@ html.dark .mt-navbar {
 }
 
 html.k-ios .mt-navbar {
-	background-color: rgb(247 247 245 / 0.86);
 	border-bottom-color: rgb(0 0 0 / 0.14);
-	backdrop-filter: saturate(180%) blur(18px);
-	-webkit-backdrop-filter: saturate(180%) blur(18px);
 }
 
 html.k-ios.dark .mt-navbar {
-	background-color: rgb(18 20 19 / 0.86);
 	border-bottom-color: rgb(255 255 255 / 0.12);
 }
 
@@ -484,9 +464,10 @@ html.k-ios .mt-header-title {
 	font-size: 17px;
 }
 
-/* Konsta draws its own navbar background. Material uses the flat page colour,
-   so the painted layer would only add a second shade. */
-html.k-material .mt-navbar > .absolute {
+/* Konsta draws its own navbar background: a soft blur and a fading gradient.
+   The bar already uses the flat page colour, so these layers would only add a
+   second shade and blur the text under it. */
+.mt-navbar > .absolute {
 	display: none;
 }
 

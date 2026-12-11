@@ -305,28 +305,20 @@
 	 * Slide the arriving page in. The from-state is painted straight away, so the
 	 * page is laid out and on its own layer before the tween starts; the tween
 	 * then only moves and fades that layer. Starting both in one frame is what
-	 * made Android drop frames. The blur drop is for the iOS header only.
+	 * made Android drop frames.
 	 */
 	function slide(node: HTMLElement, dir: 'fwd' | 'back' | 'none') {
 		if (dir === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		node.style.opacity = '0.35';
 		node.style.transform = `translate3d(${dir === 'back' ? -12 : 12}px, 0, 0)`;
-		const blurred = document.documentElement.classList.contains('k-ios');
-		let timer = 0;
 		const frame = requestAnimationFrame(() => {
 			node.style.opacity = '';
 			node.style.transform = '';
 			node.classList.add(dir === 'back' ? 'mt-page-back' : 'mt-page-fwd');
-			if (blurred) {
-				document.documentElement.classList.add('mt-moving');
-				timer = window.setTimeout(() => document.documentElement.classList.remove('mt-moving'), 260);
-			}
 		});
 		return {
 			destroy() {
 				cancelAnimationFrame(frame);
-				clearTimeout(timer);
-				document.documentElement.classList.remove('mt-moving');
 			}
 		};
 	}
