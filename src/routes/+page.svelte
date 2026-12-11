@@ -5,7 +5,7 @@
 	import MedLook from '$lib/components/MedLook.svelte';
 	import QuietMark from '$lib/components/QuietMark.svelte';
 	import Row from '$lib/components/Row.svelte';
-	import { formatDate, formatTime, relativeDays } from '$lib/dates.ts';
+	import { formatDate, formatTime, isVisitPassed, relativeDays } from '$lib/dates.ts';
 	import { currentSeverity, isOpen, isQuiet, lastActivity, severityWord } from '$lib/concerns.ts';
 	import { hasLook } from '$lib/med-look.ts';
 	import { viewStatus } from '$lib/medications.ts';
@@ -15,6 +15,8 @@
 	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { strings } from '$lib/strings.ts';
+	import type { Appointment } from '$lib/jazz.generated.ts';
+	import { clock } from '$lib/stores/clock.svelte.ts';
 
 	// Visits may also come from picked profiles, on the primary profile only.
 	const appointments = $derived(
@@ -33,14 +35,27 @@
 
 	const upcoming = $derived(
 		appointments
-			.filter((visit) => visit.status === 'upcoming')
+			.filter((visit) => visit.status === 'upcoming' && !isVisitPassed(visit.starts_at, clock.now))
 			.slice()
 			.sort((a, b) => a.starts_at.getTime() - b.starts_at.getTime())
 	);
 	const next = $derived(upcoming[0] ?? null);
-	const nextDoctor = $derived(
-		next ? (visitDoctors.find((row) => row.id === next.doctor_id)?.name ?? '') : ''
+	// Still marked upcoming but already started. They sit under the next visit,
+	// newest first, so the one most likely to need a note comes first.
+	const passed = $derived(
+		appointments
+			.filter((visit) => visit.status === 'upcoming' && isVisitPassed(visit.starts_at, clock.now))
+			.slice()
+			.sort((a, b) => b.starts_at.getTime() - a.starts_at.getTime())
 	);
+	const sectionTitle = $derived(
+		next || passed.length === 0 ? strings.home.sectionNextVisit : strings.home.passedHeading
+	);
+	/** The doctor a visit names, including one from a picked profile. */
+	function visitDoctor(visit: Appointment): string {
+		return visitDoctors.find((row) => row.id === visit.doctor_id)?.name ?? '';
+	}
+	const nextDoctor = $derived(next ? visitDoctor(next) : '');
 	/** The profile a visit comes from, when it is not the active one. */
 	const nextFrom = $derived(
 		next && next.profile_id !== appState.activeProfileId
@@ -129,6 +144,35 @@
 	];
 </script>
 
+{#snippet passedRow(visit: Appointment)}
+	<button
+		type="button"
+		onclick={() => openNext(visit)}
+		class="flex min-h-11 w-full items-center gap-3 px-3.5 py-2.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+	>
+		<span class="min-w-0 flex-1">
+			<span class="flex min-w-0 items-center gap-2">
+				<span class="truncate text-[14px] font-medium text-black dark:text-white">
+					{visitDoctor(visit) || visit.reason || strings.visits.title}
+				</span>
+				<span
+					class="shrink-0 whitespace-nowrap rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent dark:bg-accent/[0.14]"
+				>
+					{strings.common.needsUpdate}
+				</span>
+			</span>
+			<span class="mt-0.5 block truncate text-[12px] mt-muted">
+				{[formatDate(visit.starts_at), formatTime(visit.starts_at), visitDoctor(visit) ? visit.reason : '']
+					.filter(Boolean)
+					.join(' · ')}
+			</span>
+		</span>
+		<span class="shrink-0 text-icon-disabled" aria-hidden="true">
+			<Icon name="chevron-right" size={15} />
+		</span>
+	</button>
+{/snippet}
+
 <div class="space-y-3 px-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
 	{#if startHere}
 		<div class="lg:col-span-2">
@@ -164,7 +208,7 @@
 
 	<div>
 	<div class="flex items-center justify-between px-1 pb-2">
-		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionNextVisit}</p>
+		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{sectionTitle}</p>
 		<button type="button" onclick={() => goto('/visits')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
 	</div>
 	{#if !ready}
@@ -175,11 +219,11 @@
 			<div class="mt-skel mt-2 h-3 w-24"></div>
 		</Card>
 	{:else if next}
-		<Card class="p-3.5">
+		<Card class="p-0">
 			<button
 				type="button"
 				onclick={() => openNext(next)}
-				class="-m-3.5 flex w-[calc(100%+1.75rem)] items-center gap-3 p-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+				class="flex w-full items-center gap-3 p-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 			>
 				<span class="min-w-0 flex-1">
 					<span class="flex items-center gap-3">
@@ -217,6 +261,23 @@
 					<Icon name="chevron-right" size={17} />
 				</span>
 			</button>
+			{#if passed.length > 0}
+				<div
+					class="divide-y divide-black/[0.05] border-t border-black/[0.05] dark:divide-white/[0.07] dark:border-white/[0.07]"
+				>
+					{#each passed as visit (visit.id)}
+						{@render passedRow(visit)}
+					{/each}
+				</div>
+			{/if}
+		</Card>
+	{:else if passed.length > 0}
+		<Card class="p-0">
+			<div class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				{#each passed as visit (visit.id)}
+					{@render passedRow(visit)}
+				{/each}
+			</div>
 		</Card>
 	{:else}
 		<Card class="min-h-[148px] p-3.5">

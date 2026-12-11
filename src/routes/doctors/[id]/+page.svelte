@@ -23,12 +23,14 @@
 	import {
 		formatDate,
 		formatDateTime,
+		isVisitPassed,
 		relativeDays,
 		VISIT_STATUS_LABELS
 	} from '$lib/dates.ts';
 	import { newestFirst } from '$lib/history.ts';
 	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
+	import { clock } from '$lib/stores/clock.svelte.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -70,7 +72,7 @@
 	const visits = $derived(appointments.filter((v) => v.doctor_id === id));
 	const upcoming = $derived(
 		visits
-			.filter((v) => v.status === 'upcoming')
+			.filter((v) => v.status === 'upcoming' && !isVisitPassed(v.starts_at, clock.now))
 			.sort((a, b) => a.starts_at.getTime() - b.starts_at.getTime())
 	);
 	const past = $derived(

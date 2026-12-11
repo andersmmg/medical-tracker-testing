@@ -4,13 +4,14 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
 	import { byName, CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
-	import { formatTime, relativeDays, VISIT_STATUS_LABELS } from '$lib/dates.ts';
+	import { formatTime, isVisitPassed, relativeDays, VISIT_STATUS_LABELS } from '$lib/dates.ts';
 	import { newestFirst } from '$lib/history.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
+	import { clock } from '$lib/stores/clock.svelte.ts';
 	import type { Appointment } from '$lib/jazz.generated.ts';
 
 	let doctorFilter = $state<string | null>(null);
@@ -172,9 +173,17 @@
 							</span>
 							<span class="text-right shrink-0">
 								<span class="block text-[12px] mt-muted">{formatTime(visit.starts_at)}</span>
-								<span class="block text-[11px] text-accent">
-									{relativeDays(visit.starts_at)}
-								</span>
+								{#if isVisitPassed(visit.starts_at, clock.now)}
+									<span
+										class="mt-1 inline-block whitespace-nowrap rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent dark:bg-accent/[0.14]"
+									>
+										{strings.common.needsUpdate}
+									</span>
+								{:else}
+									<span class="block text-[11px] text-accent">
+										{relativeDays(visit.starts_at)}
+									</span>
+								{/if}
 							</span>
 						</button>
 					{/each}

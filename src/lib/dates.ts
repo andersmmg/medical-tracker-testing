@@ -86,6 +86,18 @@ export function formatDateTime(date: Date): string {
 	return `${formatDate(date)} · ${formatTime(date)}`;
 }
 
+/**
+ * True once a visit has started. A visit at local midnight has no time of day,
+ * so it counts as passed only when the next day starts.
+ */
+export function isVisitPassed(startsAt: Date, now = new Date()): boolean {
+	const noTime = startsAt.getHours() === 0 && startsAt.getMinutes() === 0;
+	const end = noTime
+		? new Date(startsAt.getFullYear(), startsAt.getMonth(), startsAt.getDate() + 1)
+		: startsAt;
+	return now.getTime() >= end.getTime();
+}
+
 /** Whole calendar days from today to the given date. Negative means past. */
 export function daysFromToday(date: Date): number {
 	const today = new Date();
