@@ -117,21 +117,12 @@
 			edgeTouchAt = 0;
 		};
 
-		// A tap or a key press is the only moment the browser keeps a history
-		// entry for the system back, so the guard is filled here too. The system
-		// back itself cannot fill it: Chrome skips an entry added on a pop.
-		const rearm = () => armGuard();
-
 		window.addEventListener('popstate', onPop);
-		window.addEventListener('pointerdown', rearm, { passive: true });
-		window.addEventListener('keydown', rearm);
 		document.addEventListener('contextmenu', onMenu);
 		window.addEventListener('touchstart', onTouchStart, { passive: true });
 		window.addEventListener('click', onTap, true);
 		return () => {
 			window.removeEventListener('popstate', onPop);
-			window.removeEventListener('pointerdown', rearm);
-			window.removeEventListener('keydown', rearm);
 			document.removeEventListener('contextmenu', onMenu);
 			window.removeEventListener('touchstart', onTouchStart);
 			window.removeEventListener('click', onTap, true);
@@ -175,6 +166,33 @@
 		setTimeout(() => {
 			if (history.state?.mtSheet && location.href === href) history.back();
 		}, 250);
+	});
+
+	// A close request is what Android sends first for a back press. On Home the
+	// watcher takes it, so the app stays open and no history entry is spent.
+	// A sheet, the search field or the unsaved question owns the press while it
+	// is open, so the watcher goes and comes back with the screen.
+	type Guard = {
+		destroy: () => void;
+		addEventListener: (type: string, run: (event: Event) => void) => void;
+	};
+	let guardGen = $state(0);
+
+	$effect(() => {
+		guardGen;
+		if (path !== HOME_TAB.href || panelOpen || searchOpen || unsaved.ask) return;
+		const Ctor = (globalThis as unknown as { CloseWatcher?: new () => Guard }).CloseWatcher;
+		if (typeof Ctor !== 'function') return;
+		let watcher: Guard;
+		try {
+			watcher = new Ctor();
+		} catch {
+			return;
+		}
+		watcher.addEventListener('cancel', (event) => event.preventDefault());
+		// A request with no tap behind it goes through; stay ready for the next.
+		watcher.addEventListener('close', () => (guardGen += 1));
+		return () => watcher.destroy();
 	});
 
 	function openSearch() {
@@ -232,11 +250,9 @@
 
 	/** The system back, on the screen the person is looking at now. */
 	function backOne() {
-		// Home keeps the app open, and says nothing about it.
-		if (path === HOME_TAB.href) {
-			armGuard();
-			return;
-		}
+		// Home keeps the app open, and says nothing about it. The close watcher
+		// above takes this press before it reaches the history.
+		if (path === HOME_TAB.href) return;
 
 		// Another bar tab goes Home.
 		const target = previous(path) ?? (isRoot(path) ? HOME_TAB.href : nav?.back);

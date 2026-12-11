@@ -1,14 +1,15 @@
 import { goto as kitGoto } from '$app/navigation';
 
 /**
- * The app decides where a back goes, not the browser's history. Each screen
- * holds one extra history entry with its own URL, so a back stops on that
- * entry. A screen change then replaces the entry below, so the history keeps
- * one entry and a back never lands on a screen the person has left.
+ * The app decides where a back goes, not the browser's history. A screen other
+ * than Home holds one extra history entry with its own URL, so a back stops on
+ * that entry. A screen change then replaces the entry below, so the history
+ * keeps one entry and a back never lands on a screen the person has left.
+ *
+ * Home holds nothing: the system back there is a close request, which
+ * `Shell.svelte` takes, so no history entry can run out.
  */
 const HOLD = 'mtHold';
-/** Home keeps two held entries, so one skipped pop still leaves the app open. */
-const HOME_HOLDS = 2;
 
 /** The four bar tabs. A back on one of them goes Home. */
 let roots: string[] = ['/'];
@@ -78,30 +79,22 @@ export function isGuard(): boolean {
 	return (history.state as Record<string, unknown> | null)?.[HOLD] === boot;
 }
 
-/** How many held entries the screen keeps. Home keeps a spare. */
-function holdsFor(path: string): number {
-	return path === screenOf(roots[0] ?? '/') ? HOME_HOLDS : 1;
-}
-
 /**
- * Put held entries above the screen now. The system back stops on one and the
- * app stays open. Each entry is a copy of the screen's own URL, so a back never
- * lands on an older page.
- *
- * Chrome marks an entry added without a user tap as skippable on the system
- * back, so the shell calls this again on every tap and key press. That is the
- * only moment the browser keeps the entry. A pop cannot add one: the browser
- * has already moved, so the entry it adds there is skipped on the next press.
+ * Put one held entry above the screen now, so a back stops on the screen and
+ * the app sends it where it goes. Home gets none: a back there is a close
+ * request, and a held entry is what the browser skips and then leaves.
+ * Each entry is a copy of the screen's own URL, so a back never lands on an
+ * older page.
  */
-export function armGuard(cap = holdsFor(screenOf(location.pathname))) {
+export function armGuard() {
+	// Home keeps the app open without the history; see the close watcher.
+	if (screenOf(location.pathname) === screenOf(roots[0] ?? '/')) return;
 	const state = (history.state ?? {}) as Record<string, unknown>;
 	// A hold of this load is on top already, so the screen has its step.
 	if (state[HOLD] === boot) return;
 	// A sheet, the search field or a form holds its own step; do not stack on it.
 	if (state.mtSheet === true || state.mtSearch === true || state.mtUnsaved === true) return;
-	for (let step = 0; step < cap; step += 1) {
-		history.pushState({ ...history.state, [HOLD]: boot, mtSheet: false }, '');
-	}
+	history.pushState({ ...history.state, [HOLD]: boot, mtSheet: false }, '');
 }
 
 /** A screen that took the held entry over keeps the guard clear. */
@@ -132,7 +125,7 @@ function popHold(): Promise<boolean> {
 
 /** Give every held entry back, so the next screen takes its place. */
 async function release() {
-	for (let step = 0; step < 8; step += 1) {
+	for (let step = 0; step < 4; step += 1) {
 		if (!isGuard()) return;
 		if (!(await popHold())) return;
 	}
