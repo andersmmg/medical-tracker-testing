@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/stores';
 	import { goto } from '$lib/nav.ts';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -14,7 +16,8 @@
 	import { clock } from '$lib/stores/clock.svelte.ts';
 	import type { Appointment } from '$lib/jazz.generated.ts';
 
-	let doctorFilter = $state<string | null>(null);
+	// A doctor's See all link opens with the filter set, so the list says why it is short.
+	let doctorFilter = $state<string | null>($page.url.searchParams.get('doctor'));
 
 	// On the primary profile only, and only with the switch on and picks made.
 	const all = $derived(
@@ -55,6 +58,32 @@
 	const chips = $derived(
 		doctorRows.filter((doctor) => all.some((visit) => visit.doctor_id === doctor.id)).sort(byName)
 	);
+
+	/** The filter and the URL stay together, so a reload keeps the choice. */
+	function setFilter(id: string | null) {
+		doctorFilter = id;
+		const search = id ? `?doctor=${encodeURIComponent(id)}` : '';
+		if ($page.url.search !== search) void replaceState(`/visits${search}`, {});
+	}
+
+	// A link for a doctor with no visits would leave no visible choice: clear it.
+	$effect(() => {
+		if (!ready) return;
+		if (doctorFilter && !chips.some((doctor) => doctor.id === doctorFilter)) setFilter(null);
+	});
+
+	let chipRow = $state<HTMLDivElement | null>(null);
+
+	// The chosen chip can sit off the row: centre it, so the filter is on show.
+	$effect(() => {
+		const id = doctorFilter;
+		if (!chipRow || !id) return;
+		const chip = chipRow.querySelector<HTMLElement>(`[data-doctor="${CSS.escape(id)}"]`);
+		if (!chip) return;
+		const row = chipRow.getBoundingClientRect();
+		const box = chip.getBoundingClientRect();
+		chipRow.scrollLeft += box.left - row.left - (chipRow.clientWidth - box.width) / 2;
+	});
 
 	function doctorName(id: string): string {
 		return doctorRows.find((doctor) => doctor.id === id)?.name ?? strings.visits.doctor;
@@ -142,23 +171,24 @@
 </div>
 
 {#if chips.length > 0}
-	<div class="chips flex gap-2 overflow-x-auto px-3 pb-3">
+	<div class="chips flex gap-2 overflow-x-auto px-3 pb-3" bind:this={chipRow}>
 		<button
 			class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
 			null
 				? 'bg-accent-fill text-white'
 				: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08]'}"
-			onclick={() => (doctorFilter = null)}
+			onclick={() => setFilter(null)}
 		>
 			{strings.visits.all}
 		</button>
 		{#each chips as doctor (doctor.id)}
 			<button
+				data-doctor={doctor.id}
 				class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
 				doctor.id
 					? 'bg-accent-fill text-white'
 					: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08]'}"
-				onclick={() => (doctorFilter = doctorFilter === doctor.id ? null : doctor.id)}
+				onclick={() => setFilter(doctorFilter === doctor.id ? null : doctor.id)}
 			>
 				{doctor.name}
 			</button>

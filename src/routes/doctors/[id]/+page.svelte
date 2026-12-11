@@ -268,9 +268,17 @@
 		{/if}
 
 		<div>
-			<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-				{strings.doctors.pastVisits}
-			</p>
+			<div class="flex items-center justify-between px-1 pb-2">
+				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.doctors.pastVisits}
+				</p>
+				{#if hiddenPast > 0}
+					<button
+						type="button"
+						onclick={() => goto(`/visits?doctor=${doctor.id}`, { keepBack: true })}
+						class="text-[13px] text-accent">{strings.home.seeAll}</button>
+				{/if}
+			</div>
 			{#if past.length === 0}
 				<p class="px-1 py-2 text-[13px] mt-muted">{strings.doctors.emptyNoPastVisits}</p>
 			{:else}

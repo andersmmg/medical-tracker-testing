@@ -135,10 +135,17 @@ async function release() {
 /**
  * A screen change. The entry under the held one is replaced, so the history
  * keeps one entry only. `replaceState` also replaces the step on the trail,
- * for a form that saves into the screen it came from.
+ * for a form that saves into the screen it came from. `keepBack` leaves the
+ * record the person came from behind a tab, so a back there returns to it.
  */
-export function goto(href: string, options: { replaceState?: boolean } = {}): Promise<void> {
-	remember(screenOf(href), options.replaceState === true);
+export function goto(
+	href: string,
+	options: { replaceState?: boolean; keepBack?: boolean } = {}
+): Promise<void> {
+	const screen = screenOf(href);
+	const from = trail[trail.length - 1];
+	if (options.keepBack && from && !roots.includes(from)) trail = [from, screen];
+	else remember(screen, options.replaceState === true);
 	const run = async () => {
 		await release();
 		await kitGoto(href, { replaceState: true });
