@@ -312,6 +312,9 @@
 							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">
 								{severityText(currentSeverity(concern, entriesFor(concern.id)))}
 							</span>
+							<span class="shrink-0 text-icon-disabled" aria-hidden="true">
+								<Icon name="chevron-right" size={17} />
+							</span>
 						</button>
 						{#if appState.canEdit}
 							<button
