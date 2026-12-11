@@ -8,6 +8,7 @@ import {
 	type Doctor,
 	type Medication,
 	type MedicationChange,
+	type Pharmacy,
 	type VisitItem
 } from '$lib/jazz.generated.ts';
 
@@ -29,6 +30,11 @@ export async function settle(
 export async function restoreDoctor(db: Db, row: Doctor): Promise<void> {
 	const { id, ...data } = row;
 	await settle(db.restore(app.doctors, id, data));
+}
+
+export async function restorePharmacy(db: Db, row: Pharmacy): Promise<void> {
+	const { id, ...data } = row;
+	await settle(db.restore(app.pharmacies, id, data));
 }
 
 export async function restoreMedication(db: Db, row: Medication): Promise<void> {

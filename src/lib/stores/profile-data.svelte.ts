@@ -9,6 +9,7 @@ import type {
 	Doctor,
 	Medication,
 	MedicationChange,
+	Pharmacy,
 	ProfileMember,
 	VisitConcern,
 	VisitItem
@@ -27,6 +28,7 @@ export type ProfileRows = {
 	doctors: Doctor[];
 	medicationChanges: MedicationChange[];
 	medications: Medication[];
+	pharmacies: Pharmacy[];
 	profileMembers: ProfileMember[];
 	visitConcerns: VisitConcern[];
 	visitItems: VisitItem[];
@@ -43,6 +45,7 @@ const TABLES: Table[] = [
 	'doctors',
 	'medicationChanges',
 	'medications',
+	'pharmacies',
 	'profileMembers',
 	'visitConcerns',
 	'visitItems'
@@ -59,6 +62,7 @@ const QUERIES: { [K in Table]: (id: string) => unknown } = {
 	doctors: (id) => app.doctors.where({ profile_id: id }),
 	medicationChanges: (id) => app.medicationChanges.where({ profile_id: id }),
 	medications: (id) => app.medications.where({ profile_id: id }),
+	pharmacies: (id) => app.pharmacies.where({ profile_id: id }),
 	profileMembers: (id) => app.profileMembers.where({ profile_id: id }),
 	visitConcerns: (id) => app.visitConcerns.where({ profile_id: id }),
 	visitItems: (id) => app.visitItems.where({ profile_id: id })
@@ -73,6 +77,7 @@ const EMPTY: ProfileRows = {
 	doctors: [],
 	medicationChanges: [],
 	medications: [],
+	pharmacies: [],
 	profileMembers: [],
 	visitConcerns: [],
 	visitItems: []
@@ -126,6 +131,10 @@ class ProfileData {
 
 	get medications(): Medication[] {
 		return this.#rows('medications');
+	}
+
+	get pharmacies(): Pharmacy[] {
+		return this.#rows('pharmacies');
 	}
 
 	get profileMembers(): ProfileMember[] {

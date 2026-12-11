@@ -493,6 +493,39 @@ const doctors = {
 	titleOne: 'Doctor'
 } as const;
 
+/** Pharmacies: the list, the pharmacy page, the form and the picker. */
+const pharmacies = {
+	addNew: 'Add a new pharmacy',
+	addressLabel: 'Address',
+	addressPlaceholder: 'Street, City',
+	count: (count: number) => `${count} ${count === 1 ? 'pharmacy' : 'pharmacies'}`,
+	deleteBody: 'Medications keep their own details.',
+	deleted: 'Pharmacy deleted',
+	deletePharmacy: 'Delete pharmacy',
+	deleteTitle: 'Delete this pharmacy?',
+	editTitle: 'Edit pharmacy',
+	emptyHint: 'Add the pharmacy you collect prescriptions from.',
+	emptyNoPharmacies: 'No pharmacies yet',
+	emptyNotFound: 'Pharmacy not found',
+	emptyNotFoundText: 'This pharmacy is not in this profile.',
+	errorName: 'Enter a name',
+	errorSave: 'Couldn\'t save. Try again.',
+	filledHere: 'Filled here',
+	formHint: 'Fill in what you can. Only the name is required.',
+	inUse: 'A medication still uses this pharmacy.',
+	manage: 'Manage pharmacies',
+	nameLabel: 'Name',
+	newPharmacy: 'New pharmacy',
+	noPharmacy: 'No pharmacy',
+	notesLabel: 'Notes',
+	notesPlaceholder: 'Open until 8 pm on weekdays.',
+	phoneLabel: 'Phone',
+	pick: 'Pick a pharmacy',
+	search: 'Search pharmacies',
+	title: 'Pharmacies',
+	titleOne: 'Pharmacy'
+} as const;
+
 /** Profile switcher, name and colour, share code, members, roles and joining. */
 const profile = {
 	accountFallback: 'your account',
@@ -787,6 +820,7 @@ export const strings = {
 	medications,
 	concerns,
 	doctors,
+	pharmacies,
 	profile,
 	settings,
 	reminders,

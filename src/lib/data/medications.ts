@@ -18,7 +18,9 @@ export type MedicationFields = {
 	start_date: Date | null;
 	end_date: Date | null;
 	prescriber_id: string;
+	/** Old free text, kept until a pharmacy is picked. */
 	pharmacy: string;
+	pharmacy_id: string;
 	refills_left: number | null;
 	status: MedicationStatus;
 	look_shape: string;
@@ -43,6 +45,7 @@ export function createMedication(db: Db, profileId: string, fields: MedicationFi
 		end_date: fields.end_date,
 		prescriber_id: clean(fields.prescriber_id),
 		pharmacy: clean(fields.pharmacy),
+		pharmacy_id: clean(fields.pharmacy_id),
 		refills_left: fields.refills_left,
 		status: fields.status,
 		look_shape: clean(fields.look_shape),
@@ -62,6 +65,7 @@ export function updateMedication(db: Db, id: string, fields: MedicationFields) {
 		end_date: fields.end_date,
 		prescriber_id: clean(fields.prescriber_id),
 		pharmacy: clean(fields.pharmacy),
+		pharmacy_id: clean(fields.pharmacy_id),
 		refills_left: fields.refills_left,
 		status: fields.status,
 		look_shape: clean(fields.look_shape),

@@ -13,6 +13,7 @@ export const DELETE_TIERS = {
 	member: 'major',
 	visit: 'major',
 	doctor: 'major',
+	pharmacy: 'major',
 	medication: 'major',
 	signOutAll: 'major',
 	concern: 'normal',

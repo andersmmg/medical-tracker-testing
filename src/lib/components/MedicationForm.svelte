@@ -2,6 +2,7 @@
 	import { goto } from '$lib/nav.ts';
 	import DoctorSheet from '$lib/components/DoctorSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
+	import PharmacySheet from '$lib/components/PharmacySheet.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import {
@@ -44,6 +45,7 @@
 		end_date: null,
 		prescriber_id: '',
 		pharmacy: '',
+		pharmacy_id: '',
 		refills_left: null,
 		status: 'active',
 		look_shape: '',
@@ -60,10 +62,14 @@
 	let dosageInput = $state<HTMLInputElement | null>(null);
 	let frequencyInput = $state<HTMLInputElement | null>(null);
 	let prescriberSheet = $state(false);
+	let pharmacySheet = $state(false);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
 	const chosenPrescriber = $derived(
 		profileData.doctors.find((doctor) => doctor.id === form.prescriber_id) ?? null
+	);
+	const chosenPharmacy = $derived(
+		profileData.pharmacies.find((pharmacy) => pharmacy.id === form.pharmacy_id) ?? null
 	);
 	// The row is in the store's cache already when the screen opens, so the form
 	// draws filled on its first frame. Only a row that has not answered waits.
@@ -106,6 +112,7 @@
 		form.frequency = medication.frequency;
 		form.prescriber_id = medication.prescriber_id ?? '';
 		form.pharmacy = medication.pharmacy ?? '';
+		form.pharmacy_id = medication.pharmacy_id ?? '';
 		form.refills_left = medication.refills_left;
 		form.status = medication.status;
 		form.look_shape = medication.look_shape ?? '';
@@ -410,11 +417,37 @@
 					<Icon name="chevron-down" size={18} class="shrink-0 text-icon-muted" />
 				</button>
 			</div>
-			<Field
-				label={strings.medications.pharmacyLabel}
-				bind:value={form.pharmacy}
-				placeholder={strings.medications.pharmacyPlaceholder}
-			/>
+			<div class="px-4 py-3">
+				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.medications.pharmacyLabel}
+				</span>
+				<div class="mt-1.5 flex items-center gap-1">
+					<button
+						type="button"
+						onclick={() => (pharmacySheet = true)}
+						class="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
+					>
+						<span
+							class="min-w-0 flex-1 truncate text-[16px] {chosenPharmacy
+								? 'text-black dark:text-white'
+								: 'text-black/40 dark:text-white/40'}"
+						>
+							{chosenPharmacy ? chosenPharmacy.name : strings.pharmacies.noPharmacy}
+						</span>
+						<Icon name="chevron-down" size={18} class="shrink-0 text-icon-muted" />
+					</button>
+					{#if chosenPharmacy}
+						<button
+							type="button"
+							class="flex h-11 w-11 shrink-0 items-center justify-center text-icon-muted"
+							aria-label={strings.a11y.clearField(strings.medications.pharmacyLabel)}
+							onclick={() => (form.pharmacy_id = '')}
+						>
+							<Icon name="close" size={16} />
+						</button>
+					{/if}
+				</div>
+			</div>
 			<Field
 				label={strings.medications.refillsLabel}
 				type="number"
@@ -462,6 +495,12 @@
 	noneLabel={strings.medications.noPrescriber}
 	onPick={(picked) => (form.prescriber_id = picked.id)}
 	onClear={() => (form.prescriber_id = '')}
+/>
+
+<PharmacySheet
+	bind:open={pharmacySheet}
+	selected={form.pharmacy_id ? [form.pharmacy_id] : []}
+	onPick={(picked) => (form.pharmacy_id = picked.id)}
 />
 
 <style>

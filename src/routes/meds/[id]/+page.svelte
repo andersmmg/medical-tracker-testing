@@ -48,6 +48,9 @@
 	let shownChanges = $state(STEP);
 	const visibleHistory = $derived(history.slice(0, shownChanges));
 	const hiddenChanges = $derived(history.length - visibleHistory.length);
+	const pharmacy = $derived(
+		profileData.pharmacies.find((row) => row.id === med?.pharmacy_id) ?? null
+	);
 	const prescriber = $derived(
 		profileData.doctors.find((doc) => doc.id === med?.prescriber_id) ?? null
 	);
@@ -229,7 +232,17 @@
 					{med.end_date ? formatDate(med.end_date) : strings.medications.notSet}
 				</span>
 			</div>
-			{#if med.pharmacy}
+			{#if pharmacy}
+				<button type="button" onclick={() => goto(`/pharmacies/${pharmacy.id}`)} class={ROW_CLASS}>
+					<span class="text-[14px] text-black/55 dark:text-white/60">
+						{strings.medications.pharmacyLabel}
+					</span>
+					<span class="min-w-0 flex-1 text-right text-[14px] font-medium text-black dark:text-white truncate">
+						{pharmacy.name}
+					</span>
+					<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
+				</button>
+			{:else if med.pharmacy}
 				<div class="flex items-center justify-between gap-3 px-3.5 py-3">
 					<span class="text-[14px] text-black/55 dark:text-white/60">
 						{strings.medications.pharmacyLabel}

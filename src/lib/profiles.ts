@@ -9,6 +9,7 @@ import {
 	type Doctor,
 	type Medication,
 	type MedicationChange,
+	type Pharmacy,
 	type Profile,
 	type ProfileMember,
 	type VisitConcern,
@@ -49,6 +50,9 @@ export async function deleteProfileRecords(db: Db, profileId: string): Promise<v
 	for (const row of await db.all(app.doctors.where({ profile_id: profileId }))) {
 		await db.delete(app.doctors, row.id).wait(global);
 	}
+	for (const row of await db.all(app.pharmacies.where({ profile_id: profileId }))) {
+		await db.delete(app.pharmacies, row.id).wait(global);
+	}
 	for (const row of await db.all(app.profileMembers.where({ profile_id: profileId }))) {
 		await db.delete(app.profileMembers, row.id).wait(global);
 	}
@@ -60,6 +64,7 @@ export type ProfileBackup = {
 	profile: Profile;
 	members: ProfileMember[];
 	doctors: Doctor[];
+	pharmacies: Pharmacy[];
 	categories: ConcernCategory[];
 	concerns: Concern[];
 	concernDoctors: ConcernDoctor[];
@@ -73,10 +78,11 @@ export type ProfileBackup = {
 
 export async function readProfileBackup(db: Db, profile: Profile): Promise<ProfileBackup> {
 	const id = profile.id;
-	const [members, doctors, categories, concerns, concernDoctors, concernEntries, medications, medicationChanges, appointments, visitItems, visitConcerns] =
+	const [members, doctors, pharmacies, categories, concerns, concernDoctors, concernEntries, medications, medicationChanges, appointments, visitItems, visitConcerns] =
 		await Promise.all([
 			db.all(app.profileMembers.where({ profile_id: id })),
 			db.all(app.doctors.where({ profile_id: id })),
+			db.all(app.pharmacies.where({ profile_id: id })),
 			db.all(app.concernCategories.where({ profile_id: id })),
 			db.all(app.concerns.where({ profile_id: id })),
 			db.all(app.concernDoctors.where({ profile_id: id })),
@@ -92,6 +98,7 @@ export async function readProfileBackup(db: Db, profile: Profile): Promise<Profi
 		profile: { ...profile },
 		members: copy(members),
 		doctors: copy(doctors),
+		pharmacies: copy(pharmacies),
 		categories: copy(categories),
 		concerns: copy(concerns),
 		concernDoctors: copy(concernDoctors),
@@ -118,6 +125,10 @@ export async function restoreProfileBackup(db: Db, backup: ProfileBackup): Promi
 	for (const row of backup.doctors) {
 		const { id: rowId, ...data } = row;
 		db.restore(app.doctors, rowId, data);
+	}
+	for (const row of backup.pharmacies) {
+		const { id: rowId, ...data } = row;
+		db.restore(app.pharmacies, rowId, data);
 	}
 	for (const row of backup.categories) {
 		const { id: rowId, ...data } = row;

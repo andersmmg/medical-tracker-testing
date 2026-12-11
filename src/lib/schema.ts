@@ -83,6 +83,22 @@ export const schema = s.defineSchema({
 		)
 		.compositeIndex(['profile_id', 'name']),
 
+	/** A pharmacy this profile fills prescriptions at. Simpler than a doctor. */
+	pharmacies: s
+		.table(
+			{
+				profile_id: s.uuid(),
+				name: s.string(),
+				phone: s.string().optional(),
+				address: s.string().optional(),
+				notes: s.string().optional()
+			},
+			{
+				profile: s.rel('profiles', 'profile_id')
+			}
+		)
+		.compositeIndex(['profile_id', 'name']),
+
 	/**
 	 * A prescription as written. This app records the prescription; it does not
 	 * schedule doses. Dosage and frequency are free text, exactly as written.
@@ -100,7 +116,9 @@ export const schema = s.defineSchema({
 				/** Date only, at local midnight. A past date means the course ended. */
 				end_date: s.timestamp().optional(),
 				prescriber_id: s.uuid().optional(),
+				/** Old free text. Kept until a pharmacy is picked, so nothing is lost. */
 				pharmacy: s.string().optional(),
+				pharmacy_id: s.uuid().optional(),
 				refills_left: s.int().optional(),
 				status: s.enum('active', 'paused', 'stopped'),
 				/** Why the medicine was stopped. Free text. */
@@ -349,6 +367,13 @@ export const permissions = definePermissions({
 		insert: (doctor) => canWriteChart(doctor.profile_id),
 		update: (doctor) => canWriteChart(doctor.profile_id),
 		delete: (doctor) => canWriteChart(doctor.profile_id)
+	},
+
+	pharmacies: {
+		read: (pharmacy) => allowedTo.read(pharmacy.profile),
+		insert: (pharmacy) => canWriteChart(pharmacy.profile_id),
+		update: (pharmacy) => canWriteChart(pharmacy.profile_id),
+		delete: (pharmacy) => canWriteChart(pharmacy.profile_id)
 	},
 
 	appointments: {
