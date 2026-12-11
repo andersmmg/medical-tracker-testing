@@ -1,9 +1,8 @@
 <script lang="ts">
 	import AppSheet from './AppSheet.svelte';
 	import DoctorForm from './DoctorForm.svelte';
-	import DoctorShareSheet from './DoctorShareSheet.svelte';
 	import Icon from './Icon.svelte';
-	import { shareDoctor, writableProfileIds } from '$lib/data/doctors.ts';
+	import { shareDoctor } from '$lib/data/doctors.ts';
 	import type { Doctor, Profile } from '$lib/jazz.generated.ts';
 	import { app } from '$lib/jazz.generated.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
@@ -51,10 +50,6 @@
 	/** The viewport as the sheet opened: the keyboard is measured from here. */
 	let openHeight = $state(0);
 
-	let shareOpen = $state(false);
-	let shareSource = $state<Doctor | null>(null);
-	let writable = $state<Set<string>>(new Set());
-
 	const local = $derived(
 		profileData.doctors
 			.filter((doctor) => !doctor.archived || selected.includes(doctor.id))
@@ -79,12 +74,6 @@
 	const nothingMatches = $derived(
 		!empty && term.length > 0 && localRows.length === 0 && sharedRows.length === 0
 	);
-	const shareProfiles = $derived(
-		appState.profiles.filter(
-			(profile) => profile.id !== appState.activeProfileId && writable.has(profile.id)
-		)
-	);
-
 	// The search field waits for a tap, so the sheet opens with the keyboard
 	// down. When the keyboard comes up the sheet takes the view above it, and
 	// when it goes the sheet returns to its partial height.
@@ -168,8 +157,6 @@
 		if (!open) {
 			view = 'list';
 			query = '';
-			shareOpen = false;
-			shareSource = null;
 		}
 	});
 
@@ -210,17 +197,6 @@
 		if (multi) onToggle?.(doctor);
 		else onPick?.(doctor);
 		close();
-	}
-
-	async function startShare(doctor: Doctor) {
-		shareSource = doctor;
-		shareOpen = true;
-		const account = appState.accountId;
-		if (!account) {
-			writable = new Set();
-			return;
-		}
-		writable = await writableProfileIds(db, account);
 	}
 </script>
 
@@ -304,40 +280,30 @@
 							class="divide-y divide-black/[0.05] overflow-hidden rounded-2xl bg-black/[0.035] dark:divide-white/[0.07] dark:bg-white/[0.06]"
 						>
 							{#each localRows as doctor (doctor.id)}
-								<div class="flex items-center">
-									<button
-										type="button"
-										onclick={() => choose(doctor)}
-										aria-pressed={selected.includes(doctor.id)}
-										class="flex min-h-12 min-w-0 flex-1 items-center gap-3 px-4 py-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
-									>
-										<span class="min-w-0 flex-1">
-											<span class="block truncate text-[15px] font-medium text-black dark:text-white">
-												{doctor.name}
-											</span>
-											{#if doctor.specialty || doctor.organisation}
-												<span class="block truncate text-[12px] mt-muted">
-													{[doctor.specialty, doctor.organisation]
-														.filter(Boolean)
-														.join(' · ')}
-												</span>
-											{/if}
+								<button
+									type="button"
+									onclick={() => choose(doctor)}
+									aria-pressed={selected.includes(doctor.id)}
+									class="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+								>
+									<span class="min-w-0 flex-1">
+										<span class="block truncate text-[15px] font-medium text-black dark:text-white">
+											{doctor.name}
 										</span>
-										{#if selected.includes(doctor.id)}
-											<span class="shrink-0 text-accent">
-												<Icon name="check" size={18} />
+										{#if doctor.specialty || doctor.organisation}
+											<span class="block truncate text-[12px] mt-muted">
+												{[doctor.specialty, doctor.organisation]
+													.filter(Boolean)
+													.join(' · ')}
 											</span>
 										{/if}
-									</button>
-									<button
-										type="button"
-										class="mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
-										aria-label={`${strings.doctors.share}: ${doctor.name}`}
-										onclick={() => startShare(doctor)}
-									>
-										<Icon name="users" size={17} />
-									</button>
-								</div>
+									</span>
+									{#if selected.includes(doctor.id)}
+										<span class="shrink-0 text-accent">
+											<Icon name="check" size={18} />
+										</span>
+									{/if}
+								</button>
 							{/each}
 						</div>
 					{/if}
@@ -410,12 +376,3 @@
 		{/if}
 	</div>
 </AppSheet>
-
-{#if shareSource}
-	<DoctorShareSheet
-		bind:open={shareOpen}
-		doctor={shareSource}
-		profiles={shareProfiles}
-		onDone={() => (shareOpen = false)}
-	/>
-{/if}

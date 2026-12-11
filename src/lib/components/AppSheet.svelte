@@ -51,8 +51,12 @@
 			return;
 		}
 		void sheetStack.close(panel, setShown).then(() => {
-			// A quick reopen keeps its content for the new slide.
-			if (!asked && !shown) onClosed?.();
+			// A quick reopen keeps its content for the new slide. Otherwise the
+			// panel is hidden once it is down, so a later page slide cannot show it.
+			if (!asked && !shown) {
+				placed = false;
+				onClosed?.();
+			}
 		});
 	});
 </script>
