@@ -24,6 +24,7 @@
 	import {
 		armGuard,
 		goto as open,
+		isGuard,
 		isQuietPop,
 		isRoot,
 		previous,
@@ -94,8 +95,8 @@
 				ui.closeEdit();
 				return;
 			}
-			// A sheet or a dialog spent its own entry: the screen below stays.
-			if (history.state?.mtHold === true) return;
+			// A held entry spent its own step: the screen below stays.
+			if (isGuard()) return;
 			backOne();
 		};
 
@@ -116,12 +117,21 @@
 			edgeTouchAt = 0;
 		};
 
+		// A tap or a key press is the only moment the browser keeps a history
+		// entry for the system back, so the guard is filled here too. The system
+		// back itself cannot fill it: Chrome skips an entry added on a pop.
+		const rearm = () => armGuard();
+
 		window.addEventListener('popstate', onPop);
+		window.addEventListener('pointerdown', rearm, { passive: true });
+		window.addEventListener('keydown', rearm);
 		document.addEventListener('contextmenu', onMenu);
 		window.addEventListener('touchstart', onTouchStart, { passive: true });
 		window.addEventListener('click', onTap, true);
 		return () => {
 			window.removeEventListener('popstate', onPop);
+			window.removeEventListener('pointerdown', rearm);
+			window.removeEventListener('keydown', rearm);
 			document.removeEventListener('contextmenu', onMenu);
 			window.removeEventListener('touchstart', onTouchStart);
 			window.removeEventListener('click', onTap, true);
