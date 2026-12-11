@@ -2,10 +2,12 @@
 	import { goto } from '$lib/nav.ts';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import MedLook from '$lib/components/MedLook.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import { addMedicationChange, type ChangeFields } from '$lib/data/medications.ts';
 	import { dateInputValue, dateOnly, formatDate } from '$lib/dates.ts';
 	import type { MedicationChangeKind } from '$lib/jazz.generated.ts';
+	import { hasLook } from '$lib/med-look.ts';
 	import { CHANGE_KINDS, CHANGE_KIND_LABELS } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
@@ -201,7 +203,8 @@
 					<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 						{strings.medications.medicationLabel}
 					</span>
-					<p class="mt-1 text-[16px] text-black dark:text-white">
+					<p class="mt-1 flex items-center gap-1.5 text-[16px] text-black dark:text-white">
+						{#if shownMed && hasLook(shownMed)}<MedLook shape={shownMed.look_shape} colour={shownMed.look_color} size={15} />{/if}
 						{shownMed?.name ?? strings.medications.medicationLabel}
 					</p>
 				</div>

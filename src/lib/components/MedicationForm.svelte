@@ -10,6 +10,8 @@
 	} from '$lib/data/medications.ts';
 	import { dateInputValue, dateOnly } from '$lib/dates.ts';
 	import type { Medication } from '$lib/jazz.generated.ts';
+	import { LOOK_COLOURS, LOOK_SHAPES } from '$lib/med-look.ts';
+	import MedLook from '$lib/components/MedLook.svelte';
 	import { MED_FORMS, MED_STATUSES } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
@@ -40,7 +42,9 @@
 		prescriber_id: '',
 		pharmacy: '',
 		refills_left: null,
-		status: 'active'
+		status: 'active',
+		look_shape: '',
+		look_color: ''
 	});
 	let start = $state('');
 	let end = $state('');
@@ -99,6 +103,8 @@
 		form.pharmacy = medication.pharmacy ?? '';
 		form.refills_left = medication.refills_left;
 		form.status = medication.status;
+		form.look_shape = medication.look_shape ?? '';
+		form.look_color = medication.look_color ?? '';
 		start = medication.start_date ? dateInputValue(medication.start_date) : '';
 		end = medication.end_date ? dateInputValue(medication.end_date) : '';
 		refills = medication.refills_left != null ? String(medication.refills_left) : '';
@@ -215,6 +221,19 @@
 	function onStatus(next: MedicationFields['status']) {
 		form.status = next;
 	}
+
+	function clearLook() {
+		form.look_shape = '';
+		form.look_color = '';
+	}
+
+	function switchClass(active: boolean): string {
+		return `flex h-11 items-center justify-center rounded-xl transition-colors ${
+			active
+				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
+				: 'text-black/55 dark:text-white/60'
+		}`;
+	}
 </script>
 
 {#if !ready}
@@ -224,6 +243,9 @@
 	<div class="mt-skel h-16 rounded-2xl"></div>
 </div>
 {:else}
+	{#snippet lookPreview()}
+		<MedLook shape={form.look_shape} colour={form.look_color} size={22} />
+	{/snippet}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit} use:startOnEdit={startEditing}>
 		<p class="px-1 text-[13px] mt-muted">{strings.medications.copyPrescription}</p>
 
@@ -235,6 +257,7 @@
 				invalid={invalid === 'name'}
 				placeholder={strings.medications.namePlaceholder}
 				required
+				trailing={form.look_shape ? lookPreview : undefined}
 			/>
 			<Field
 				label={strings.medications.strengthLabel}
@@ -256,6 +279,66 @@
 							onclick={() => (form.form = option.value)}
 						>
 							{option.label}
+						</button>
+					{/each}
+				</div>
+			</div>
+		</section>
+
+		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="flex items-center justify-between px-4 pt-3 pb-1">
+				<span class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.medications.look}
+				</span>
+				{#if form.look_shape || form.look_color}
+					<button
+						type="button"
+						class="-mr-2 h-11 px-2 text-[13px] font-medium text-accent"
+						onclick={clearLook}
+					>
+						{strings.medications.lookNone}
+					</button>
+				{/if}
+			</div>
+			<div class="px-4 pb-3">
+				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.medications.lookShape}
+				</span>
+				<div class="mt-2 grid grid-cols-5 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]">
+					{#each LOOK_SHAPES as option (option.value)}
+						<button
+							type="button"
+							class={switchClass(form.look_shape === option.value)}
+							aria-pressed={form.look_shape === option.value}
+							aria-label={option.label}
+							onclick={() => (form.look_shape = option.value)}
+						>
+							<MedLook shape={option.value} colour={form.look_color} size={22} />
+						</button>
+					{/each}
+				</div>
+			</div>
+			<div class="px-4 py-3">
+				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.medications.lookColour}
+				</span>
+				<div class="mt-2 grid grid-cols-6 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]">
+					{#each LOOK_COLOURS as option (option.value)}
+						<button
+							type="button"
+							class={switchClass(form.look_color === option.value)}
+							aria-pressed={form.look_color === option.value}
+							aria-label={option.label}
+							onclick={() => (form.look_color = option.value)}
+						>
+							<span
+								class="h-6 w-6 rounded-full border border-black/10 dark:hidden"
+								style="background-color: {option.light.fill}"
+							></span>
+							<span
+								class="hidden h-6 w-6 rounded-full border border-white/15 dark:block"
+								style="background-color: {option.dark.fill}"
+							></span>
 						</button>
 					{/each}
 				</div>

@@ -99,7 +99,11 @@ export const schema = s.defineSchema({
 				refills_left: s.int().optional(),
 				status: s.enum('active', 'paused', 'stopped'),
 				/** Why the medicine was stopped. Free text. */
-				stop_reason: s.string().optional()
+				stop_reason: s.string().optional(),
+				/** A preset shape from src/lib/med-look.ts, for the small drawing by the name. */
+				look_shape: s.string().optional(),
+				/** A preset colour name, so light and dark keep their own shade. */
+				look_color: s.string().optional()
 			},
 			{
 				profile: s.rel('profiles', 'profile_id'),

@@ -207,7 +207,8 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
 - `medications`: `profile_id` → profile, `name`, `strength`, `form` (`tablet` | `capsule` |
   `liquid` | `inhaler` | `patch` | `injection` | `other`), `dosage`, `frequency` (free text),
   `start_date`, `end_date`, `prescriber_id` → doctor (optional), `pharmacy`, `refills_left`,
-  `status` (`active` | `paused` | `stopped`), `stop_reason`.
+  `status` (`active` | `paused` | `stopped`), `stop_reason`, `look_shape` and `look_color`
+  (optional presets from `src/lib/med-look.ts`, for the small drawing by the name).
 - `medicationChanges`: `profile_id` → profile, `medication_id` → medication, `appointment_id` →
   visit (optional), `kind` (`started` | `stopped` | `dose_changed` | `refilled` | `discussed` |
   `side_effect`), `change_text`, `note`, `occurred_on` (date only, at local midnight) and

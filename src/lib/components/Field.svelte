@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { HTMLInputAttributes } from 'svelte/elements';
+	import type { Snippet } from 'svelte';
 	import { formatPhone } from '$lib/format/phone.ts';
 	import Icon from './Icon.svelte';
 	import { strings } from '$lib/strings.ts';
@@ -18,7 +19,8 @@
 		hint = '',
 		invalid = false,
 		phone = false,
-		element = $bindable(null)
+		element = $bindable(null),
+		trailing = undefined
 	}: {
 		label: string;
 		value?: string;
@@ -35,6 +37,8 @@
 		phone?: boolean;
 		/** A failed save puts a ring here and the form scrolls it into view. */
 		invalid?: boolean;
+		/** Shown at the end of the input row, such as a live preview. */
+		trailing?: Snippet;
 		element?: HTMLInputElement | HTMLTextAreaElement | null;
 	} = $props();
 
@@ -119,6 +123,9 @@
 				aria-invalid={invalid || undefined}
 				bind:this={element}
 			/>
+			{#if trailing}
+				{@render trailing()}
+			{/if}
 			{#if clearable && value}
 				<button
 					type="button"

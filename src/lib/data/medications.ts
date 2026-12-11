@@ -21,6 +21,8 @@ export type MedicationFields = {
 	pharmacy: string;
 	refills_left: number | null;
 	status: MedicationStatus;
+	look_shape: string;
+	look_color: string;
 };
 
 function clean(value: string): string | null {
@@ -42,7 +44,9 @@ export function createMedication(db: Db, profileId: string, fields: MedicationFi
 		prescriber_id: clean(fields.prescriber_id),
 		pharmacy: clean(fields.pharmacy),
 		refills_left: fields.refills_left,
-		status: fields.status
+		status: fields.status,
+		look_shape: clean(fields.look_shape),
+		look_color: clean(fields.look_color)
 	});
 	return write.value;
 }
@@ -59,7 +63,9 @@ export function updateMedication(db: Db, id: string, fields: MedicationFields) {
 		prescriber_id: clean(fields.prescriber_id),
 		pharmacy: clean(fields.pharmacy),
 		refills_left: fields.refills_left,
-		status: fields.status
+		status: fields.status,
+		look_shape: clean(fields.look_shape),
+		look_color: clean(fields.look_color)
 	});
 }
 

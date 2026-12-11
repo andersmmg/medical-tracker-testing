@@ -4,6 +4,7 @@
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import MedLook from '$lib/components/MedLook.svelte';
 	import QuietMark from '$lib/components/QuietMark.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
@@ -16,6 +17,7 @@
 		severityWord
 	} from '$lib/concerns.ts';
 	import { deleteDoctor, normaliseUrl, setDoctorArchived } from '$lib/data/doctors.ts';
+	import { hasLook } from '$lib/med-look.ts';
 	import { restoreDoctor } from '$lib/data/restore.ts';
 	import { offerUndo } from '$lib/deletes.ts';
 	import {
@@ -333,8 +335,9 @@
 					{#each prescribed as med (med.id)}
 						<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
-								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
-									{med.name}{med.strength ? ` ${med.strength}` : ''}
+								<span class="flex min-w-0 items-center gap-1.5 text-[14px] font-medium text-black dark:text-white">
+									{#if hasLook(med)}<MedLook shape={med.look_shape} colour={med.look_color} size={13} />{/if}
+									<span class="truncate">{med.name}{med.strength ? ` ${med.strength}` : ''}</span>
 								</span>
 								<span class="block text-[12px] mt-muted truncate">
 									{med.dosage} · {med.frequency}

@@ -2,7 +2,9 @@
 	import { goto } from '$lib/nav.ts';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import MedLook from '$lib/components/MedLook.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { hasLook } from '$lib/med-look.ts';
 	import { isCurrent, viewLabel, viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
@@ -62,8 +64,9 @@
 				{#each current as med (med.id)}
 					<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
-							<span class="block text-[15px] font-medium text-black dark:text-white truncate">
-								{strings.medications.nameWithStrength(med.name, med.strength)}
+							<span class="flex min-w-0 items-center gap-1.5 text-[15px] font-medium text-black dark:text-white">
+								{#if hasLook(med)}<MedLook shape={med.look_shape} colour={med.look_color} size={14} />{/if}
+								<span class="truncate">{strings.medications.nameWithStrength(med.name, med.strength)}</span>
 							</span>
 							<span class="block text-[13px] mt-muted truncate">
 								{strings.medications.doseLine(med.dosage, med.frequency)}

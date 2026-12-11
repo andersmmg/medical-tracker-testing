@@ -4,6 +4,7 @@
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import MedLook from '$lib/components/MedLook.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import {
@@ -16,6 +17,7 @@
 	import type { MedicationChange } from '$lib/jazz.generated.ts';
 	import { formatDate } from '$lib/dates.ts';
 	import { newestFirst } from '$lib/history.ts';
+	import { hasLook } from '$lib/med-look.ts';
 	import {
 		CHANGE_KIND_LABELS,
 		MED_FORM_LABELS,
@@ -160,8 +162,9 @@
 		<section class="{CARD_CLASS} p-4">
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">
-					<h1 class="text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white">
-						{med.name}
+					<h1 class="flex min-w-0 items-center gap-2 text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white">
+						{#if hasLook(med)}<MedLook shape={med.look_shape} colour={med.look_color} size={19} />{/if}
+						<span class="truncate">{med.name}</span>
 					</h1>
 					<p class="mt-0.5 text-[14px] mt-muted">
 						{strings.medications.strengthLine(med.strength, MED_FORM_LABELS[med.form])}

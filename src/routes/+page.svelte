@@ -2,10 +2,12 @@
 	import { goto } from '$lib/nav.ts';
 	import Card from '$lib/components/Card.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import MedLook from '$lib/components/MedLook.svelte';
 	import QuietMark from '$lib/components/QuietMark.svelte';
 	import Row from '$lib/components/Row.svelte';
 	import { formatDate, formatTime, relativeDays } from '$lib/dates.ts';
 	import { currentSeverity, isOpen, isQuiet, lastActivity, severityWord } from '$lib/concerns.ts';
+	import { hasLook } from '$lib/med-look.ts';
 	import { viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
@@ -251,8 +253,9 @@
 				{#each activeMeds as med (med.id)}
 					<Row onclick={() => goto(`/meds/${med.id}`)}>
 						<span class="min-w-0 flex-1">
-							<span class="block text-[14px] font-medium text-black dark:text-white truncate">
-								{med.name}{med.strength ? ` ${med.strength}` : ''}
+							<span class="flex min-w-0 items-center gap-1.5 text-[14px] font-medium text-black dark:text-white">
+								{#if hasLook(med)}<MedLook shape={med.look_shape} colour={med.look_color} size={13} />{/if}
+								<span class="truncate">{med.name}{med.strength ? ` ${med.strength}` : ''}</span>
 							</span>
 							<span class="block text-[12px] mt-muted truncate">
 								{med.dosage} · {med.frequency}

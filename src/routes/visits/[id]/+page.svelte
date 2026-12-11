@@ -4,10 +4,12 @@
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import MedLook from '$lib/components/MedLook.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
 	import { CARD_CLASS, ROW_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
 	import { isOpen } from '$lib/concerns.ts';
+	import { hasLook } from '$lib/med-look.ts';
 	import { deleteAppointment, setAppointmentStatus } from '$lib/data/appointments.ts';
 	import { restoreAppointment, restoreVisitItem } from '$lib/data/restore.ts';
 	import { offerUndo } from '$lib/deletes.ts';
@@ -423,6 +425,7 @@
 											onclick={() => toggleMedicationItem(med.id)}
 										>
 											{#if medicationIds.has(med.id)}<Icon name="check" size={14} />{/if}
+											{#if hasLook(med)}<MedLook shape={med.look_shape} colour={med.look_color} size={13} />{/if}
 											{med.name}{med.strength ? ` ${med.strength}` : ''}
 										</button>
 									{/each}

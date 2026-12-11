@@ -3,10 +3,12 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import Icon from './Icon.svelte';
+	import MedLook from './MedLook.svelte';
 	import Skeleton from './Skeleton.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { sheetStack } from '$lib/sheets.ts';
 	import AppSheet from './AppSheet.svelte';
+	import { hasLook } from '$lib/med-look.ts';
 	import { strings } from '$lib/strings.ts';
 
 	let {
@@ -227,8 +229,9 @@
 								}}
 								class="flex w-full min-h-14 items-center gap-2 px-4 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 							>
-								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
-									{med.name}{med.strength ? ` ${med.strength}` : ''}
+								<span class="flex min-w-0 flex-1 items-center gap-1.5 text-[15px] text-black dark:text-white">
+									{#if hasLook(med)}<MedLook shape={med.look_shape} colour={med.look_color} size={14} />{/if}
+									<span class="truncate">{med.name}{med.strength ? ` ${med.strength}` : ''}</span>
 								</span>
 								<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
 							</button>
