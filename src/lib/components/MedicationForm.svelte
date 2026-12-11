@@ -373,6 +373,7 @@
 				bind:element={frequencyInput}
 				invalid={invalid === 'frequency'}
 				placeholder={strings.medications.frequencyPlaceholder}
+				autocapitalize="off"
 				required
 			/>
 		</section>

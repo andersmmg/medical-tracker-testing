@@ -11,6 +11,7 @@
 		type = 'text',
 		placeholder = '',
 		autocomplete = 'off',
+		autocapitalize = undefined,
 		inputmode = undefined,
 		required = false,
 		multiline = false,
@@ -27,6 +28,8 @@
 		type?: string;
 		placeholder?: string;
 		autocomplete?: HTMLInputAttributes['autocomplete'];
+		/** Leave it unset to keep the keyboard's own choice. */
+		autocapitalize?: HTMLInputAttributes['autocapitalize'];
 		inputmode?: 'text' | 'tel' | 'email' | 'url' | 'numeric' | 'decimal' | 'search';
 		required?: boolean;
 		multiline?: boolean;
@@ -103,6 +106,7 @@
 			{rows}
 			{placeholder}
 			{required}
+			{autocapitalize}
 			{spellcheck}
 			aria-invalid={invalid || undefined}
 			bind:this={element}
@@ -118,6 +122,7 @@
 				oninput={phone ? onPhoneInput : onTextInput}
 				{placeholder}
 				{autocomplete}
+				{autocapitalize}
 				{inputmode}
 				{required}
 				aria-invalid={invalid || undefined}
