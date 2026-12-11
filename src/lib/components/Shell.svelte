@@ -28,8 +28,10 @@
 		isQuietPop,
 		isRoot,
 		previous,
+		rearmGuard,
 		seed,
-		setRoots
+		setRoots,
+		stepOut
 	} from '$lib/nav.ts';
 
 	let { children }: { children: Snippet } = $props();
@@ -139,7 +141,7 @@
 		if (scroller) scroller.scrollTop = 0;
 	});
 
-	// The bar tabs are the screens a back offers to leave from.
+	// The bar tabs are the screens a back goes Home from.
 	$effect(() => {
 		setRoots([HOME_TAB.href, ...settings.tabs]);
 	});
@@ -234,24 +236,28 @@
 	/** The system back, on the screen the person is looking at now. */
 	function backOne() {
 		const now = Date.now();
-		if (isRoot(path)) {
-			// The guard is given back on the first back; the tab is then the only
-			// entry left, so a second back lets the browser close the app.
+		if (path === HOME_TAB.href) {
+			// The second back in the window is the one that leaves the app.
 			if (now - exitAt < EXIT_MS) {
 				clearExit();
+				leaveApp();
 				return;
 			}
 			exitAt = now;
 			toast.show(strings.nav.exitApp, { hold: EXIT_MS });
+			// The held entry goes back at once, so a back after the window starts
+			// a new pair instead of leaving the app.
+			rearmGuard();
 			if (exitTimer) clearTimeout(exitTimer);
 			exitTimer = setTimeout(() => {
+				exitTimer = undefined;
 				exitAt = 0;
-				armGuard();
 			}, EXIT_MS);
 			return;
 		}
 
-		const target = previous(path) ?? nav?.back;
+		// Another tab goes Home; only Home offers the exit.
+		const target = previous(path) ?? (isRoot(path) ? HOME_TAB.href : nav?.back);
 		if (!target) {
 			armGuard();
 			return;
@@ -262,6 +268,14 @@
 		}
 		forcedBack = true;
 		go(target);
+	}
+
+	/** The one pop the browser keeps for itself, so the app closes. */
+	function leaveApp() {
+		void stepOut().then((left) => {
+			// No entry below: keep a guard, so the next back still stops here.
+			if (!left) armGuard();
+		});
 	}
 
 	/** A form or a sheet in the way holds the update reload until it closes. */
