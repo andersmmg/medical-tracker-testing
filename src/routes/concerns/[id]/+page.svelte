@@ -11,6 +11,7 @@
 		CONCERN_STATUSES,
 		currentSeverity,
 		entryDate,
+		entryMinutes,
 		isQuiet,
 		latestEntry,
 		severityWord
@@ -23,7 +24,7 @@
 	} from '$lib/data/concerns.ts';
 	import { restoreConcern, restoreConcernEntry } from '$lib/data/restore.ts';
 	import { offerUndo } from '$lib/deletes.ts';
-	import { formatDate, formatDateMaybe } from '$lib/dates.ts';
+	import { formatDate, formatDateMaybe, formatMinutes } from '$lib/dates.ts';
 	import { newestFirst } from '$lib/history.ts';
 	import type { ConcernEntry, ConcernStatus } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
@@ -52,7 +53,7 @@
 		entries
 			.filter((row) => row.concern_id === id)
 			.slice()
-			.sort(newestFirst((row) => row.occurred_on))
+			.sort(newestFirst<ConcernEntry>((row) => row.occurred_on, entryMinutes))
 	);
 	const severity = $derived(concern ? currentSeverity(concern, story) : 0);
 	// Worked out from the rows every time, so a new entry or a new status ends it.
@@ -133,6 +134,15 @@
 
 	function severityText(value: number): string {
 		return strings.concerns.severityText(value, severityWord(value));
+	}
+
+	/** The day, with the time of day next to it when there is one. */
+	function entryWhen(entry: ConcernEntry): string {
+		const minutes = entryMinutes(entry);
+		return strings.concerns.dayAndTime(
+			formatDateMaybe(entryDate(entry)),
+			minutes === null ? '' : formatMinutes(minutes)
+		);
 	}
 
 	function removeConcern() {
@@ -345,18 +355,16 @@
 							</div>
 							<div class="min-w-0 flex-1">
 								<div class="flex items-baseline justify-between gap-2">
-									<p class="text-[14px] font-medium text-black dark:text-white">
+									<p class="min-w-0 truncate text-[14px] font-medium text-black dark:text-white">
 										{severityWord(entry.severity) || strings.concerns.level(entry.severity)}
 									</p>
 									<span class="flex shrink-0 items-center gap-1">
-										<p class="text-[12px] mt-muted shrink-0">{formatDateMaybe(entryDate(entry))}</p>
+										<p class="text-[12px] mt-muted shrink-0 whitespace-nowrap">{entryWhen(entry)}</p>
 										{#if appState.canEdit}
 											<button
 												type="button"
 												class="-my-2.5 -mr-2 flex h-11 w-11 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
-												aria-label={strings.concerns.deleteEntryAria(
-													formatDateMaybe(entryDate(entry))
-												)}
+												aria-label={strings.concerns.deleteEntryAria(entryWhen(entry))}
 												onclick={() => requestRemoveEntry(entry)}
 											>
 												<Icon name="trash" size={16} />
@@ -448,7 +456,7 @@
 	<DeleteSheet
 		bind:open={entryOpen}
 		title={strings.concerns.deleteEntryTitle}
-		name={removingEntry ? formatDateMaybe(entryDate(removingEntry)) : ''}
+		name={removingEntry ? entryWhen(removingEntry) : ''}
 		confirmLabel={strings.nav.delete}
 		tier="concernEntry"
 		onConfirm={confirmRemoveEntry}

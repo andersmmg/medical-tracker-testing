@@ -24,6 +24,23 @@ export function dateInputValue(date: Date): string {
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Minutes after local midnight, from a local time. */
+export function minutesOf(date: Date): number {
+	return date.getHours() * 60 + date.getMinutes();
+}
+
+/** Minutes after local midnight from a time input, or null when it is empty. */
+export function minutesOfInput(value: string): number | null {
+	const [hour, minute] = value.split(':').map(Number);
+	if (!Number.isFinite(hour) || !Number.isFinite(minute)) return null;
+	return Math.min(1439, Math.max(0, Math.floor(hour) * 60 + Math.floor(minute)));
+}
+
+/** The phone's own time for minutes after local midnight. */
+export function formatMinutes(minutes: number): string {
+	return TIME_FORMAT.format(new Date(2000, 0, 1, Math.floor(minutes / 60) % 24, minutes % 60));
+}
+
 /** HH:mm in local time, for <input type="time">. */
 export function timeInputValue(date: Date): string {
 	const pad = (n: number) => String(n).padStart(2, '0');

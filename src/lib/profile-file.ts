@@ -275,6 +275,10 @@ function rowChecks(
 				concern_id: links(ids.concerns),
 				occurred_on: isDate,
 				no_date: (value) => typeof value === 'boolean',
+				occurred_time: (value) =>
+					value === undefined ||
+					value === null ||
+					(typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 1440),
 				severity: (value) => typeof value === 'number' && Number.isInteger(value),
 				note: isOptionalString,
 				tags: (value) => value === undefined || (Array.isArray(value) && value.every(isFilled))
@@ -523,6 +527,8 @@ export async function importProfileFile(
 				concern_id: concernId,
 				occurred_on: new Date(row.occurred_on),
 				no_date: row.no_date,
+				// Files from before 0.6.51 have no time; the row keeps the write time.
+				occurred_time: typeof row.occurred_time === 'number' ? row.occurred_time : null,
 				severity: row.severity,
 				note: row.note ?? null,
 				tags,

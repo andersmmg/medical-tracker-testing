@@ -7,7 +7,7 @@
 	import TagField from '$lib/components/TagField.svelte';
 	import { clampSeverity, currentSeverity } from '$lib/concerns.ts';
 	import { addConcernEntry } from '$lib/data/concerns.ts';
-	import { dateInputValue, dateOnly } from '$lib/dates.ts';
+	import { dateInputValue, dateOnly, minutesOfInput, timeInputValue } from '$lib/dates.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -17,7 +17,7 @@
 	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
-	/** One quick screen: severity, a line, the date. Save sits in the top bar. */
+	/** One quick screen: severity, a line, the date and the time. Save sits in the top bar. */
 	let { concernId }: { concernId: string } = $props();
 
 	const db = getDb();
@@ -38,12 +38,13 @@
 	let note = $state('');
 	let tags = $state<string[]>([]);
 	let date = $state(dateInputValue(new Date()));
+	let time = $state(timeInputValue(new Date()));
 	let ready = $state(false);
 	let error = $state<string | null>(null);
 	let saving = $state(false);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
-	const snapshot = () => JSON.stringify([severity, note, date, tags]);
+	const snapshot = () => JSON.stringify([severity, note, date, time, tags]);
 	let opening = $state<string | null>(null);
 	const dirty = $derived(opening !== null && snapshot() !== opening);
 
@@ -92,12 +93,15 @@
 	async function save() {
 		if (saving || !profileIdAtStart) return;
 		const day = dateOnly(date);
+		// The time belongs to a day: with the date cleared, it is left out.
+		const at = day ? minutesOfInput(time) : null;
 		error = null;
 		saving = true;
 		try {
 			addConcernEntry(db, profileIdAtStart, {
 				concern_id: concernId,
 				occurred_on: day,
+				occurred_time: at,
 				severity: clampSeverity(severity),
 				note,
 				tags
@@ -152,6 +156,7 @@
 				bind:value={date}
 				hint={strings.concerns.optional}
 			/>
+			<Field label={strings.concerns.entryTime} type="time" bind:value={time} />
 		</section>
 
 		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07]">

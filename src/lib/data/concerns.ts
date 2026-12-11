@@ -76,6 +76,8 @@ export function deleteConcernEntry(db: Db, id: string) {
 export type EntryFields = {
 	concern_id: string;
 	occurred_on: Date | null;
+	/** Minutes after local midnight, or null for none. */
+	occurred_time: number | null;
 	severity: number;
 	note: string;
 	tags: string[];
@@ -89,6 +91,7 @@ export function addConcernEntry(db: Db, profileId: string, fields: EntryFields):
 		// The column is required, so a cleared date keeps the write time and is marked.
 		occurred_on: fields.occurred_on ?? new Date(),
 		no_date: !fields.occurred_on,
+		occurred_time: fields.occurred_time ?? null,
 		severity: fields.severity,
 		note: clean(fields.note),
 		tags: cleanTags(fields.tags),

@@ -122,8 +122,9 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
 - **Concern detail**: the severity now, the story as a list of entries (newest first), the tagged
   doctors with links, and a big **Add entry** button that opens one short screen: pick a severity,
   type a line, save. The status changes with one tap.
-- **Concern entries** are appended, one row per event: date, severity, a short note and optional
-  tags such as "after walking" or "morning". No edits, no deletes, so the story stays true.
+- **Concern entries** are appended, one row per event: date and time of day, severity, a short
+  note and optional tags such as "after walking" or "morning". The time starts at now and can be
+  changed. No edits, no deletes, so the story stays true.
 - **Categories** (`/concerns/categories`): seeded per profile with pain, sleep, mood, stomach, skin
   and other. The owner adds, renames, recolours and reorders them. A category that still has
   concerns cannot be deleted, and the page says why.
@@ -215,11 +216,13 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
 - `concernDoctors`: `profile_id` → profile, `concern_id` → concern, `doctor_id` → doctor. One row
   per pair, so a concern can name several doctors.
 - `concernEntries`: `profile_id` → profile, `concern_id` → concern, `occurred_on` (date only, at
-  local midnight), `created_at` (the moment the row was written), `severity`, `note`. Rows are
+  local midnight), `occurred_time` (minutes after local midnight, set by the person; none on
+  older rows), `created_at` (the moment the row was written), `severity`, `note`. Rows are
   appended and never edited.
 
-A history list sorts newest first by `occurred_on`, then `created_at`, then the row id
-(`src/lib/history.ts`). Rows written before `created_at` existed have none, so they fall back to
+A history list sorts newest first by `occurred_on`, then the entry's own time of day, then
+`created_at`, then the row id (`src/lib/history.ts`). A concern entry with no own time shows the
+time it was written. Rows written before `created_at` existed have none, so they fall back to
 their id, which is made in order.
 - `visitItems`: `profile_id` → profile, `appointment_id` → visit, `kind` (`concern` |
   `medication`), `concern_id`, `medication_id`. One row per item, so two people adding at the same

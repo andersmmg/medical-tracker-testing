@@ -210,6 +210,11 @@ export const schema = s.defineSchema({
 				occurred_on: s.timestamp(),
 				/** True when the date was cleared before saving; see medicationChanges.no_date. */
 				no_date: s.boolean().default(false),
+				/**
+				 * Minutes after local midnight, set by the person. None on older rows,
+				 * and on a row whose date was cleared.
+				 */
+				occurred_time: s.int().optional(),
 				severity: s.int(),
 				note: s.string().optional(),
 				/** Short words for this one entry, such as "morning" or "after walking". */

@@ -1,5 +1,5 @@
 import type { Concern, ConcernEntry, ConcernStatus } from '$lib/jazz.generated.ts';
-import { daysFromToday } from '$lib/dates.ts';
+import { daysFromToday, minutesOf } from '$lib/dates.ts';
 import { strings } from '$lib/strings.ts';
 
 export const CONCERN_STATUS_LABELS: Record<ConcernStatus, string> = {
@@ -69,6 +69,17 @@ export function entryDate(
 	entry: Pick<ConcernEntry, 'occurred_on' | 'no_date'>
 ): Date | null {
 	return entry.no_date ? null : entry.occurred_on;
+}
+
+/**
+ * The time of day an entry shows, in minutes after midnight: its own time, or
+ * the local time it was written. Null when it has neither.
+ */
+export function entryMinutes(
+	entry: Pick<ConcernEntry, 'occurred_time' | 'created_at'>
+): number | null {
+	if (entry.occurred_time != null) return entry.occurred_time;
+	return entry.created_at ? minutesOf(entry.created_at) : null;
 }
 
 /** The severity to show now: the newest entry, else the value saved on the concern. */
