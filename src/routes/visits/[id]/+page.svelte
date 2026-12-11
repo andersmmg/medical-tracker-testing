@@ -23,6 +23,7 @@
 		formatDate,
 		formatDateLong,
 		formatTime,
+		isVisitPassed,
 		VISIT_KIND_LABELS,
 		VISIT_STATUS_LABELS
 	} from '$lib/dates.ts';
@@ -32,6 +33,7 @@
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
+	import { clock } from '$lib/stores/clock.svelte.ts';
 	import { CHANGE_KIND_LABELS, isCurrent } from '$lib/medications.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
@@ -51,6 +53,10 @@
 	const discussed = $derived(profileData.visitConcerns);
 
 	const visit = $derived(appointments.find((row) => row.id === id) ?? null);
+	// Started, but still marked upcoming: the status is now a job for the person.
+	const awaitingUpdate = $derived(
+		!!visit && visit.status === 'upcoming' && isVisitPassed(visit.starts_at, clock.now)
+	);
 	const doctor = $derived(doctors.find((row) => row.id === visit?.doctor_id) ?? null);
 	const visitChanges = $derived(
 		medChanges
@@ -278,9 +284,11 @@
 			<div class="flex items-start justify-between gap-3">
 				<div class="min-w-0">
 					<span
-						class="inline-flex items-center rounded-lg bg-black/[0.045] px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted dark:bg-white/[0.07]"
+						class="inline-flex items-center rounded-lg px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.09em] {awaitingUpdate
+							? 'bg-accent/10 text-accent dark:bg-accent/[0.14]'
+							: 'bg-black/[0.045] mt-muted dark:bg-white/[0.07]'}"
 					>
-						{VISIT_STATUS_LABELS[visit.status]}
+						{awaitingUpdate ? strings.visits.statusWaiting : VISIT_STATUS_LABELS[visit.status]}
 					</span>
 					<h1
 						class="mt-1 text-[22px] leading-tight font-semibold tracking-tight text-black dark:text-white"

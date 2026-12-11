@@ -29,7 +29,13 @@
 	);
 	const upcoming = $derived(
 		visible
-			.filter((visit) => visit.status === 'upcoming')
+			.filter((visit) => visit.status === 'upcoming' && !isVisitPassed(visit.starts_at, clock.now))
+			.sort((a, b) => a.starts_at.getTime() - b.starts_at.getTime())
+	);
+	// Still open, but the day has gone: its own group between Upcoming and Past.
+	const toUpdate = $derived(
+		visible
+			.filter((visit) => visit.status === 'upcoming' && isVisitPassed(visit.starts_at, clock.now))
 			.sort((a, b) => a.starts_at.getTime() - b.starts_at.getTime())
 	);
 	const past = $derived(
@@ -75,6 +81,48 @@
 		return new Intl.DateTimeFormat(undefined, { month: 'short' }).format(date);
 	}
 </script>
+
+{#snippet openRow(visit: Appointment)}
+		<button type="button" onclick={() => openVisit(visit)} class={ROW_CLASS}>
+			<span class="w-9 shrink-0 text-center">
+				<span class="block text-[10px] uppercase tracking-wide mt-muted">
+					{month(visit.starts_at)}
+				</span>
+				<span class="block text-[17px] leading-tight font-semibold text-black dark:text-white">
+					{visit.starts_at.getDate()}
+				</span>
+			</span>
+			<span class="min-w-0 flex-1">
+				<span class="block text-[15px] font-medium text-black dark:text-white truncate">
+					{doctorName(visit.doctor_id)}
+				</span>
+				{#if visit.reason}
+					<span class="block text-[13px] mt-muted truncate">{visit.reason}</span>
+				{/if}
+				{#if from(visit)}
+					{@const owner = from(visit)!}
+					<span class="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] px-2 py-0.5 align-middle">
+						<span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background-color: {owner.colour}"></span>
+						<span class="truncate text-[11px] font-medium text-black/60 dark:text-white/65">{owner.name}</span>
+					</span>
+				{/if}
+			</span>
+			<span class="text-right shrink-0">
+				<span class="block text-[12px] mt-muted">{formatTime(visit.starts_at)}</span>
+				{#if isVisitPassed(visit.starts_at, clock.now)}
+					<span
+						class="mt-1 inline-block whitespace-nowrap rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent dark:bg-accent/[0.14]"
+					>
+						{strings.common.needsUpdate}
+					</span>
+				{:else}
+					<span class="block text-[11px] text-accent">
+						{relativeDays(visit.starts_at)}
+					</span>
+				{/if}
+			</span>
+		</button>
+{/snippet}
 
 <div class="flex items-center justify-between gap-3 px-3 pb-2">
 	<p class="text-[13px] mt-muted">
@@ -147,45 +195,20 @@
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#each upcoming as visit (visit.id)}
-						<button type="button" onclick={() => openVisit(visit)} class={ROW_CLASS}>
-							<span class="w-9 shrink-0 text-center">
-								<span class="block text-[10px] uppercase tracking-wide mt-muted">
-									{month(visit.starts_at)}
-								</span>
-								<span class="block text-[17px] leading-tight font-semibold text-black dark:text-white">
-									{visit.starts_at.getDate()}
-								</span>
-							</span>
-							<span class="min-w-0 flex-1">
-								<span class="block text-[15px] font-medium text-black dark:text-white truncate">
-									{doctorName(visit.doctor_id)}
-								</span>
-								{#if visit.reason}
-									<span class="block text-[13px] mt-muted truncate">{visit.reason}</span>
-								{/if}
-								{#if from(visit)}
-									{@const owner = from(visit)!}
-									<span class="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.08] px-2 py-0.5 align-middle">
-										<span class="h-1.5 w-1.5 shrink-0 rounded-full" style="background-color: {owner.colour}"></span>
-										<span class="truncate text-[11px] font-medium text-black/60 dark:text-white/65">{owner.name}</span>
-									</span>
-								{/if}
-							</span>
-							<span class="text-right shrink-0">
-								<span class="block text-[12px] mt-muted">{formatTime(visit.starts_at)}</span>
-								{#if isVisitPassed(visit.starts_at, clock.now)}
-									<span
-										class="mt-1 inline-block whitespace-nowrap rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent dark:bg-accent/[0.14]"
-									>
-										{strings.common.needsUpdate}
-									</span>
-								{:else}
-									<span class="block text-[11px] text-accent">
-										{relativeDays(visit.starts_at)}
-									</span>
-								{/if}
-							</span>
-						</button>
+						{@render openRow(visit)}
+					{/each}
+				</div>
+			</div>
+		{/if}
+
+		{#if toUpdate.length > 0}
+			<div>
+				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.home.passedHeading}
+				</p>
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					{#each toUpdate as visit (visit.id)}
+						{@render openRow(visit)}
 					{/each}
 				</div>
 			</div>

@@ -159,6 +159,7 @@ const visits = {
 	statusDone: 'Done',
 	statusNoShow: 'No-show',
 	statusUpcoming: 'Upcoming',
+	statusWaiting: 'Waiting to be updated',
 	tapToMark: 'Tap a concern to mark it. Tap again to remove it.',
 	time: 'Time',
 	title: 'Visit',
