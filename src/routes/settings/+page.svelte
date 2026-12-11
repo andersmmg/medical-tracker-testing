@@ -384,73 +384,70 @@ import { goto } from '$lib/nav.ts';
 
 <div class="px-4 pb-8 space-y-6">
 	<section>
-		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.theme}</p>
-		<Card class="p-4">
-			<Segmented strong class="mt-seg">
-				{#each themes as option (option.value)}
-					<SegmentedButton
-						class="mt-seg-btn"
-						active={settings.theme === option.value}
-						aria-pressed={settings.theme === option.value}
-						onclick={() => settings.setTheme(option.value)}
-					>
-						{option.label}
-					</SegmentedButton>
-				{/each}
-			</Segmented>
-			<p class="mt-3 text-[12px] mt-muted">
-				{settings.theme === 'system'
-					? strings.settings.themeFollows
-					: strings.settings.themeAlways(settings.theme === 'dark')}
-			</p>
-		</Card>
-	</section>
-
-	<section>
-		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.accent}</p>
-		<Card class="p-4">
-			<div class="flex flex-wrap gap-3">
-				{#each ACCENTS as accent (accent.key)}
-					<button
-						type="button"
-						class="flex h-12 w-12 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-white transition-shadow dark:ring-offset-[#1c1f1e] {settings.accent ===
-						accent.key
-							? 'ring-black/50 dark:ring-white/60'
-							: 'ring-transparent'}"
-						style="background-color: {accent.hex}"
-						aria-label={accent.label}
-						aria-pressed={settings.accent === accent.key}
-						onclick={() => settings.setAccent(accent.key)}
-					>
-						{#if settings.accent === accent.key}
-							<span class="text-white"><Icon name="check" size={18} /></span>
-						{/if}
-					</button>
-				{/each}
+		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.display}</p>
+		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="px-4 py-3.5">
+				<p class="pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.theme}</p>
+				<Segmented strong class="mt-seg">
+					{#each themes as option (option.value)}
+						<SegmentedButton
+							class="mt-seg-btn"
+							active={settings.theme === option.value}
+							aria-pressed={settings.theme === option.value}
+							onclick={() => settings.setTheme(option.value)}
+						>
+							{option.label}
+						</SegmentedButton>
+					{/each}
+				</Segmented>
+				<p class="mt-3 text-[12px] mt-muted">
+					{settings.theme === 'system'
+						? strings.settings.themeFollows
+						: strings.settings.themeAlways(settings.theme === 'dark')}
+				</p>
 			</div>
-		</Card>
-	</section>
 
-	<section>
-		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-			{strings.settings.componentStyle}
-		</p>
-		<Card class="p-4">
-			<Segmented strong class="mt-seg">
-				{#each styles as option (option.value)}
-					<SegmentedButton
-						class="mt-seg-btn"
-						active={settings.style === option.value}
-						aria-pressed={settings.style === option.value}
-						onclick={() => settings.setStyle(option.value)}
-					>
-						{option.label}
-					</SegmentedButton>
-				{/each}
-			</Segmented>
-			<p class="mt-3 text-[12px] mt-muted">
-				{strings.settings.componentStyleHint}
-			</p>
+			<div class="px-4 py-3.5">
+				<p class="pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.accent}</p>
+				<div class="flex flex-wrap gap-3">
+					{#each ACCENTS as accent (accent.key)}
+						<button
+							type="button"
+							class="flex h-12 w-12 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-white transition-shadow dark:ring-offset-[#1c1f1e] {settings.accent ===
+							accent.key
+								? 'ring-black/50 dark:ring-white/60'
+								: 'ring-transparent'}"
+							style="background-color: {accent.hex}"
+							aria-label={accent.label}
+							aria-pressed={settings.accent === accent.key}
+							onclick={() => settings.setAccent(accent.key)}
+						>
+							{#if settings.accent === accent.key}
+								<span class="text-white"><Icon name="check" size={18} /></span>
+							{/if}
+						</button>
+					{/each}
+				</div>
+			</div>
+
+			<div class="px-4 py-3.5">
+				<p class="pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.componentStyle}</p>
+				<Segmented strong class="mt-seg">
+					{#each styles as option (option.value)}
+						<SegmentedButton
+							class="mt-seg-btn"
+							active={settings.style === option.value}
+							aria-pressed={settings.style === option.value}
+							onclick={() => settings.setStyle(option.value)}
+						>
+							{option.label}
+						</SegmentedButton>
+					{/each}
+				</Segmented>
+				<p class="mt-3 text-[12px] mt-muted">
+					{strings.settings.componentStyleHint}
+				</p>
+			</div>
 		</Card>
 	</section>
 

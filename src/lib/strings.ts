@@ -564,6 +564,7 @@ const settings = {
 	componentStyle: 'Component style',
 	componentStyleHint: 'The app will reload when changed.',
 	deviceBuild: (version: string, commit: string) => `This device: ${version} · ${commit}`,
+	display: 'Display',
 	newestBuild: (label: string) => `Newest build: ${label}`,
 	newVersionFound: 'New version found',
 	backup: 'Backup',
