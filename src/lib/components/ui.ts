@@ -1,7 +1,7 @@
 import type { Doctor } from '$lib/jazz.generated.ts';
 
-export const CARD_CLASS =
-	'rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden';
+/** The card surface. app.css owns its radius, border and shade, per mode. */
+export const CARD_CLASS = 'mt-card overflow-hidden';
 
 const ROW_BASE =
 	'w-full flex items-center gap-3 min-h-12 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]';

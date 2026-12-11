@@ -142,7 +142,7 @@
 			<p class="text-[19px] text-black dark:text-white">{concern.title}</p>
 		</div>
 
-		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] px-4 py-3">
+		<section class="mt-card px-4 py-3">
 			<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 				{strings.concerns.severityNow}
 			</span>
@@ -151,11 +151,11 @@
 			</div>
 		</section>
 
-		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07]">
+		<section class="mt-card">
 			<TagField bind:tags used={usedTags} />
 		</section>
 
-		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="mt-card divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<Field
 				label={strings.concerns.entryNote}
 				bind:value={note}

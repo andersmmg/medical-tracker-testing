@@ -354,7 +354,7 @@
 <div class="px-4 space-y-3">
 	{#if active}
 		<section
-			class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
+			class="mt-card p-5"
 		>
 							<div class="flex items-center gap-3">
 				<span
@@ -385,7 +385,7 @@
 
 		{#if !isPrimary}
 			<section
-				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
+				class="mt-card p-5"
 			>
 				<div class="flex items-start justify-between gap-3">
 					<div class="min-w-0">
@@ -415,7 +415,7 @@
 
 		{#if isOwner}
 			<section
-				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
+				class="mt-card p-5"
 			>
 				<div class="flex items-center gap-3">
 					<div class="flex min-w-0 flex-1 items-center gap-2 text-black/50 dark:text-white/60">
@@ -478,7 +478,7 @@
 			</section>
 
 			<section
-				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden"
+				class="mt-card overflow-hidden"
 			>
 				<div class="flex items-center gap-2 px-5 pt-4 pb-2 text-black/50 dark:text-white/60">
 					<Icon name="users" size={18} class="text-icon-muted" />
@@ -548,7 +548,7 @@
 			</section>
 		{:else}
 			<section
-				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] p-5"
+				class="mt-card p-5"
 			>
 				<div class="flex items-center gap-2 text-black/50 dark:text-white/60">
 					<Icon name="users" size={18} class="text-icon-muted" />
@@ -558,7 +558,7 @@
 			</section>
 		{/if}
 		<section
-			class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden"
+			class="mt-card overflow-hidden"
 		>
 			<button
 				type="button"
