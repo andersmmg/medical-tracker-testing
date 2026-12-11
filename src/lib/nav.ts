@@ -93,7 +93,7 @@ export function armGuard() {
 	// A hold of this load is on top already, so the screen has its step.
 	if (state[HOLD] === boot) return;
 	// A sheet, the search field or a form holds its own step; do not stack on it.
-	if (state.mtSheet === true || state.mtSearch === true || state.mtUnsaved === true) return;
+	if (state.mtSheet === true || state.mtSearch === true) return;
 	history.pushState({ ...history.state, [HOLD]: boot, mtSheet: false }, '');
 }
 

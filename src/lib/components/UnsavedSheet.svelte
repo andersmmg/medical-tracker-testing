@@ -7,20 +7,15 @@
 	import { strings } from '$lib/strings.ts';
 	import { onMount } from 'svelte';
 
+	// Only a real page close or reload asks here: an in-app back never reaches it.
 	onMount(() => {
-		const onPop = () => unsaved.onPop();
-		// A real page close or reload while the form holds changes.
 		const onUnload = (event: BeforeUnloadEvent) => {
 			if (!unsaved.dirty) return;
 			event.preventDefault();
 			event.returnValue = '';
 		};
-		window.addEventListener('popstate', onPop);
 		window.addEventListener('beforeunload', onUnload);
-		return () => {
-			window.removeEventListener('popstate', onPop);
-			window.removeEventListener('beforeunload', onUnload);
-		};
+		return () => window.removeEventListener('beforeunload', onUnload);
 	});
 
 	let alive = $state(false);
@@ -47,7 +42,7 @@
 	}
 
 	async function discard() {
-		const target = await unsaved.discard();
+		const target = unsaved.discard();
 		if (!target) return;
 		// The panel goes down first, so it never leaves in the middle of a slide.
 		await sheetStack.idle();
@@ -75,15 +70,11 @@
 			</div>
 
 			<div class="px-4 pb-6 pt-4">
-				<div
-					class="grid gap-1 rounded-xl bg-black/[0.04] p-1 dark:bg-white/[0.06] {unsaved.saveHandler
-						? 'grid-cols-3'
-						: 'grid-cols-2'}"
-				>
+				<div class="flex flex-col gap-1 rounded-2xl bg-black/[0.06] p-1 dark:bg-white/[0.08]">
 					{#if unsaved.saveHandler}
 						<button
 							type="button"
-							class="h-10 rounded-lg bg-accent-fill text-[13px] font-semibold text-white disabled:opacity-60"
+							class="h-12 w-full rounded-xl bg-accent-fill text-[15px] font-medium text-white disabled:opacity-60"
 							disabled={saving}
 							onclick={save}
 						>
@@ -92,7 +83,7 @@
 					{/if}
 					<button
 						type="button"
-						class="h-10 rounded-lg bg-[#c2564b]/10 text-[13px] font-medium text-[#c2564b] disabled:opacity-60 dark:bg-[#c2564b]/20"
+						class="h-12 w-full rounded-xl bg-[#c2564b]/10 text-[15px] font-medium text-[#c2564b] disabled:opacity-60 dark:bg-[#c2564b]/20"
 						disabled={saving}
 						onclick={() => void discard()}
 					>
@@ -100,7 +91,7 @@
 					</button>
 					<button
 						type="button"
-						class="h-10 rounded-lg bg-white text-[13px] font-medium text-black disabled:opacity-60 dark:bg-white/[0.14] dark:text-white"
+						class="h-12 w-full rounded-xl bg-white text-[15px] font-medium text-black disabled:opacity-60 dark:bg-white/[0.14] dark:text-white"
 						disabled={saving}
 						onclick={() => unsaved.keep()}
 					>

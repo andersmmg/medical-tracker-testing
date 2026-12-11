@@ -170,8 +170,9 @@
 	// A close request is what Android sends first for a back press. The watcher
 	// takes every press on a screen, so no history entry is spent and no entry can
 	// run out. On Home the press goes nowhere; on any other screen it goes back
-	// inside the app. A sheet, the search field or a form with changes owns the
-	// press while it is open, so the watcher goes and comes back with the screen.
+	// inside the app, and a form with changes opens the ask instead. A sheet or the
+	// search field owns the press while it is open, so the watcher goes and comes
+	// back with the screen the moment that closes, however it closes.
 	type Guard = {
 		destroy: () => void;
 		addEventListener: (type: string, run: (event: Event) => void) => void;
@@ -180,7 +181,7 @@
 
 	$effect(() => {
 		guardGen;
-		if (panelOpen || searchOpen || unsaved.dirty || unsaved.ask || ui.sheets > 0) return;
+		if (panelOpen || searchOpen || unsaved.ask || ui.sheets > 0) return;
 		const Ctor = (globalThis as unknown as { CloseWatcher?: new () => Guard }).CloseWatcher;
 		if (typeof Ctor !== 'function') return;
 		let watcher: Guard;
