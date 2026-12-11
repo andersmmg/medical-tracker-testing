@@ -83,6 +83,14 @@
 
 	$effect(() => unsaved.mark(dirty));
 
+	// The sheet's Save runs this form's own save, and closes on a refused one.
+	onMount(() =>
+		unsaved.offerSave(async () => {
+			await save();
+			return !unsaved.dirty;
+		})
+	);
+
 	// The preset visit fills the date once its row is there.
 	$effect(() => {
 		if (!profileData.loaded || !visitId || !shownVisit || filledFromVisit) return;

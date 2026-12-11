@@ -115,6 +115,14 @@
 
 	$effect(() => unsaved.mark(dirty));
 
+	// The sheet's Save runs this form's own save, and closes on a refused one.
+	onMount(() =>
+		unsaved.offerSave(async () => {
+			await save();
+			return !unsaved.dirty;
+		})
+	);
+
 	$effect(() => {
 		if (ui.nav) ui.nav.actionBusy = saving;
 	});

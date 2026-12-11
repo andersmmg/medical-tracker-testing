@@ -722,6 +722,7 @@ const common = {
 const unsaved = {
 	body: 'Your changes are not saved.',
 	discard: 'Discard',
+	save: 'Save',
 	stay: 'Stay',
 	title: 'Discard changes?'
 } as const;

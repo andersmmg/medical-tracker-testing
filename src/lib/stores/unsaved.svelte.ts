@@ -11,8 +11,18 @@ class UnsavedState {
 	ask = $state(false);
 	/** Where the top bar back was going, or null for one step back. */
 	target = $state<string | null>(null);
+	/** The form's own save, offered as a choice. Null hides the choice. */
+	saveHandler = $state<(() => boolean | Promise<boolean>) | null>(null);
 	#held = false;
 	#href = '';
+
+	/** A form offers its save to the sheet; the returned function takes it back. */
+	offerSave(handler: () => boolean | Promise<boolean>): () => void {
+		this.saveHandler = handler;
+		return () => {
+			if (this.saveHandler === handler) this.saveHandler = null;
+		};
+	}
 
 	/** The open form reports whether it holds changes. */
 	mark(value: boolean) {
@@ -113,7 +123,9 @@ class UnsavedState {
 	}
 
 	private hold() {
-		if (this.#held) return;
+		// A swipe or a close can leave the flag set with its entry spent. Check the
+		// entry itself, so the next back still lands on an ask.
+		if (this.#held && location.href === this.#href && history.state?.mtUnsaved === true) return;
 		this.#held = true;
 		this.#href = location.href;
 		history.pushState({ ...history.state, mtUnsaved: true }, '');

@@ -124,6 +124,14 @@
 
 	$effect(() => unsaved.mark(dirty));
 
+	// The sheet's Save runs this form's own save, and closes on a refused one.
+	onMount(() =>
+		unsaved.offerSave(async () => {
+			await save();
+			return !unsaved.dirty;
+		})
+	);
+
 	// A viewer has no place on this screen.
 	$effect(() => {
 		if (!appState.loading && appState.role && !appState.canEdit) void goto(backPath);

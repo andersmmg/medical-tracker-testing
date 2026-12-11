@@ -24,10 +24,27 @@
 	});
 
 	let alive = $state(false);
+	let saving = $state(false);
 
 	$effect(() => {
 		if (unsaved.ask) alive = true;
 	});
+
+	/** The form saves as its own Save button would. A refusal shows its error. */
+	async function save() {
+		const handler = unsaved.saveHandler;
+		if (!handler || saving) return;
+		saving = true;
+		let saved = false;
+		try {
+			saved = (await handler()) !== false;
+		} catch (cause) {
+			console.error('Could not save from the unsaved sheet', cause);
+		}
+		saving = false;
+		// The form could not save: close the sheet so its own error is on show.
+		if (!saved) unsaved.keep();
+	}
 
 	async function discard() {
 		const target = await unsaved.discard();
@@ -58,18 +75,38 @@
 			</div>
 
 			<div class="px-4 pb-6 pt-4">
-				<button
-					class="w-full h-14 rounded-xl bg-accent-fill text-white text-[16px] font-semibold"
-					onclick={() => unsaved.keep()}
+				<div
+					class="grid gap-1 rounded-xl bg-black/[0.04] p-1 dark:bg-white/[0.06] {unsaved.saveHandler
+						? 'grid-cols-3'
+						: 'grid-cols-2'}"
 				>
-					{strings.unsaved.stay}
-				</button>
-				<button
-					class="mt-1 w-full h-12 rounded-xl text-[15px] font-medium text-[#c2564b]"
-					onclick={() => void discard()}
-				>
-					{strings.unsaved.discard}
-				</button>
+					{#if unsaved.saveHandler}
+						<button
+							type="button"
+							class="h-10 rounded-lg bg-accent-fill text-[13px] font-semibold text-white disabled:opacity-60"
+							disabled={saving}
+							onclick={save}
+						>
+							{strings.unsaved.save}
+						</button>
+					{/if}
+					<button
+						type="button"
+						class="h-10 rounded-lg bg-[#c2564b]/10 text-[13px] font-medium text-[#c2564b] disabled:opacity-60 dark:bg-[#c2564b]/20"
+						disabled={saving}
+						onclick={() => void discard()}
+					>
+						{strings.unsaved.discard}
+					</button>
+					<button
+						type="button"
+						class="h-10 rounded-lg bg-white text-[13px] font-medium text-black disabled:opacity-60 dark:bg-white/[0.14] dark:text-white"
+						disabled={saving}
+						onclick={() => unsaved.keep()}
+					>
+						{strings.unsaved.stay}
+					</button>
+				</div>
 			</div>
 		</div>
 	{/if}
