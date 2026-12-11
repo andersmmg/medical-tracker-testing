@@ -60,7 +60,7 @@ html.dark {
 	/* One scale for the frame: the header, the content and the tab bar share it. */
 	--page-x: 16px;
 	--page-top: 12px;
-	--page-bottom: 40px;
+	--page-bottom: 25px;
 	--header-h: 56px;
 	--tabbar-h: 64px;
 	--safe-b: env(safe-area-inset-bottom, 0px);
