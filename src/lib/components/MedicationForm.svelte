@@ -12,6 +12,7 @@
 	import type { Medication } from '$lib/jazz.generated.ts';
 	import { LOOK_COLOURS, LOOK_SHAPES } from '$lib/med-look.ts';
 	import MedLook from '$lib/components/MedLook.svelte';
+	import noneArt from '$lib/med-look/none.svg?raw';
 	import { MED_FORMS, MED_STATUSES } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
@@ -311,31 +312,12 @@
 							{#if option.value}
 								<MedLook shape={option.value} colour={form.look_color} size={22} />
 							{:else}
-								<svg
-									width="22"
-									height="22"
-									viewBox="0 0 24 24"
-									class="shrink-0 text-black/35 dark:text-white/40"
+								<span
+									class="none-look shrink-0 text-black/35 dark:text-white/40"
 									aria-hidden="true"
 								>
-									<circle
-										cx="12"
-										cy="12"
-										r="7.6"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="1.1"
-									/>
-									<line
-										x1="7.4"
-										y1="16.6"
-										x2="16.6"
-										y2="7.4"
-										stroke="currentColor"
-										stroke-width="1.1"
-										stroke-linecap="round"
-									/>
-								</svg>
+									{@html noneArt}
+								</span>
 							{/if}
 						</button>
 					{/each}
@@ -463,3 +445,11 @@
 		{/if}
 	</form>
 {/if}
+
+<style>
+	.none-look :global(svg) {
+		display: block;
+		width: 22px;
+		height: 22px;
+	}
+</style>
