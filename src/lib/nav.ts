@@ -7,10 +7,8 @@ import { goto as kitGoto } from '$app/navigation';
  * one entry and a back never lands on a screen the person has left.
  */
 const HOLD = 'mtHold';
-/** The two backs at Home must come within this time. */
-export const EXIT_MS = 2000;
 
-/** The four bar tabs. A back there goes Home; only Home offers to leave. */
+/** The four bar tabs. A back on one of them goes Home. */
 let roots: string[] = ['/'];
 /** Screens this person opened, oldest first. The last one is the screen now. */
 let trail: string[] = [];
@@ -55,7 +53,7 @@ function remember(path: string, replace: boolean) {
 	if (trail[trail.length - 1] !== path) trail.push(path);
 }
 
-/** The screen a back leaves to. A tab has none: a back there offers to exit. */
+/** The screen a back leaves to. A tab has none: a back there goes Home. */
 export function previous(path: string): string | null {
 	while (trail.length > 0 && trail[trail.length - 1] === path) trail.pop();
 	return trail[trail.length - 1] ?? null;
@@ -71,15 +69,6 @@ export function isQuietPop(): boolean {
 /** One entry that catches the system back on the screen now. */
 export function armGuard() {
 	if (history.state?.[HOLD] === true) return;
-	history.pushState({ ...history.state, [HOLD]: true, mtSheet: false }, '');
-}
-
-/**
- * After the guard's own pop: clean the screen's entry, then hold a new one.
- * Forced, because the popped entry may have left its flag on this one.
- */
-export function rearmGuard() {
-	history.replaceState({ ...history.state, [HOLD]: false }, '');
 	history.pushState({ ...history.state, [HOLD]: true, mtSheet: false }, '');
 }
 
@@ -107,14 +96,6 @@ function popHold(): Promise<boolean> {
 		quiet += 1;
 		history.back();
 	});
-}
-
-/**
- * Leave the app: one pop below the screen's own entry, with the shell told to
- * ignore it. Resolves false when the browser has nothing to go back to.
- */
-export function stepOut(): Promise<boolean> {
-	return popHold();
 }
 
 /** Give every held entry back, so the next screen takes its place. */

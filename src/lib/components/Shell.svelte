@@ -23,15 +23,12 @@
 	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import {
 		armGuard,
-		EXIT_MS,
 		goto as open,
 		isQuietPop,
 		isRoot,
 		previous,
-		rearmGuard,
 		seed,
-		setRoots,
-		stepOut
+		setRoots
 	} from '$lib/nav.ts';
 
 	let { children }: { children: Snippet } = $props();
@@ -53,9 +50,6 @@
 	let forcedBack = false;
 	/** When a touch began at the left edge, where the browser starts its swipe. */
 	let edgeTouchAt = 0;
-	/** When the last back on a tab offered to leave the app. */
-	let exitAt = 0;
-	let exitTimer: ReturnType<typeof setTimeout> | undefined;
 	/** The only element that scrolls. */
 	let scroller = $state<HTMLElement | null>(null);
 
@@ -148,7 +142,6 @@
 
 	// One held entry sits on every screen, so the system back always stops here.
 	afterNavigate(() => {
-		clearExit();
 		armGuard();
 	});
 
@@ -227,36 +220,15 @@
 		go(nav.back);
 	}
 
-	function clearExit() {
-		if (exitTimer) clearTimeout(exitTimer);
-		exitTimer = undefined;
-		exitAt = 0;
-	}
-
 	/** The system back, on the screen the person is looking at now. */
 	function backOne() {
-		const now = Date.now();
+		// Home keeps the app open, and says nothing about it.
 		if (path === HOME_TAB.href) {
-			// The second back in the window is the one that leaves the app.
-			if (now - exitAt < EXIT_MS) {
-				clearExit();
-				leaveApp();
-				return;
-			}
-			exitAt = now;
-			toast.show(strings.nav.exitApp, { hold: EXIT_MS });
-			// The held entry goes back at once, so a back after the window starts
-			// a new pair instead of leaving the app.
-			rearmGuard();
-			if (exitTimer) clearTimeout(exitTimer);
-			exitTimer = setTimeout(() => {
-				exitTimer = undefined;
-				exitAt = 0;
-			}, EXIT_MS);
+			armGuard();
 			return;
 		}
 
-		// Another tab goes Home; only Home offers the exit.
+		// Another bar tab goes Home.
 		const target = previous(path) ?? (isRoot(path) ? HOME_TAB.href : nav?.back);
 		if (!target) {
 			armGuard();
@@ -268,14 +240,6 @@
 		}
 		forcedBack = true;
 		go(target);
-	}
-
-	/** The one pop the browser keeps for itself, so the app closes. */
-	function leaveApp() {
-		void stepOut().then((left) => {
-			// No entry below: keep a guard, so the next back still stops here.
-			if (!left) armGuard();
-		});
 	}
 
 	/** A form or a sheet in the way holds the update reload until it closes. */
