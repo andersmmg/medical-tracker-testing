@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto } from '$lib/nav.ts';
 	import { formatDate } from '$lib/dates.ts';
 	import { buildIndex, searchChart } from '$lib/search.ts';
 	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';

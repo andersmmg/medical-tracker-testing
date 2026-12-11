@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto } from '$lib/nav.ts';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
@@ -145,7 +145,8 @@
 		try {
 			addMedicationChange(db, profileIdAtStart, fields, shownMed);
 			await unsaved.saved();
-			void goto(backPath);
+			// The form leaves no step behind: one back leaves the whole flow.
+			void goto(backPath, { replaceState: true });
 		} catch (cause) {
 			console.error('Could not save the change', cause);
 			error = strings.medications.errorSave;

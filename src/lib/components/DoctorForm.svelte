@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto } from '$lib/nav.ts';
 	import Field from '$lib/components/Field.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import { createDoctor, updateDoctor, type DoctorFields } from '$lib/data/doctors.ts';
@@ -124,7 +124,7 @@
 			} else {
 				const row = createDoctor(db, profileIdAtStart, form);
 				await unsaved.saved();
-				void goto(`/doctors/${row.id}`);
+				void goto(`/doctors/${row.id}`, { replaceState: true });
 			}
 		} catch (cause) {
 			console.error('Could not save the doctor', cause);

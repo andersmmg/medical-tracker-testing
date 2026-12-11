@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto } from '$lib/nav.ts';
 	import Field from '$lib/components/Field.svelte';
 	import SeverityPicker from '$lib/components/SeverityPicker.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
@@ -171,7 +171,7 @@
 					setConcernDoctors(db, profileIdAtStart, row.id, doctorIds, []);
 				}
 				await unsaved.saved();
-				void goto(`/concerns/${row.id}`);
+				void goto(`/concerns/${row.id}`, { replaceState: true });
 			}
 		} catch (cause) {
 			console.error('Could not save the concern', cause);

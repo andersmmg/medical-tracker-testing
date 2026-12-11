@@ -47,6 +47,7 @@ const nav = {
 	delete: 'Delete',
 	doctors: 'Doctors',
 	edit: 'Edit',
+	exitApp: 'Go back again to exit app',
 	profile: 'Profile',
 	save: 'Save',
 	searchPlaceholder: 'Search this profile'

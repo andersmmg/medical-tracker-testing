@@ -35,7 +35,7 @@
 	import AppSheet from '$lib/components/AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { goto } from '$lib/nav.ts';
 
 	const db = getDb();
 	const session = getJazzSession();

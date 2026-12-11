@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { beforeNavigate, goto } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { App, Tabbar } from 'konsta/svelte';
 	import { onMount, type Snippet } from 'svelte';
@@ -21,6 +21,16 @@
 	import { HOME_TAB, settings, TABS } from '$lib/stores/settings.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
+	import {
+		armGuard,
+		EXIT_MS,
+		goto as open,
+		isQuietPop,
+		isRoot,
+		previous,
+		seed,
+		setRoots
+	} from '$lib/nav.ts';
 
 	let { children }: { children: Snippet } = $props();
 
@@ -41,6 +51,9 @@
 	let forcedBack = false;
 	/** When a touch began at the left edge, where the browser starts its swipe. */
 	let edgeTouchAt = 0;
+	/** When the last back on a tab offered to leave the app. */
+	let exitAt = 0;
+	let exitTimer: ReturnType<typeof setTimeout> | undefined;
 	/** The only element that scrolls. */
 	let scroller = $state<HTMLElement | null>(null);
 
@@ -66,9 +79,13 @@
 	onMount(() => {
 		// The shell owns the viewport; the document itself never scrolls.
 		document.documentElement.classList.add('mt-app');
+		seed(path);
+		armGuard();
 
 		// The back gesture closes search, so the page stays where it is.
 		const onPop = () => {
+			// A pop this code caused itself moves nothing on the screen.
+			if (isQuietPop()) return;
 			if (searchOpen) {
 				closeSearch(true);
 				return;
@@ -79,7 +96,11 @@
 				switcherOpen = false;
 				ui.closeJoin();
 				ui.closeEdit();
+				return;
 			}
+			// A sheet or a dialog spent its own entry: the screen below stays.
+			if (history.state?.mtHold === true) return;
+			backOne();
 		};
 
 		// No "Copy link address", no long-press lookup. Fields keep their own menu.
@@ -116,6 +137,17 @@
 	// so no layout of the arriving page happens in the slide's first frame.
 	beforeNavigate(() => {
 		if (scroller) scroller.scrollTop = 0;
+	});
+
+	// The bar tabs are the screens a back offers to leave from.
+	$effect(() => {
+		setRoots([HOME_TAB.href, ...settings.tabs]);
+	});
+
+	// One held entry sits on every screen, so the system back always stops here.
+	afterNavigate(() => {
+		clearExit();
+		armGuard();
 	});
 
 	// A sheet pushes one history entry, so a back gesture pops that entry and the
@@ -168,9 +200,8 @@
 
 	beforeNavigate(({ type }) => {
 		// Only a left-edge swipe, just finished, brings its own browser slide.
-		const edgeSwipe =
-			type === 'popstate' && edgeTouchAt > 0 && performance.now() - edgeTouchAt < 800;
-		direction = forcedBack ? 'back' : edgeSwipe ? 'none' : type === 'popstate' ? 'back' : 'fwd';
+		const edgeSwipe = edgeTouchAt > 0 && performance.now() - edgeTouchAt < 800;
+		direction = forcedBack ? (edgeSwipe ? 'none' : 'back') : type === 'popstate' ? 'back' : 'fwd';
 		edgeTouchAt = 0;
 		forcedBack = false;
 	});
@@ -180,18 +211,57 @@
 	}
 
 	function go(where: string) {
-		void goto(where);
+		void open(where);
 	}
 
 	function goBack() {
-		forcedBack = true;
 		if (!nav?.back) return;
 		// A form with changes asks first; the sheet sends the person on.
 		if (unsaved.dirty) {
 			unsaved.askToLeave(nav.back);
 			return;
 		}
+		forcedBack = true;
 		go(nav.back);
+	}
+
+	function clearExit() {
+		if (exitTimer) clearTimeout(exitTimer);
+		exitTimer = undefined;
+		exitAt = 0;
+	}
+
+	/** The system back, on the screen the person is looking at now. */
+	function backOne() {
+		const now = Date.now();
+		if (isRoot(path)) {
+			// The guard is given back on the first back; the tab is then the only
+			// entry left, so a second back lets the browser close the app.
+			if (now - exitAt < EXIT_MS) {
+				clearExit();
+				return;
+			}
+			exitAt = now;
+			toast.show(strings.nav.exitApp, { hold: EXIT_MS });
+			if (exitTimer) clearTimeout(exitTimer);
+			exitTimer = setTimeout(() => {
+				exitAt = 0;
+				armGuard();
+			}, EXIT_MS);
+			return;
+		}
+
+		const target = previous(path) ?? nav?.back;
+		if (!target) {
+			armGuard();
+			return;
+		}
+		if (unsaved.dirty) {
+			unsaved.askToLeave(target);
+			return;
+		}
+		forcedBack = true;
+		go(target);
 	}
 
 	/** A form or a sheet in the way holds the update reload until it closes. */

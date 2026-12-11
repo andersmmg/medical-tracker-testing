@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto } from '$lib/nav.ts';
 	import { page } from '$app/stores';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -190,7 +190,7 @@
 			} else {
 				const row = createAppointment(db, profileIdAtStart, fields);
 				await unsaved.saved();
-				void goto(`/visits/${row.id}`);
+				void goto(`/visits/${row.id}`, { replaceState: true });
 			}
 		} catch (cause) {
 			console.error('Could not save the visit', cause);

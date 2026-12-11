@@ -14,7 +14,7 @@
 	import { getDb, getJazzSession } from 'jazz-tools/svelte';
 	import { Button } from 'konsta/svelte';
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { goto } from '$lib/nav.ts';
 
 	let {
 		open = $bindable(false),

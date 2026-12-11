@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto } from '$lib/nav.ts';
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
@@ -123,7 +123,7 @@
 			await unsaved.saved();
 			// From the edit form, go back to the list without a new entry, so back
 			// does not open the edit form again.
-			void goto(backPath, { replaceState: editing });
+			void goto(backPath, { replaceState: true });
 		} catch (cause) {
 			console.error('Could not save the category', cause);
 			error = strings.concerns.errorSave;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto } from '$lib/nav.ts';
 	import AppSheet from './AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
@@ -24,7 +24,7 @@
 
 	async function discard() {
 		const target = await unsaved.discard();
-		if (target) void goto(target);
+		if (target) void goto(target, { replaceState: true });
 	}
 </script>
 

@@ -71,6 +71,12 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
 - **Motion**: a screen slides in 16 px from the side it was opened from, in 220 ms with ease-out,
   and a step back slides the other way. There is no out phase and no bounce. A phone set to reduce
   motion gets no slide at all.
+- **Back**: the system back gesture and the Android back button follow the app, not the browser
+  history. A back on a detail or a form goes to the screen the person came from, and a form that
+  saved leaves no step behind, so one back ends the whole add flow. A sheet or a dialog closes on
+  the back first. On any of the four bar tabs the first back only shows **Go back again to exit
+  app**, and a second back within two seconds closes the app. The held history entry is a copy of
+  the screen's own URL, so no back ever lands on an older page.
 - **No word lookup**: a tap or a long press on the shell does not select text or open a lookup, so
   the app behaves like an app when it is installed. The share code and every field stay
   selectable.

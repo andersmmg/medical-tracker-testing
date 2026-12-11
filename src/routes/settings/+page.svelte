@@ -37,7 +37,7 @@ import { Segmented, SegmentedButton } from 'konsta/svelte';
 import AppSheet from '$lib/components/AppSheet.svelte';
 import { getDb, getJazzSession } from 'jazz-tools/svelte';
 import { onMount } from 'svelte';
-import { goto } from '$app/navigation';
+import { goto } from '$lib/nav.ts';
 
 	const session = getJazzSession();
 	const db = getDb();
