@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$lib/nav.ts';
 	import { page } from '$app/stores';
+	import ActionRow from '$lib/components/ActionRow.svelte';
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -378,36 +379,17 @@
 		{#if appState.canEdit}
 			<div class="pt-2">
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-					<button
-						type="button"
-						class="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+					<ActionRow
+						icon="archive"
+						label={doctor.archived ? strings.doctors.restore : strings.doctors.archive}
 						onclick={toggleArchive}
-					>
-						<span
-							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/[0.04] text-black/55 dark:bg-white/[0.08] dark:text-white/60"
-						>
-							<Icon name="archive" size={17} />
-						</span>
-						<span class="min-w-0 flex-1 text-[15px] font-medium text-black dark:text-white">
-							{doctor.archived ? strings.doctors.restore : strings.doctors.archive}
-						</span>
-						<span class="shrink-0 text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
-					</button>
-					<button
-						type="button"
-						class="flex min-h-12 w-full items-center gap-3 px-3.5 py-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+					/>
+					<ActionRow
+						icon="trash"
+						tone="danger"
+						label={strings.doctors.deleteDoctor}
 						onclick={() => (confirming = true)}
-					>
-						<span
-							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c2564b]/10 text-[#c2564b]"
-						>
-							<Icon name="trash" size={17} />
-						</span>
-						<span class="min-w-0 flex-1 text-[15px] font-medium text-[#c2564b]">
-							{strings.doctors.deleteDoctor}
-						</span>
-						<span class="shrink-0 text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
-					</button>
+					/>
 				</div>
 				<p class="mt-2 text-[11px] mt-muted text-center">
 					{strings.doctors.archivedHint}

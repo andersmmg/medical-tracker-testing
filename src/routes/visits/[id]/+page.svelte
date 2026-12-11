@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$lib/nav.ts';
 	import { page } from '$app/stores';
+	import ActionRow from '$lib/components/ActionRow.svelte';
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -595,12 +596,14 @@
 
 		{#if appState.canEdit}
 			<div class="pt-1">
-				<button
-					class="w-full h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] text-[15px] font-medium text-[#c2564b]"
-					onclick={() => (confirming = true)}
-				>
-					{strings.visits.deleteVisit}
-				</button>
+				<div class={CARD_CLASS}>
+					<ActionRow
+						icon="trash"
+						tone="danger"
+						label={strings.visits.deleteVisit}
+						onclick={() => (confirming = true)}
+					/>
+				</div>
 			</div>
 		{/if}
 	</div>

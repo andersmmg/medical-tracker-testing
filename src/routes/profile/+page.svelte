@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client.ts';
+	import ActionRow from '$lib/components/ActionRow.svelte';
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { initial } from '$lib/components/ui.ts';
+	import { CARD_CLASS, initial } from '$lib/components/ui.ts';
 	import Saved from '$lib/components/Saved.svelte';
 	import { app } from '$lib/jazz.generated.ts';
 	import {
@@ -490,13 +491,13 @@
 									{/each}
 								</div>
 								<button
-									class="h-8 px-2 text-[13px] font-medium text-[#c2564b] disabled:opacity-50"
+									class="flex h-11 shrink-0 items-center gap-1 px-2 text-[13px] font-medium text-[#c2564b] disabled:opacity-50"
 									onclick={() => {
 										removing = { id: member.id, name };
 										removeOpen = true;
 									}}
 								>
-									{strings.profile.memberRemove}
+									<Icon name="trash" size={15} /> {strings.profile.memberRemove}
 								</button>
 							</div>
 						{/if}
@@ -562,17 +563,13 @@
 		</section>
 
 		{#if canDelete}
-			<section
-				class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] overflow-hidden"
-			>
-				<button
-					type="button"
-					class="flex min-h-12 w-full items-center justify-between px-5 py-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+			<section class={CARD_CLASS}>
+				<ActionRow
+					icon="trash"
+					tone="danger"
+					label={strings.profile.deleteProfile}
 					onclick={openDelete}
-				>
-					<span class="text-[14px] font-medium text-[#c2564b]">{strings.profile.deleteProfile}</span>
-					<span class="text-[#c2564b]/70"><Icon name="chevron-right" size={17} /></span>
-				</button>
+				/>
 			</section>
 		{/if}
 	{:else}

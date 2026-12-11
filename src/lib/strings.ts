@@ -311,7 +311,6 @@ const concerns = {
 	category: 'Category',
 	categoryColour: 'Colour',
 	categoryColourLabel: (colour: string) => `Colour ${colour}`,
-	categoryDelete: 'Delete',
 	categoryDeleteBlocked: (count: number) =>
 		`It has ${count} ${count === 1 ? 'concern' : 'concerns'}. Move them to another category first, then delete this one.`,
 	categoryDeleteConfirm: 'Delete this category?',

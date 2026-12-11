@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$lib/nav.ts';
 	import { page } from '$app/stores';
+	import ActionRow from '$lib/components/ActionRow.svelte';
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -432,13 +433,14 @@
 				>
 					<Icon name="plus" size={20} /> {strings.concerns.addEntry}
 				</button>
-				<button
-					type="button"
-					class="w-full h-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.07] text-[15px] font-medium text-[#c2564b]"
-					onclick={() => (confirming = true)}
-				>
-					{strings.concerns.deleteConcern}
-				</button>
+				<div class={CARD_CLASS}>
+					<ActionRow
+						icon="trash"
+						tone="danger"
+						label={strings.concerns.deleteConcern}
+						onclick={() => (confirming = true)}
+					/>
+				</div>
 			</div>
 		{/if}
 	</div>

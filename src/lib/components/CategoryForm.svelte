@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$lib/nav.ts';
+	import ActionRow from '$lib/components/ActionRow.svelte';
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
@@ -204,28 +205,22 @@
 		</section>
 
 		{#if editing}
-			<section class={CARD_CLASS}>
-				<div class="px-4 py-3.5 flex items-center justify-between gap-3">
-					<div>
-						<p class="text-[14px] font-medium text-black dark:text-white">
-							{strings.concerns.categoryDeleteTitle}
-						</p>
-						<p class="text-[12px] mt-muted">
-							{concernCount > 0
-								? strings.concerns.categoryDeleteBlocked(concernCount)
-								: strings.concerns.categoryDeleteFree}
-						</p>
-					</div>
-					<button
-						type="button"
-						class="shrink-0 h-10 px-4 rounded-xl text-[14px] font-medium text-[#c2564b] bg-black/[0.04] dark:bg-white/[0.07] disabled:opacity-40"
+			<div>
+				<div class={CARD_CLASS}>
+					<ActionRow
+						icon="trash"
+						tone="danger"
+						label={strings.concerns.categoryDeleteTitle}
 						disabled={concernCount > 0 || deleting}
 						onclick={() => (confirming = true)}
-					>
-						{strings.concerns.categoryDelete}
-					</button>
+					/>
 				</div>
-			</section>
+				<p class="mt-2 px-1 text-[11px] mt-muted text-center">
+					{concernCount > 0
+						? strings.concerns.categoryDeleteBlocked(concernCount)
+						: strings.concerns.categoryDeleteFree}
+				</p>
+			</div>
 		{/if}
 
 		{#if error}
