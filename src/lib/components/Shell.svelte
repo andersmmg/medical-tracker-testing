@@ -129,11 +129,12 @@
 		};
 	});
 
-	// Each screen starts at its top. The reset runs before the new page mounts,
-	// so no layout of the arriving page happens in the slide's first frame.
-	beforeNavigate(() => {
+	// Each screen starts at its top. This runs as the arriving page mounts, after
+	// its layout and before its first paint, so the page that leaves keeps the
+	// scroll it had for its whole exit instead of jumping to its top first.
+	function startAtTop(_node: HTMLElement) {
 		if (scroller) scroller.scrollTop = 0;
-	});
+	}
 
 	// The bar tabs are the screens a back goes Home from.
 	$effect(() => {
@@ -392,7 +393,7 @@
 			<div class="mx-auto w-full max-w-2xl pt-[var(--page-top)] lg:max-w-3xl">
 				<SessionSync />
 				{#key path}
-					<div use:slide={direction}>
+					<div use:slide={direction} use:startAtTop>
 						{@render children()}
 					</div>
 				{/key}
