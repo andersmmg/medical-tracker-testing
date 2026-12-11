@@ -94,23 +94,6 @@ class UpdateService {
 			: this.latest;
 	}
 
-	get resultLabel(): string {
-		switch (this.result) {
-			case 'checking':
-				return strings.settings.checking;
-			case 'current':
-				return strings.settings.upToDate;
-			case 'found':
-				return strings.settings.newVersionFound;
-			case 'offline':
-				return strings.settings.checkOffline;
-			case 'error':
-				return strings.settings.checkFailed;
-			default:
-				return strings.settings.notChecked;
-		}
-	}
-
 	dismiss() {
 		this.dismissed = true;
 	}

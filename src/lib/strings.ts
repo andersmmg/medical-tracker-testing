@@ -556,16 +556,12 @@ const settings = {
 	accentGreen: 'Green',
 	accentPlum: 'Plum',
 	accentSlate: 'Slate',
-	check: 'Check',
 	checkFailed: 'Couldn\'t check. Try again.',
-	checkForUpdates: 'Check for updates',
+	checkLink: 'Check for updates',
 	checkOffline: 'You are offline, unable to check.',
-	checking: 'Checking…',
 	componentStyle: 'Component style',
 	componentStyleHint: 'The app will reload when changed.',
-	deviceBuild: (version: string, commit: string) => `This device: ${version} · ${commit}`,
 	display: 'Display',
-	newestBuild: (label: string) => `Newest build: ${label}`,
 	newVersionFound: 'New version found',
 	backup: 'Backup',
 	backupAdded: (count: number) =>
@@ -625,7 +621,6 @@ const settings = {
 	themeSystem: 'System',
 	title: 'Settings',
 	upToDate: 'Up to date',
-	updates: 'Updates',
 	versionLine: (version: string, commit: string, time: string) =>
 		`Version ${version} · build ${commit} · ${time}`
 } as const;

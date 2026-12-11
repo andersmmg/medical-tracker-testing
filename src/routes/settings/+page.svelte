@@ -177,6 +177,20 @@ import { goto } from '$lib/nav.ts';
 		await goto('/');
 	}
 
+	/** The check is quiet in the card; its answer goes to the toast. */
+	async function checkUpdates() {
+		const result = await update.check();
+		toast.show(
+			result === 'found'
+				? strings.settings.newVersionFound
+				: result === 'offline'
+					? strings.settings.checkOffline
+					: result === 'error'
+						? strings.settings.checkFailed
+						: strings.settings.upToDate
+		);
+	}
+
 	type ReminderReason = '' | 'install' | 'denied' | 'noSupport' | 'saveFailed';
 
 	let reminderOn = $state(false);
@@ -566,30 +580,6 @@ import { goto } from '$lib/nav.ts';
 	</section>
 
 	<section>
-		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.updates}</p>
-		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<div class="px-4 py-3.5">
-				<div class="flex items-center justify-between gap-3">
-					<p class="whitespace-nowrap text-[14px] font-medium text-black dark:text-white">{strings.settings.checkForUpdates}</p>
-					<AppButton
-						variant="plain"
-						class="h-8! w-auto! shrink-0 whitespace-nowrap px-2.5! text-[12px]!"
-						onclick={() => void update.check()}
-						disabled={update.result === 'checking'}
-					>
-						{update.result === 'checking' ? strings.settings.checking : strings.settings.check}
-					</AppButton>
-				</div>
-				<p class="mt-1 text-[12px] mt-muted">
-					{strings.settings.deviceBuild(APP_VERSION, BUILD_COMMIT)}
-				</p>
-				<p class="text-[12px] mt-muted">{strings.settings.newestBuild(update.latestLabel)}</p>
-				<p class="text-[12px] mt-muted">{update.resultLabel}</p>
-			</div>
-		</Card>
-	</section>
-
-	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.reminders.title}</p>
 		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<div class="flex items-center justify-between gap-3 px-4 py-3.5">
@@ -746,6 +736,29 @@ import { goto } from '$lib/nav.ts';
 			<p class="mt-1 text-[12px] mt-muted">
 				{strings.settings.versionLine(APP_VERSION, BUILD_COMMIT, formatBuildTime(BUILD_TIME))}
 			</p>
+			<!-- One row holds both links, so a check or a new build never resizes it. -->
+			<div class="flex min-h-11 items-center justify-between gap-3">
+				<button
+					type="button"
+					class="flex min-h-11 items-center text-[12px] font-semibold text-accent disabled:opacity-50"
+					onclick={() => void checkUpdates()}
+					disabled={update.result === 'checking'}
+					aria-busy={update.result === 'checking'}
+				>
+					{strings.settings.checkLink}
+				</button>
+				{#if update.available}
+					<button
+						type="button"
+						class="flex min-h-11 items-center text-[12px] font-semibold text-accent disabled:opacity-50"
+						onclick={() => void update.apply(() => backupInfo !== null || signOutAllOpen)}
+						disabled={update.applying}
+						aria-busy={update.applying}
+					>
+						{strings.app.update}
+					</button>
+				{/if}
+			</div>
 		</Card>
 	</section>
 </div>
