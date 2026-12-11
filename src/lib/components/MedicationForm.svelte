@@ -66,6 +66,9 @@
 	// The row is in the store's cache already when the screen opens, so the form
 	// draws filled on its first frame. Only a row that has not answered waits.
 	const ready = $derived(!editing || !!medication);
+	// The picker ends with no shape. It clears the look and reads as the choice
+	// when nothing is set.
+	const lookChoices = [...LOOK_SHAPES, { value: '', label: strings.medications.shapeNone }];
 
 	const snapshot = () => JSON.stringify([form, start, end, refills]);
 	let opening = $state<string | null>(null);
@@ -222,11 +225,6 @@
 		form.status = next;
 	}
 
-	function clearLook() {
-		form.look_shape = '';
-		form.look_color = '';
-	}
-
 	function switchClass(active: boolean): string {
 		return `flex h-11 items-center justify-center rounded-xl transition-colors ${
 			active
@@ -286,34 +284,51 @@
 		</section>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<div class="flex items-center justify-between px-4 pt-3 pb-1">
-				<span class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.medications.look}
-				</span>
-				{#if form.look_shape || form.look_color}
-					<button
-						type="button"
-						class="-mr-2 h-11 px-2 text-[13px] font-medium text-accent"
-						onclick={clearLook}
-					>
-						{strings.medications.lookNone}
-					</button>
-				{/if}
-			</div>
-			<div class="px-4 pb-3">
+			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.medications.lookShape}
 				</span>
 				<div class="mt-2 grid grid-cols-5 gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]">
-					{#each LOOK_SHAPES as option (option.value)}
+					{#each lookChoices as option (option.value)}
 						<button
 							type="button"
 							class={switchClass(form.look_shape === option.value)}
 							aria-pressed={form.look_shape === option.value}
 							aria-label={option.label}
-							onclick={() => (form.look_shape = option.value)}
+							onclick={() => {
+								form.look_shape = option.value;
+								if (!option.value) form.look_color = '';
+							}}
 						>
-							<MedLook shape={option.value} colour={form.look_color} size={22} />
+							{#if option.value}
+								<MedLook shape={option.value} colour={form.look_color} size={22} />
+							{:else}
+								<svg
+									width="22"
+									height="22"
+									viewBox="0 0 24 24"
+									class="shrink-0 text-black/35 dark:text-white/40"
+									aria-hidden="true"
+								>
+									<circle
+										cx="12"
+										cy="12"
+										r="7.6"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="1.1"
+									/>
+									<line
+										x1="7.4"
+										y1="16.6"
+										x2="16.6"
+										y2="7.4"
+										stroke="currentColor"
+										stroke-width="1.1"
+										stroke-linecap="round"
+									/>
+								</svg>
+							{/if}
 						</button>
 					{/each}
 				</div>
