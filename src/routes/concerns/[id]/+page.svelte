@@ -409,7 +409,7 @@
 						<button type="button" onclick={() => goto(`/visits/${visit.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
 								<span class="block text-[14px] font-medium text-black dark:text-white truncate">
-									{formatDate(visit.starts_at)} · {visit.reason}
+									{strings.common.visitLine(formatDate(visit.starts_at), visit.reason)}
 								</span>
 								<span class="block text-[12px] mt-muted truncate">
 									{visitDoctor(visit.doctor_id)}

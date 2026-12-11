@@ -298,7 +298,7 @@ const medications = {
 	title: 'Medication',
 	visitFallback: 'Visit',
 	visitLabel: 'Visit',
-	visitLine: (date: string, reason: string) => `${date} · ${reason}`,
+
 	whatChanged: 'What changed'
 } as const;
 
@@ -713,6 +713,7 @@ const common = {
 	today: 'Today',
 	tomorrow: 'Tomorrow',
 	undo: 'Undo',
+	visitLine: (date: string, reason: string) => (reason.trim() ? `${date} · ${reason.trim()}` : date),
 	waitSeconds: (seconds: number) => `Wait ${seconds}s`,
 	yesterday: 'Yesterday'
 } as const;

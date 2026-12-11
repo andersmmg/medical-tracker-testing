@@ -68,7 +68,7 @@
 		if (!appointmentId) return null;
 		const visit = profileData.appointments.find((row) => row.id === appointmentId);
 		return visit
-			? strings.medications.visitLine(formatDate(visit.starts_at), visit.reason)
+			? strings.common.visitLine(formatDate(visit.starts_at), visit.reason)
 			: strings.medications.visitFallback;
 	}
 

@@ -236,7 +236,7 @@
 					</span>
 					<p class="mt-1 text-[15px] text-black dark:text-white">
 						{shownVisit
-							? strings.medications.visitLine(formatDate(shownVisit.starts_at), shownVisit.reason)
+							? strings.common.visitLine(formatDate(shownVisit.starts_at), shownVisit.reason)
 							: strings.medications.visitFallback}
 					</p>
 				</div>
@@ -252,7 +252,7 @@
 						<option value="">{strings.medications.noVisit}</option>
 						{#each visitOptions as visit (visit.id)}
 							<option value={visit.id} class="bg-white dark:bg-[#1c1f1e]">
-								{formatDate(visit.starts_at)} · {visit.reason}
+								{strings.common.visitLine(formatDate(visit.starts_at), visit.reason)}
 							</option>
 						{/each}
 					</select>

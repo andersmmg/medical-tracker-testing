@@ -25,7 +25,7 @@
 			medications,
 			concerns,
 			entries,
-			visitTitle: (visit) => `${formatDate(visit.starts_at)} · ${visit.reason}`,
+			visitTitle: (visit) => strings.common.visitLine(formatDate(visit.starts_at), visit.reason),
 			entryTitle: (entry) => entry.note?.trim() || strings.common.severityLabel(entry.severity)
 		})
 	);
