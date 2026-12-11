@@ -18,12 +18,18 @@
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 	let error = $state('');
 	let filledFor = $state<string | null>(null);
+	/** The form stays while the panel goes down, so the height never jumps. */
+	let alive = $state(false);
 
 	const profile = $derived(
 		appState.isOwner ? (appState.profiles.find((row) => row.id === ui.editProfileId) ?? null) : null
 	);
 
 	// The form fills once per profile, so typing is never overwritten.
+	$effect(() => {
+		if (ui.editProfileId !== null) alive = true;
+	});
+
 	$effect(() => {
 		if (!profile) {
 			filledFor = null;
@@ -68,8 +74,13 @@
 	}
 </script>
 
-<AppSheet opened={ui.editProfileId !== null} onBackdropClick={close} class="pb-safe">
-	{#if profile}
+<AppSheet
+	opened={ui.editProfileId !== null}
+	onBackdropClick={close}
+	onClosed={() => (alive = false)}
+	class="pb-safe"
+>
+	{#if alive}
 		<div class="contents" use:sheetDrag={{ onClose: close }}>
 		<div class="pt-2.5 pb-1 flex justify-center">
 			<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>

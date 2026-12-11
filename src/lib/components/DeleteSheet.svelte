@@ -1,6 +1,7 @@
 <script lang="ts">
 	import AppSheet from './AppSheet.svelte';
 	import { tierOf, type DeleteAction } from '$lib/deleteTiers.ts';
+	import { sheetStack } from '$lib/sheets.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { strings } from '$lib/strings.ts';
 	import { onMount } from 'svelte';
@@ -37,6 +38,8 @@
 	let held = false;
 	let href = '';
 	let confirmed = false;
+	/** The content stays while the panel goes down, so the height never jumps. */
+	let alive = $state(false);
 
 	const blocked = $derived(seconds > 0 || busy);
 
@@ -56,6 +59,7 @@
 			stop();
 			return;
 		}
+		alive = true;
 		start(wait);
 	});
 
@@ -110,12 +114,18 @@
 		if (blocked) return;
 		confirmed = true;
 		open = false;
-		onConfirm();
+		// The action lands once the panel is down, so nothing changes behind it.
+		void sheetStack.idle().then(() => onConfirm());
 	}
 </script>
 
-<AppSheet opened={open} onBackdropClick={cancel} class="pb-safe">
-	{#if open}
+<AppSheet
+	opened={open}
+	onBackdropClick={cancel}
+	onClosed={() => (alive = false)}
+	class="pb-safe"
+>
+	{#if alive}
 		<div class="contents" use:sheetDrag={{ onClose: cancel }}>
 			<div class="pt-2.5 pb-1 flex justify-center">
 				<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>

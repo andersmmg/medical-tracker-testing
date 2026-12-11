@@ -94,7 +94,14 @@
 
 	function close() {
 		open = false;
-		mode = 'main';
+	}
+
+	/** The action lands once the panel is down, so the page never moves with it. */
+	async function leave(href: string) {
+		sheetStack.giveWay();
+		close();
+		await sheetStack.idle();
+		goto(href);
 	}
 
 	function startNewProfile() {
@@ -113,15 +120,16 @@
 			return;
 		}
 		if (!item.href) return;
-		sheetStack.giveWay();
-		close();
-		// Let the panel go down first, so the page does not move with it.
-		await sheetStack.idle();
-		goto(item.href);
+		await leave(item.href);
 	}
 </script>
 
-<AppSheet opened={open} onBackdropClick={close} class="pb-safe">
+<AppSheet
+	opened={open}
+	onBackdropClick={close}
+	onClosed={() => (mode = 'main')}
+	class="pb-safe"
+>
 	<div
 		class="mx-auto flex max-h-[76vh] w-full max-w-2xl flex-col"
 		bind:this={sheetNode}
@@ -201,8 +209,7 @@
 						<button
 							type="button"
 							onclick={() => {
-								close();
-								goto('/meds/new');
+								void leave('/meds/new');
 							}}
 							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent"
 						>
@@ -216,8 +223,7 @@
 						{#each medList as med (med.id)}
 							<button type="button"
 								onclick={() => {
-									close();
-									goto(`/meds/${med.id}/changes/new`);
+									void leave(`/meds/${med.id}/changes/new`);
 								}}
 								class="flex w-full min-h-14 items-center gap-2 px-4 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 							>
@@ -244,8 +250,7 @@
 						</p>
 						<button type="button"
 							onclick={() => {
-								close();
-								goto('/concerns/new');
+								void leave('/concerns/new');
 							}}
 							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent"
 						>
@@ -259,8 +264,7 @@
 						{#each concernList as concern (concern.id)}
 							<button type="button"
 								onclick={() => {
-									close();
-									goto(`/concerns/${concern.id}/entries/new`);
+									void leave(`/concerns/${concern.id}/entries/new`);
 								}}
 								class="flex w-full min-h-14 items-center gap-2 px-4 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 							>

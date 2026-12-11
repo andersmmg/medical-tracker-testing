@@ -6,11 +6,14 @@
 	let {
 		opened = false,
 		onBackdropClick,
+		onClosed,
 		class: className = '',
 		children
 	}: {
 		opened?: boolean;
 		onBackdropClick?: () => void;
+		/** Runs once the panel is down, so the content can come out. */
+		onClosed?: () => void;
 		class?: string;
 		children?: Snippet;
 	} = $props();
@@ -26,8 +29,14 @@
 		if (want === asked) return;
 		asked = want;
 		const setShown = (on: boolean) => (shown = on);
-		if (want) void sheetStack.open(panel, setShown);
-		else void sheetStack.close(panel, setShown);
+		if (want) {
+			void sheetStack.open(panel, setShown);
+			return;
+		}
+		void sheetStack.close(panel, setShown).then(() => {
+			// A quick reopen keeps its content for the new slide.
+			if (!asked && !shown) onClosed?.();
+		});
 	});
 </script>
 

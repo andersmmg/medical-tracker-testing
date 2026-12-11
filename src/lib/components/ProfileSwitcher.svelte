@@ -51,6 +51,10 @@
 
 	function close() {
 		open = false;
+	}
+
+	/** The list is back once the panel is down, so the height never jumps. */
+	function settle() {
 		view = 'list';
 		name = '';
 		error = null;
@@ -121,6 +125,7 @@
 			await session.refresh().catch(() => {});
 			signingOut = false;
 			close();
+			await sheetStack.idle();
 			await goto('/');
 		}
 	}
@@ -133,7 +138,7 @@
 	}
 </script>
 
-<AppSheet opened={open} onBackdropClick={close} class="pb-safe">
+<AppSheet opened={open} onBackdropClick={close} onClosed={settle} class="pb-safe">
 	<div class="contents" bind:this={sheetNode} use:sheetDrag={{ onClose: close }}>
 	<div class="pt-2.5 pb-1 flex justify-center">
 		<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>

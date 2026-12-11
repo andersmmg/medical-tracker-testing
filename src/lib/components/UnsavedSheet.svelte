@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$lib/nav.ts';
+	import { sheetStack } from '$lib/sheets.ts';
 	import AppSheet from './AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
@@ -22,14 +23,28 @@
 		};
 	});
 
+	let alive = $state(false);
+
+	$effect(() => {
+		if (unsaved.ask) alive = true;
+	});
+
 	async function discard() {
 		const target = await unsaved.discard();
-		if (target) void goto(target, { replaceState: true });
+		if (!target) return;
+		// The panel goes down first, so it never leaves in the middle of a slide.
+		await sheetStack.idle();
+		void goto(target, { replaceState: true });
 	}
 </script>
 
-<AppSheet opened={unsaved.ask} onBackdropClick={() => unsaved.keep()} class="pb-safe">
-	{#if unsaved.ask}
+<AppSheet
+	opened={unsaved.ask}
+	onBackdropClick={() => unsaved.keep()}
+	onClosed={() => (alive = false)}
+	class="pb-safe"
+>
+	{#if alive}
 		<div class="contents" use:sheetDrag={{ onClose: () => unsaved.keep() }}>
 			<div class="pt-2.5 pb-1 flex justify-center">
 				<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>

@@ -6,6 +6,7 @@
 	import { Button } from 'konsta/svelte';
 	import AppSheet from './AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
+	import { sheetStack } from '$lib/sheets.ts';
 	import Icon from './Icon.svelte';
 
 	let {
@@ -73,6 +74,8 @@
 			code = '';
 			onJoined?.(data.profileId);
 			onClose?.();
+			// Let the panel go down first, so the page does not move with it.
+			await sheetStack.idle();
 			await goto('/');
 		} catch {
 			fail(strings.errors.joinFailed);
