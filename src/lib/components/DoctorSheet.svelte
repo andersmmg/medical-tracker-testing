@@ -11,6 +11,7 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
+	import { onMount } from 'svelte';
 
 	/**
 	 * One doctor picker for every form. Single picks close it; multi picks stay
@@ -44,7 +45,11 @@
 	let view = $state<'list' | 'new'>('list');
 	let query = $state('');
 	let shared = $state<Shared[]>([]);
-	let searchInput = $state<HTMLInputElement | null>(null);
+	/** The visible viewport above the keyboard, and where it starts. */
+	let viewportHeight = $state(0);
+	let viewportTop = $state(0);
+	/** The viewport as the sheet opened: the keyboard is measured from here. */
+	let openHeight = $state(0);
 
 	let shareOpen = $state(false);
 	let shareSource = $state<Doctor | null>(null);
@@ -79,6 +84,45 @@
 			(profile) => profile.id !== appState.activeProfileId && writable.has(profile.id)
 		)
 	);
+
+	// The search field waits for a tap, so the sheet opens with the keyboard
+	// down. When the keyboard comes up the sheet takes the view above it, and
+	// when it goes the sheet returns to its partial height.
+	const keyboard = $derived(openHeight > 0 && openHeight - viewportHeight > 120);
+	const panelStyle = $derived(
+		keyboard
+			? `padding-bottom: ${Math.max(0, window.innerHeight - viewportTop - viewportHeight)}px`
+			: ''
+	);
+	const panelHeight = $derived(
+		keyboard ? `${Math.max(240, viewportHeight - 8)}px` : '76vh'
+	);
+
+	onMount(() => {
+		const vv = window.visualViewport;
+		const sync = () => {
+			viewportHeight = vv?.height ?? window.innerHeight;
+			viewportTop = vv?.offsetTop ?? 0;
+		};
+		sync();
+		vv?.addEventListener('resize', sync);
+		vv?.addEventListener('scroll', sync);
+		window.addEventListener('resize', sync);
+		return () => {
+			vv?.removeEventListener('resize', sync);
+			vv?.removeEventListener('scroll', sync);
+			window.removeEventListener('resize', sync);
+		};
+	});
+
+	$effect(() => {
+		if (!open) return;
+		const height = window.visualViewport?.height ?? window.innerHeight;
+		const top = window.visualViewport?.offsetTop ?? 0;
+		viewportHeight = height;
+		viewportTop = top;
+		openHeight = height;
+	});
 
 	// The shared doctors from the other profiles, one row per link. A link this
 	// profile already has is left to the list above.
@@ -118,10 +162,6 @@
 		return () => {
 			live = false;
 		};
-	});
-
-	$effect(() => {
-		if (open && view === 'list') searchInput?.focus();
 	});
 
 	$effect(() => {
@@ -184,8 +224,12 @@
 	}
 </script>
 
-<AppSheet opened={open} onBackdropClick={close} class="pb-safe">
-	<div class="mx-auto flex max-h-[76vh] w-full max-w-2xl flex-col" use:sheetDrag={{ onClose: close }}>
+<AppSheet opened={open} onBackdropClick={close} class="pb-safe" style={panelStyle}>
+	<div
+		class="mx-auto flex max-h-[76vh] w-full max-w-2xl flex-col"
+		style="max-height: {panelHeight}"
+		use:sheetDrag={{ onClose: close }}
+	>
 		<div class="pt-2.5 pb-1 flex justify-center">
 			<div class="h-1 w-9 rounded-full bg-black/15 dark:bg-white/20"></div>
 		</div>
@@ -223,7 +267,6 @@
 					>
 						<Icon name="search" size={16} class="shrink-0 text-icon-muted" />
 						<input
-							bind:this={searchInput}
 							bind:value={query}
 							type="search"
 							autocomplete="off"
