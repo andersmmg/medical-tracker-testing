@@ -2,7 +2,6 @@
 	import { goto } from '$lib/nav.ts';
 	import { page } from '$app/stores';
 	import Field from '$lib/components/Field.svelte';
-	import Icon from '$lib/components/Icon.svelte';
 	import SeverityPicker from '$lib/components/SeverityPicker.svelte';
 	import TagField from '$lib/components/TagField.svelte';
 	import { clampSeverity, currentSeverity } from '$lib/concerns.ts';
@@ -140,7 +139,7 @@
 {:else}
 	<form class="px-4 pb-6 space-y-3" onsubmit={onSubmit} use:startOnEdit={startEditing}>
 		<div class="px-1">
-			<p class="text-[13px] mt-muted">{concern.title}</p>
+			<p class="text-[19px] text-black dark:text-white">{concern.title}</p>
 		</div>
 
 		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] px-4 py-3">
@@ -152,31 +151,22 @@
 			</div>
 		</section>
 
+		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07]">
+			<TagField bind:tags used={usedTags} />
+		</section>
+
 		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07] divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			<Field
 				label={strings.concerns.entryNote}
 				bind:value={note}
 				placeholder={strings.concerns.entryNotePlaceholder}
 			/>
-			<Field
-				label={strings.concerns.entryDate}
-				type="date"
-				bind:value={date}
-				hint={strings.concerns.optional}
-			/>
+			<Field label={strings.concerns.entryDate} type="date" bind:value={date} />
 			<Field label={strings.concerns.entryTime} type="time" bind:value={time} />
-		</section>
-
-		<section class="rounded-2xl bg-white dark:bg-white/[0.06] border border-black/[0.04] dark:border-white/[0.07]">
-			<TagField bind:tags used={usedTags} />
 		</section>
 
 		{#if error}
 			<p class="px-1 text-[13px] text-[#c2564b]" role="alert">{error}</p>
 		{/if}
-
-		<p class="px-1 text-[12px] mt-muted flex items-center gap-1.5">
-			<Icon name="note" size={13} /> {strings.concerns.entryHint}
-		</p>
 	</form>
 {/if}

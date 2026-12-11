@@ -352,7 +352,6 @@ const concerns = {
 	entryDays: (days: number) =>
 		days === 1 ? '1 day since the last entry' : `${days} days since the last entry`,
 	entryDeleted: 'Entry deleted',
-	entryHint: 'Entries are kept in the history.',
 	entryNote: 'Note',
 	entryNotePlaceholder: 'Worse after walking.',
 	entryTime: 'Time',
@@ -413,7 +412,6 @@ const concerns = {
 	tagNew: (tag: string) => `Add “${tag}”`,
 	tagRemove: (tag: string) => `Remove ${tag}`,
 	tags: 'Tags',
-	tagsHint: 'For this entry.',
 	tagsPlaceholder: 'After walking',
 	title: 'Title',
 	titlePlaceholder: 'Stomachache'

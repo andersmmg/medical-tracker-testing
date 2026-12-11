@@ -46,7 +46,6 @@
 			}}
 		/>
 	</label>
-	<p class="mt-1 text-[11px] mt-muted">{strings.concerns.tagsHint}</p>
 
 	{#if tags.length > 0}
 		<div class="mt-2 flex flex-wrap gap-x-1.5 gap-y-1">
