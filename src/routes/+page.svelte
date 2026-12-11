@@ -6,7 +6,14 @@
 	import QuietMark from '$lib/components/QuietMark.svelte';
 	import Row from '$lib/components/Row.svelte';
 	import { formatDate, formatTime, isVisitPassed, relativeDays } from '$lib/dates.ts';
-	import { currentSeverity, isOpen, isQuiet, lastActivity, severityWord } from '$lib/concerns.ts';
+	import {
+		currentSeverity,
+		isOpen,
+		isQuiet,
+		lastEntryAt,
+		lastEntryWhen,
+		severityWord
+	} from '$lib/concerns.ts';
 	import { hasLook } from '$lib/med-look.ts';
 	import { viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
@@ -82,25 +89,20 @@
 			})
 			.slice(0, 3)
 	);
-	// Open concerns (active or watching), active first, at most three. Within a
-	// group the newest activity comes first.
+	// Open concerns (active or watching together), oldest last entry first, at
+	// most three: the ones that need an entry soonest sit at the top. A concern
+	// with no entry counts as the oldest.
 	const openConcerns = $derived(
 		concerns
 			.filter((concern) => isOpen(concern))
 			.slice()
-			.sort((a, b) => {
-				const rank = statusRank(a) - statusRank(b);
-				const at = lastActivity(a, entriesFor(a.id))?.getTime() ?? 0;
-				const bt = lastActivity(b, entriesFor(b.id))?.getTime() ?? 0;
-				return rank || bt - at || a.title.localeCompare(b.title);
-			})
+			.sort(
+				(a, b) =>
+					lastEntryAt(entriesFor(a.id)) - lastEntryAt(entriesFor(b.id)) ||
+					a.title.localeCompare(b.title)
+			)
 			.slice(0, 3)
 	);
-
-	/** Active concerns sit above watching ones; the list keeps their own order. */
-	function statusRank(concern: { status: string }) {
-		return concern.status === 'active' ? 0 : 1;
-	}
 
 	function entriesFor(concernId: string) {
 		return concernEntries.filter((entry) => entry.concern_id === concernId);
@@ -369,7 +371,7 @@
 									{#if isQuiet(concern, entriesFor(concern.id))}<QuietMark />{/if}
 								</span>
 								<span class="block text-[12px] mt-muted truncate">
-									{concern.status === 'watching' ? strings.home.statusWatching : strings.home.statusActive}
+									{lastEntryWhen(entriesFor(concern.id))}
 								</span>
 							</span>
 							<span class="shrink-0 text-[13px] font-medium text-black/60 dark:text-white/65">

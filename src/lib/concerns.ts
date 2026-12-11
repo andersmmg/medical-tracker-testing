@@ -1,5 +1,5 @@
 import type { Concern, ConcernEntry, ConcernStatus } from '$lib/jazz.generated.ts';
-import { daysFromToday, minutesOf } from '$lib/dates.ts';
+import { daysFromToday, formatDate, minutesOf } from '$lib/dates.ts';
 import { strings } from '$lib/strings.ts';
 
 export const CONCERN_STATUS_LABELS: Record<ConcernStatus, string> = {
@@ -99,6 +99,43 @@ export function lastActivity(
 		entries as Pick<ConcernEntry, 'occurred_on' | 'severity' | 'no_date'>[]
 	);
 	return (latest && entryDate(latest)) ?? concern.started_on ?? null;
+}
+
+/** The newest entry by its day and its own time, or null when none has a date. */
+function newestMoment(
+	entries: Pick<ConcernEntry, 'occurred_on' | 'occurred_time' | 'created_at' | 'no_date'>[]
+): { day: Date; at: number } | null {
+	let best: { day: Date; at: number } | null = null;
+	for (const entry of entries) {
+		const day = entryDate(entry);
+		if (!day) continue;
+		const at = day.getTime() + (entryMinutes(entry) ?? 0) * 60_000;
+		if (!best || at > best.at) best = { day, at };
+	}
+	return best;
+}
+
+/** The newest entry as a moment, or 0 when there is none. Oldest sorts first. */
+export function lastEntryAt(
+	entries: Pick<ConcernEntry, 'occurred_on' | 'occurred_time' | 'created_at' | 'no_date'>[]
+): number {
+	return newestMoment(entries)?.at ?? 0;
+}
+
+/**
+ * When the newest entry was, in the short voice Home uses: today, yesterday,
+ * a few days ago, then the date once that reads better.
+ */
+export function lastEntryWhen(
+	entries: Pick<ConcernEntry, 'occurred_on' | 'occurred_time' | 'created_at' | 'no_date'>[]
+): string {
+	const newest = newestMoment(entries);
+	if (!newest) return strings.concerns.noEntries;
+	const days = -daysFromToday(newest.day);
+	if (days <= 0) return strings.common.today;
+	if (days === 1) return strings.common.yesterday;
+	if (days < 7) return strings.common.daysAgo(days);
+	return formatDate(newest.day);
 }
 
 /** Days since the newest entry, or a plain mark when that entry has no date. */

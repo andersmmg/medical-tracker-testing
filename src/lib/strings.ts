@@ -75,8 +75,6 @@ const home = {
 	startHereDoctor: 'Add a doctor',
 	startHereMedication: 'Add a medication',
 	startHereTitle: 'Start here',
-	statusActive: 'Active',
-	statusWatching: 'Watching',
 	toBringUp: (count: number) => `${count} ${count === 1 ? 'item' : 'items'} to bring up`,
 	visitsEmpty: 'No visits booked',
 	visitsEmptyHint: 'Add one when you book the appointment.'
