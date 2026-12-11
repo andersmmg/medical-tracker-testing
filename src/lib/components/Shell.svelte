@@ -26,7 +26,6 @@
 		goto as open,
 		isGuard,
 		isQuietPop,
-		isRoot,
 		previous,
 		seed,
 		setRoots
@@ -168,10 +167,11 @@
 		}, 250);
 	});
 
-	// A close request is what Android sends first for a back press. On Home the
-	// watcher takes it, so the app stays open and no history entry is spent.
-	// A sheet, the search field or the unsaved question owns the press while it
-	// is open, so the watcher goes and comes back with the screen.
+	// A close request is what Android sends first for a back press. The watcher
+	// takes every press on a screen, so no history entry is spent and no entry can
+	// run out. On Home the press goes nowhere; on any other screen it goes back
+	// inside the app. A sheet, the search field or a form with changes owns the
+	// press while it is open, so the watcher goes and comes back with the screen.
 	type Guard = {
 		destroy: () => void;
 		addEventListener: (type: string, run: (event: Event) => void) => void;
@@ -180,7 +180,7 @@
 
 	$effect(() => {
 		guardGen;
-		if (path !== HOME_TAB.href || panelOpen || searchOpen || unsaved.ask) return;
+		if (panelOpen || searchOpen || unsaved.dirty || unsaved.ask || ui.sheets > 0) return;
 		const Ctor = (globalThis as unknown as { CloseWatcher?: new () => Guard }).CloseWatcher;
 		if (typeof Ctor !== 'function') return;
 		let watcher: Guard;
@@ -189,7 +189,10 @@
 		} catch {
 			return;
 		}
-		watcher.addEventListener('cancel', (event) => event.preventDefault());
+		watcher.addEventListener('cancel', (event) => {
+			event.preventDefault();
+			backOne();
+		});
 		// A request with no tap behind it goes through; stay ready for the next.
 		watcher.addEventListener('close', () => (guardGen += 1));
 		return () => watcher.destroy();
@@ -254,12 +257,9 @@
 		// above takes this press before it reaches the history.
 		if (path === HOME_TAB.href) return;
 
-		// Another bar tab goes Home.
-		const target = previous(path) ?? (isRoot(path) ? HOME_TAB.href : nav?.back);
-		if (!target) {
-			armGuard();
-			return;
-		}
+		// Another bar tab goes Home. A trail that runs out goes Home too: the app,
+		// not the browser, always opens the next screen.
+		const target = previous(path) ?? nav?.back ?? HOME_TAB.href;
 		if (unsaved.dirty) {
 			unsaved.askToLeave(target);
 			return;

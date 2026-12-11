@@ -73,11 +73,12 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   motion gets no slide at all.
 - **Back**: the system back gesture and the Android back button follow the app, not the browser
   history. A back on a detail or a form goes to the screen the person came from, and a form that
-  saved leaves no step behind, so one back ends the whole flow. A sheet or a dialog closes on   the back first. On Home a back keeps the app open and shows no message, however many times it is
-  pressed; on any other bar tab a back goes Home. Home spends no history entry at all: the back is
-  a close request, and a `CloseWatcher` cancels it. Every other screen holds one copy of its own
-  URL, so a back stops there and never lands on an older page. A browser without close requests
-  keeps no entry on Home, so a back there leaves the app.
+  saved leaves no step behind, so one back ends the whole flow. A sheet or a dialog closes on   the back first. Every screen takes a back press as a close request through a `CloseWatcher` and
+  cancels it, so the app always picks the next screen and no history entry is spent. On Home the
+  press does nothing and shows no message, however many times it comes; on any other screen the
+  app opens the screen the person came from, and a bar tab opens Home. A sheet, the search field
+  or a form with changes owns the press while it is open. A browser without close requests falls
+  back to one held entry per screen, so a back still stops on the screen and never leaves the app.
 - **No word lookup**: a tap or a long press on the shell does not select text or open a lookup, so
   the app behaves like an app when it is installed. The share code and every field stay
   selectable.

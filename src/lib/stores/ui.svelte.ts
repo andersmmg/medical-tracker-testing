@@ -22,6 +22,8 @@ class UiState {
 	joinOpen = $state(false);
 	/** The profile whose name and colour is open for editing, or null. */
 	editProfileId = $state<string | null>(null);
+	/** Sheets on screen now. A system back closes one before it moves the app. */
+	sheets = $state(0);
 	#token = 0;
 
 	openJoin() {

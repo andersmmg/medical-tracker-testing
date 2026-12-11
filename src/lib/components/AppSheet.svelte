@@ -2,6 +2,7 @@
 	import { Sheet } from 'konsta/svelte';
 	import type { Snippet } from 'svelte';
 	import { sheetStack } from '$lib/sheets.ts';
+	import { ui } from '$lib/stores/ui.svelte.ts';
 
 	let {
 		opened = false,
@@ -17,6 +18,16 @@
 		class?: string;
 		children?: Snippet;
 	} = $props();
+
+	// The shell keeps its system back off while a sheet is up, so the sheet's own
+	// history entry takes the press and closes it.
+	$effect(() => {
+		if (!opened) return;
+		ui.sheets += 1;
+		return () => {
+			ui.sheets -= 1;
+		};
+	});
 
 	const id = sheetStack.name();
 	const panel = () => document.querySelector<HTMLElement>(`[data-sheet="${id}"]`);
