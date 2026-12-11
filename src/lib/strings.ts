@@ -597,8 +597,6 @@ const settings = {
 	otherProfilesEmpty: 'No other profiles yet.',
 	otherProfilesHint: 'Visits from the profiles you pick will show on your primary profile.',
 	otherProfilesSwitch: 'Show other profiles\' visits',
-	reload: 'Reload app',
-	reloadHint: 'Restart the app fully.',
 	signOutAll: 'Sign out of all devices',
 	signOutAllBody: 'All devices will need to be signed in again.',
 	signOutAllBusy: 'Signing out…',

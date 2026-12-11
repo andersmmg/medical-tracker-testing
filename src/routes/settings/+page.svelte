@@ -586,16 +586,6 @@ import { goto } from '$lib/nav.ts';
 				<p class="text-[12px] mt-muted">{strings.settings.newestBuild(update.latestLabel)}</p>
 				<p class="text-[12px] mt-muted">{update.resultLabel}</p>
 			</div>
-			<button
-				class="flex w-full items-center justify-between px-4 py-3.5 text-left"
-				onclick={() => location.reload()}
-			>
-				<span>
-					<span class="block text-[14px] font-medium text-black dark:text-white">{strings.settings.reload}</span>
-					<span class="block text-[12px] mt-muted">{strings.settings.reloadHint}</span>
-				</span>
-				<span class="text-icon-disabled"><Icon name="refresh" size={17} /></span>
-			</button>
 		</Card>
 	</section>
 
