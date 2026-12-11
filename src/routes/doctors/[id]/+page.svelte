@@ -41,6 +41,7 @@
 	import { clock } from '$lib/stores/clock.svelte.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
+	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import type { Doctor } from '$lib/jazz.generated.ts';
 	import { getDb } from 'jazz-tools/svelte';
@@ -51,13 +52,23 @@
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
 	const doctors = $derived(profileData.doctors);
-	const appointments = $derived(profileData.appointments);
+	// A shared doctor opens from the main list without switching profile.
+	const sharedDoctors = $derived(sharedVisits.usable ? sharedVisits.doctors : []);
+	const appointments = $derived(
+		sharedVisits.usable
+			? [...profileData.appointments, ...sharedVisits.visits]
+			: profileData.appointments
+	);
 	const concernTags = $derived(profileData.concernDoctors);
 	const concerns = $derived(profileData.concerns);
 	const concernEntries = $derived(profileData.concernEntries);
 	const medications = $derived(profileData.medications);
 
-	const doctor = $derived(doctors.find((row) => row.id === id) ?? null);
+	const doctor = $derived(
+		doctors.find((row) => row.id === id) ?? sharedDoctors.find((row) => row.id === id) ?? null
+	);
+	/** True when this doctor belongs to the profile that is open. */
+	const own = $derived(!!doctor && doctor.profile_id === appState.activeProfileId);
 	/** Concerns tagged to this doctor: open ones first, then the rest. */
 	const taggedConcerns = $derived.by(() => {
 		const ids = new Set(
@@ -137,7 +148,7 @@
 	$effect(() => {
 		if (!ui.nav) return;
 		ui.nav.title = doctor?.name ?? strings.doctors.titleOne;
-		const canEdit = appState.canEdit;
+		const canEdit = appState.canEdit && own;
 		ui.nav.actionLabel = canEdit ? strings.doctors.edit : undefined;
 		ui.nav.action = canEdit ? openEdit : undefined;
 	});
@@ -303,12 +314,13 @@
 			<p class="px-1 text-[12px] mt-muted">{strings.doctors.sharedNote}</p>
 		{/if}
 
-		{#if upcoming.length > 0}
-			{@const next = upcoming[0]}
-			<div>
+		{#if own || upcoming.length > 0}
+			{#if upcoming.length > 0}
+				{@const next = upcoming[0]}
+				<div>
 				<div class="flex items-center justify-between px-1 pb-2">
 					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.doctors.nextVisit}</p>
-					{#if appState.canEdit && !doctor.archived}
+					{#if appState.canEdit && own && !doctor.archived}
 						<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent">
 							{strings.doctors.newVisit}
 						</button>
@@ -331,21 +343,23 @@
 					</div>
 				</button>
 			</div>
-		{:else}
-			<div class="flex items-center justify-between px-1">
-				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.doctors.nextVisit}</p>
-				{#if appState.canEdit && !doctor.archived}
-					<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent">
-						{strings.doctors.newVisit}
-					</button>
-				{/if}
-			</div>
+			{:else}
+				<div class="flex items-center justify-between px-1">
+					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.doctors.nextVisit}</p>
+					{#if appState.canEdit && own && !doctor.archived}
+						<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent">
+							{strings.doctors.newVisit}
+						</button>
+					{/if}
+				</div>
+			{/if}
 		{/if}
 
-		<div>
-			<div class="flex items-center justify-between px-1 pb-2">
-				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.doctors.pastVisits}
+		{#if own || past.length > 0}
+			<div>
+				<div class="flex items-center justify-between px-1 pb-2">
+					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+						{strings.doctors.pastVisits}
 				</p>
 				{#if hiddenPast > 0}
 					<button
@@ -378,7 +392,8 @@
 					<ShowMore hidden={hiddenPast} onclick={() => (shownPast += STEP)} />
 				{/if}
 			{/if}
-		</div>
+			</div>
+		{/if}
 
 		{#if taggedConcerns.length > 0}
 			<div>
@@ -450,7 +465,7 @@
 			</div>
 		{/if}
 
-		{#if appState.canEdit}
+		{#if appState.canEdit && own}
 			<div class="pt-2">
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					<ActionRow
