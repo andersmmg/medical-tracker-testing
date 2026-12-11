@@ -1,19 +1,21 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
 
-	/** One grouped action row: a 32 px circle, a short label and a chevron. */
+	/** One grouped action row: an optional 32 px circle, a short label and a chevron. */
 	let {
-		icon,
 		label,
 		onclick,
+		icon = '',
 		tone = 'plain',
-		disabled = false
+		disabled = false,
+		chevron = true
 	}: {
-		icon: string;
 		label: string;
 		onclick: () => void;
-		tone?: 'plain' | 'danger';
+		icon?: string;
+		tone?: 'plain' | 'danger' | 'accent';
 		disabled?: boolean;
+		chevron?: boolean;
 	} = $props();
 </script>
 
@@ -23,17 +25,23 @@
 	{disabled}
 	{onclick}
 >
-	<span
-		class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {tone === 'danger'
-			? 'bg-[#c2564b]/10 text-[#c2564b]'
-			: 'bg-black/[0.04] text-black/55 dark:bg-white/[0.08] dark:text-white/60'}"
-	>
-		<Icon name={icon} size={17} />
-	</span>
+	{#if icon}
+		<span
+			class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {tone === 'danger'
+				? 'bg-[#c2564b]/10 text-[#c2564b]'
+				: 'bg-black/[0.04] text-black/55 dark:bg-white/[0.08] dark:text-white/60'}"
+		>
+			<Icon name={icon} size={17} />
+		</span>
+	{/if}
 	<span
 		class="min-w-0 flex-1 truncate text-[15px] font-medium {tone === 'danger'
 			? 'text-[#c2564b]'
-			: 'text-black dark:text-white'}">{label}</span
+			: tone === 'accent'
+				? 'text-accent'
+				: 'text-black dark:text-white'}">{label}</span
 	>
-	<span class="shrink-0 text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
+	{#if chevron}
+		<span class="shrink-0 text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
+	{/if}
 </button>

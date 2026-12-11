@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { goto } from '$lib/nav.ts';
+	import ActionRow from './ActionRow.svelte';
+	import { CARD_CLASS } from './ui.ts';
 	import { sheetStack } from '$lib/sheets.ts';
 	import AppSheet from './AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
@@ -70,33 +72,29 @@
 			</div>
 
 			<div class="px-4 pb-6 pt-4">
-				<div class="flex flex-col gap-1 rounded-2xl bg-black/[0.06] p-1 dark:bg-white/[0.08]">
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					{#if unsaved.saveHandler}
-						<button
-							type="button"
-							class="h-12 w-full rounded-xl bg-accent-fill text-[15px] font-medium text-white disabled:opacity-60"
+						<ActionRow
+							label={strings.unsaved.save}
+							tone="accent"
+							chevron={false}
 							disabled={saving}
 							onclick={save}
-						>
-							{strings.unsaved.save}
-						</button>
+						/>
 					{/if}
-					<button
-						type="button"
-						class="h-12 w-full rounded-xl bg-[#c2564b]/10 text-[15px] font-medium text-[#c2564b] disabled:opacity-60 dark:bg-[#c2564b]/20"
+					<ActionRow
+						label={strings.unsaved.discard}
+						tone="danger"
+						chevron={false}
 						disabled={saving}
 						onclick={() => void discard()}
-					>
-						{strings.unsaved.discard}
-					</button>
-					<button
-						type="button"
-						class="h-12 w-full rounded-xl bg-white text-[15px] font-medium text-black disabled:opacity-60 dark:bg-white/[0.14] dark:text-white"
+					/>
+					<ActionRow
+						label={strings.unsaved.stay}
+						chevron={false}
 						disabled={saving}
 						onclick={() => unsaved.keep()}
-					>
-						{strings.unsaved.stay}
-					</button>
+					/>
 				</div>
 			</div>
 		</div>
