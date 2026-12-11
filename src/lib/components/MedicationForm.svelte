@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { goto } from '$lib/nav.ts';
+	import DoctorSheet from '$lib/components/DoctorSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
-	import { byName, CARD_CLASS } from '$lib/components/ui.ts';
+	import Icon from '$lib/components/Icon.svelte';
+	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import {
 		createMedication,
 		stopMedicationWithNote,
@@ -57,12 +59,11 @@
 	let nameInput = $state<HTMLInputElement | null>(null);
 	let dosageInput = $state<HTMLInputElement | null>(null);
 	let frequencyInput = $state<HTMLInputElement | null>(null);
+	let prescriberSheet = $state(false);
 	let profileIdAtStart: string | null = appState.activeProfileId;
 
-	const doctorOptions = $derived(
-		profileData.doctors
-			.filter((doc) => !doc.archived || doc.id === form.prescriber_id)
-			.sort(byName)
+	const chosenPrescriber = $derived(
+		profileData.doctors.find((doctor) => doctor.id === form.prescriber_id) ?? null
 	);
 	// The row is in the store's cache already when the screen opens, so the form
 	// draws filled on its first frame. Only a row that has not answered waits.
@@ -385,22 +386,30 @@
 		</section>
 
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<label class="block px-4 py-3">
+			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.medications.prescriberLabel}
 				</span>
-				<select
-					class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
-					bind:value={form.prescriber_id}
+				<button
+					type="button"
+					onclick={() => (prescriberSheet = true)}
+					class="mt-1.5 flex min-h-11 w-full items-center gap-2 text-left"
 				>
-					<option value="">{strings.medications.noPrescriber}</option>
-					{#each doctorOptions as doctor (doctor.id)}
-						<option value={doctor.id} class="bg-white dark:bg-[#1c1f1e]">
-							{strings.medications.prescriberOption(doctor.name, doctor.specialty)}
-						</option>
-					{/each}
-				</select>
-			</label>
+					<span
+						class="min-w-0 flex-1 truncate text-[16px] {chosenPrescriber
+							? 'text-black dark:text-white'
+							: 'text-black/40 dark:text-white/40'}"
+					>
+						{chosenPrescriber
+							? strings.medications.prescriberOption(
+									chosenPrescriber.name,
+									chosenPrescriber.specialty
+								)
+							: strings.medications.noPrescriber}
+					</span>
+					<Icon name="chevron-down" size={18} class="shrink-0 text-icon-muted" />
+				</button>
+			</div>
 			<Field
 				label={strings.medications.pharmacyLabel}
 				bind:value={form.pharmacy}
@@ -445,6 +454,15 @@
 		{/if}
 	</form>
 {/if}
+
+<DoctorSheet
+	bind:open={prescriberSheet}
+	selected={form.prescriber_id ? [form.prescriber_id] : []}
+	allowNone
+	noneLabel={strings.medications.noPrescriber}
+	onPick={(picked) => (form.prescriber_id = picked.id)}
+	onClear={() => (form.prescriber_id = '')}
+/>
 
 <style>
 	.none-look :global(svg) {

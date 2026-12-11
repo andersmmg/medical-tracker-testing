@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { goto } from '$lib/nav.ts';
+	import DoctorSheet from '$lib/components/DoctorSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import SeverityPicker from '$lib/components/SeverityPicker.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import {
@@ -15,7 +17,7 @@
 		type ConcernFields
 	} from '$lib/data/concerns.ts';
 	import { dateInputValue, dateOnly } from '$lib/dates.ts';
-	import type { Concern } from '$lib/jazz.generated.ts';
+	import type { Concern, Doctor } from '$lib/jazz.generated.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -48,6 +50,7 @@
 	});
 	let started = $state('');
 	let doctorIds = $state<string[]>([]);
+	let doctorSheet = $state(false);
 	let loaded = $state(false);
 	let error = $state<string | null>(null);
 	let invalid = $state(false);
@@ -66,11 +69,13 @@
 	const categoryOptions = $derived(
 		categories.slice().sort((a, b) => a.sort_order - b.sort_order)
 	);
-	const doctorOptions = $derived(
-		doctors
-			.filter((doctor) => !doctor.archived || doctorIds.includes(doctor.id))
-			.slice()
-			.sort((a, b) => a.name.localeCompare(b.name))
+	const selectedDoctors = $derived(
+		doctorIds
+			.map((doctorId) => doctors.find((doctor) => doctor.id === doctorId))
+			.filter((doctor): doctor is Doctor => !!doctor)
+	);
+	const hasDoctors = $derived(
+		doctors.some((doctor) => !doctor.archived) || doctorIds.length > 0
 	);
 
 	onMount(() =>
@@ -289,28 +294,36 @@
 		</section>
 
 		<section class="{CARD_CLASS} px-4 py-3">
-			<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-				{strings.concerns.doctors}
-			</span>
-			{#if doctorOptions.length === 0}
-				<p class="mt-2 text-[13px] mt-muted">{strings.concerns.noDoctors}</p>
-			{:else}
+			<div class="flex items-center justify-between gap-3">
+				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.concerns.doctors}
+				</span>
+				<button
+					type="button"
+					onclick={() => (doctorSheet = true)}
+					class="-mr-1 inline-flex h-11 items-center px-1 text-[13px] font-medium text-accent"
+				>
+					{strings.concerns.addDoctors}
+				</button>
+			</div>
+			{#if selectedDoctors.length > 0}
 				<div class="mt-2 flex flex-wrap gap-2">
-					{#each doctorOptions as doctor (doctor.id)}
+					{#each selectedDoctors as doctor (doctor.id)}
 						<button
 							type="button"
-							class="h-9 px-3 rounded-full text-[13px] font-medium border transition-colors {doctorIds.includes(
-							doctor.id
-						)
-								? 'bg-accent-fill border-accent-fill text-white'
-								: 'border-black/[0.1] dark:border-white/[0.14] text-black/70 dark:text-white/75'}"
-							aria-pressed={doctorIds.includes(doctor.id)}
+							class="inline-flex h-11 items-center gap-1.5 rounded-full border border-black/[0.1] px-3.5 text-[13px] font-medium text-black/70 dark:border-white/[0.14] dark:text-white/75"
+							aria-label={strings.concerns.removeDoctor(doctor.name)}
 							onclick={() => toggleDoctor(doctor.id)}
 						>
 							{doctor.name}
+							<Icon name="close" size={13} />
 						</button>
 					{/each}
 				</div>
+			{:else if !hasDoctors}
+				<p class="mt-2 text-[13px] mt-muted">{strings.concerns.noDoctors}</p>
+			{/if}
+			{#if hasDoctors}
 				<p class="mt-2 text-[11px] mt-muted">{strings.concerns.optional}</p>
 			{/if}
 		</section>
@@ -320,3 +333,10 @@
 		{/if}
 	</form>
 {/if}
+
+<DoctorSheet
+	bind:open={doctorSheet}
+	multi
+	selected={doctorIds}
+	onToggle={(picked) => toggleDoctor(picked.id)}
+/>

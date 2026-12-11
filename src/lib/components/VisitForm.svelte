@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$lib/nav.ts';
 	import { page } from '$app/stores';
+	import DoctorSheet from '$lib/components/DoctorSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { byName, CARD_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
@@ -60,7 +61,8 @@
 	let error = $state<string | null>(null);
 	let invalid = $state<string | null>(null);
 	let saving = $state(false);
-	let doctorSelect = $state<HTMLSelectElement | null>(null);
+	let doctorSelect = $state<HTMLButtonElement | null>(null);
+	let doctorSheet = $state(false);
 	let dateInput = $state<HTMLInputElement | null>(null);
 	let reasonInput = $state<HTMLInputElement | null>(null);
 	let profileIdAtStart: string | null = appState.activeProfileId;
@@ -68,7 +70,7 @@
 	const options = $derived(
 		doctors.filter((d) => !d.archived || d.id === doctorId).sort(byName)
 	);
-	const hasDoctors = $derived(doctors.some((d) => !d.archived) || !!doctorId);
+	const chosenDoctor = $derived(doctors.find((d) => d.id === doctorId) ?? null);
 
 	// The form as it opened: the person is warned only when it differs now.
 	const formValues = () =>
@@ -233,30 +235,14 @@
 	<div class="mt-skel h-16 rounded-2xl"></div>
 	<div class="mt-skel h-16 rounded-2xl"></div>
 </div>
-{:else if !editing && profileData.loaded && !hasDoctors}
-	<div class="px-4 pt-6 text-center">
-		<div
-			class="mx-auto w-14 h-14 rounded-2xl bg-black/[0.035] dark:bg-white/[0.06] flex items-center justify-center text-icon-muted"
-		>
-			<Icon name="doctors" size={26} />
-		</div>
-		<p class="mt-4 text-[15px] font-medium text-black dark:text-white">
-			{strings.visits.addDoctorFirst}
-		</p>
-		<p class="mt-1 text-[13px] mt-muted">{strings.visits.visitHint}</p>
-		<button type="button"
-			onclick={() => goto('/doctors/new')}
-			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-accent-fill text-white text-[15px] font-medium"
-		>
-			<Icon name="plus" size={17} /> {strings.visits.newDoctor}
-		</button>
-	</div>
 {:else}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit} use:startOnEdit={startEditing}>
 		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-			<label class="block px-4 py-3 {invalid === 'doctor'
-				? 'ring-1 ring-inset ring-[#c2564b]/50'
-				: ''}">
+			<div
+				class="px-4 py-3 {invalid === 'doctor'
+					? 'ring-1 ring-inset ring-[#c2564b]/50'
+					: ''}"
+			>
 				<span
 					class="block text-[11px] font-semibold uppercase tracking-[0.09em] {invalid === 'doctor'
 						? 'text-[#c2564b]'
@@ -264,20 +250,24 @@
 				>
 					{strings.visits.doctor}
 				</span>
-				<select
-					class="mt-1.5 block w-full bg-transparent text-[16px] text-black dark:text-white focus:outline-none"
-					bind:value={doctorId}
+				<button
+					type="button"
 					bind:this={doctorSelect}
-					aria-invalid={invalid === 'doctor' || undefined}
+					onclick={() => (doctorSheet = true)}
+					class="mt-1.5 flex min-h-11 w-full items-center gap-2 text-left"
 				>
-					<option value="" disabled>{strings.visits.chooseDoctor}</option>
-					{#each options as doctor (doctor.id)}
-						<option value={doctor.id} class="bg-white dark:bg-[#1c1f1e]">
-							{doctor.name}{doctor.specialty ? ` · ${doctor.specialty}` : ''}
-						</option>
-					{/each}
-				</select>
-			</label>
+					<span
+						class="min-w-0 flex-1 truncate text-[16px] {chosenDoctor
+							? 'text-black dark:text-white'
+							: 'text-black/40 dark:text-white/40'}"
+					>
+						{chosenDoctor
+							? `${chosenDoctor.name}${chosenDoctor.specialty ? ` · ${chosenDoctor.specialty}` : ''}`
+							: strings.visits.chooseDoctor}
+					</span>
+					<Icon name="chevron-down" size={18} class="shrink-0 text-icon-muted" />
+				</button>
+			</div>
 			<Field
 				label={strings.visits.date}
 				type="date"
@@ -362,3 +352,9 @@
 		{/if}
 	</form>
 {/if}
+
+<DoctorSheet
+	bind:open={doctorSheet}
+	selected={doctorId ? [doctorId] : []}
+	onPick={(picked) => (doctorId = picked.id)}
+/>

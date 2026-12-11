@@ -20,8 +20,16 @@
 
 	let {
 		doctor = null,
-		id = null
-	}: { doctor?: Doctor | null; id?: string | null } = $props();
+		id = null,
+		embedded = false,
+		onSaved
+	}: {
+		doctor?: Doctor | null;
+		id?: string | null;
+		/** Drawn inside the doctor sheet, with its own Save and no route. */
+		embedded?: boolean;
+		onSaved?: (doctor: Doctor) => void;
+	} = $props();
 
 	const db = getDb();
 	const editing = $derived(id !== null);
@@ -52,17 +60,21 @@
 		if (opening === null) opening = snapshot();
 	}
 
-	onMount(() =>
+	onMount(() => {
+		if (embedded) return;
 		ui.set({
 			title: editing ? strings.doctors.editTitle : strings.doctors.newDoctor,
 			back: backPath,
 			actionLabel: strings.doctors.save,
 			action: save,
 			hideTabs: true
-		})
-	);
+		});
+	});
 
-	onMount(() => () => unsaved.reset());
+	onMount(() => {
+		if (embedded) return;
+		return () => unsaved.reset();
+	});
 
 	// The edit route renders at once, then the doctor arrives from the local store.
 	$effect(() => {
@@ -83,26 +95,33 @@
 	});
 
 	$effect(() => {
+		if (embedded) return;
 		if (ui.nav) ui.nav.actionBusy = saving;
 	});
 
-	$effect(() => unsaved.mark(dirty));
+	$effect(() => {
+		if (embedded) return;
+		unsaved.mark(dirty);
+	});
 
 	// The sheet's Save runs this form's own save, and closes on a refused one.
-	onMount(() =>
+	onMount(() => {
+		if (embedded) return;
 		unsaved.offerSave(async () => {
 			await save();
 			return !unsaved.dirty;
-		})
-	);
+		});
+	});
 
 	// A viewer has no place on this screen.
 	$effect(() => {
+		if (embedded) return;
 		if (!appState.loading && appState.role && !appState.canEdit) void goto(backPath);
 	});
 
 	// A profile switch in the middle of a form would save to the wrong profile.
 	$effect(() => {
+		if (embedded) return;
 		const current = appState.activeProfileId;
 		if (!profileIdAtStart) {
 			profileIdAtStart = current;
@@ -141,10 +160,20 @@
 					}
 				}
 				await updateDoctor(db, doctor, form, writable);
+				if (embedded) {
+					saving = false;
+					onSaved?.(doctor);
+					return;
+				}
 				await unsaved.saved();
 				void goto(`/doctors/${id}`, { replaceState: true });
 			} else {
 				const row = createDoctor(db, profileIdAtStart, form);
+				if (embedded) {
+					saving = false;
+					onSaved?.(row);
+					return;
+				}
 				await unsaved.saved();
 				void goto(`/doctors/${row.id}`, { replaceState: true });
 			}
@@ -237,6 +266,18 @@
 
 		{#if error}
 			<p class="px-1 text-[13px] text-[#c2564b]" role="alert">{error}</p>
+		{/if}
+
+		{#if embedded}
+			<div class="px-1">
+				<button
+					type="submit"
+					disabled={saving}
+					class="h-12 w-full rounded-xl bg-accent-fill text-[15px] font-semibold text-white disabled:opacity-50"
+				>
+					{saving ? strings.common.saving : strings.doctors.save}
+				</button>
+			</div>
 		{/if}
 	</form>
 {/if}

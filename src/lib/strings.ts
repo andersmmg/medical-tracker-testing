@@ -83,7 +83,6 @@ const home = {
 /** Visits: the list, one visit, and the form that creates or edits it. */
 const visits = {
 	addChange: 'Add change',
-	addDoctorFirst: 'Add a doctor first',
 	addFirstHint: 'Add the first visit and link it to a doctor. Past visits stay here too.',
 	all: 'All',
 	bringThisUp: 'Bring this up',
@@ -302,6 +301,7 @@ const medications = {
 
 /** Concerns: the list, the concern page, the forms, the statuses and the categories. */
 const concerns = {
+	addDoctors: 'Add doctors',
 	addEntry: 'Add entry',
 	all: 'All',
 	categories: 'Categories',
@@ -391,6 +391,7 @@ const concerns = {
 	quietResolved: 'Mark resolved',
 	quietTitle: 'No entry for 14 days',
 	quietWatching: 'Move to watching',
+	removeDoctor: (name: string) => `Remove ${name}`,
 	save: 'Save',
 	severityMinimal: 'Minimal',
 	severityMild: 'Mild',
@@ -420,6 +421,7 @@ const concerns = {
 
 /** Doctors: the list, the doctor page and the form. */
 const doctors = {
+	addNew: 'Add a new doctor',
 	addressLabel: 'Address',
 	addressPlaceholder: 'Street, City',
 	archive: 'Archive doctor',
@@ -470,6 +472,7 @@ const doctors = {
 	prescribes: 'Prescribes',
 	restore: 'Restore doctor',
 	save: 'Save',
+	searchDoctors: 'Search doctors',
 	share: 'Share with another profile',
 	shareCopy: 'Copy the doctor here.',
 	shareCopyConfirm: 'Share',
@@ -480,9 +483,12 @@ const doctors = {
 	shareLinkConfirm: 'Link',
 	sharedBadge: (count: number) => (count > 1 ? `Shared · ${count} profiles` : 'Shared'),
 	sharedNote: 'An edit here changes it everywhere.',
+	sharedPick: 'Picking one adds it here first.',
+	sharedProfiles: 'Shared from other profiles',
 	sharedTo: (name: string) => `Shared with ${possessive(name)} profile`,
 	specialtyLabel: 'Specialty',
 	specialtyPlaceholder: 'Diagnostics',
+	thisProfile: 'This profile',
 	title: 'Doctors',
 	titleOne: 'Doctor'
 } as const;
