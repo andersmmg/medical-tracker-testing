@@ -2,7 +2,12 @@
 	import { goto } from '$lib/nav.ts';
 	import Field from '$lib/components/Field.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
-	import { createDoctor, updateDoctor, type DoctorFields } from '$lib/data/doctors.ts';
+	import {
+		createDoctor,
+		updateDoctor,
+		writableProfileIds,
+		type DoctorFields
+	} from '$lib/data/doctors.ts';
 	import { cleanPhone, formatPhone } from '$lib/format/phone.ts';
 	import type { Doctor } from '$lib/jazz.generated.ts';
 	import { strings } from '$lib/strings.ts';
@@ -125,8 +130,17 @@
 		// Store digits, with a leading + only when one was typed.
 		form.phone = cleanPhone(form.phone);
 		try {
-			if (editing && id) {
-				updateDoctor(db, id, form);
+			if (editing && id && doctor) {
+				const writable = new Set<string>();
+				if (doctor.link_id) {
+					if (profileIdAtStart) writable.add(profileIdAtStart);
+					if (appState.accountId) {
+						for (const profileId of await writableProfileIds(db, appState.accountId)) {
+							writable.add(profileId);
+						}
+					}
+				}
+				await updateDoctor(db, doctor, form, writable);
 				await unsaved.saved();
 				void goto(`/doctors/${id}`, { replaceState: true });
 			} else {

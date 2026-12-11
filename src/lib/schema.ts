@@ -70,6 +70,11 @@ export const schema = s.defineSchema({
 				portal_url: s.string().optional(),
 				/** Free text about the practice, such as waiting times. */
 				notes: s.string().optional(),
+				/**
+				 * The same doctor in two profiles. Every copy carries the same id;
+				 * none means the doctor is not shared.
+				 */
+				link_id: s.string().optional(),
 				archived: s.boolean().default(false)
 			},
 			{

@@ -203,7 +203,8 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
   `viewer`).
 
 - `doctors`: `profile_id` → profile, name, specialty, organisation, phone, email, address,
-  `portal_url`, `notes`, `archived`.
+  `portal_url`, `notes`, `link_id` (the same doctor in more than one profile; empty means not
+  shared), `archived`.
 - `appointments`: `profile_id` → profile, `doctor_id` → doctor, `starts_at`, `duration_minutes`,
   `kind` (`in_person` | `video` | `phone`), `reason`, `status` (`upcoming` | `done` | `cancelled` |
   `no_show`), `notes`, `follow_up_on`.

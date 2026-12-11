@@ -17,6 +17,54 @@ function clean(value: string): string | null {
 	return trimmed.length > 0 ? trimmed : null;
 }
 
+/** The detail columns shared by create, edit and copy. */
+function details(fields: DoctorFields) {
+	return {
+		name: fields.name.trim(),
+		specialty: clean(fields.specialty),
+		organisation: clean(fields.organisation),
+		phone: clean(fields.phone),
+		email: clean(fields.email),
+		address: clean(fields.address),
+		portal_url: clean(fields.portal_url),
+		notes: clean(fields.notes)
+	};
+}
+
+export function doctorDetails(row: Doctor): DoctorFields {
+	return {
+		name: row.name,
+		specialty: row.specialty ?? '',
+		organisation: row.organisation ?? '',
+		phone: row.phone ?? '',
+		email: row.email ?? '',
+		address: row.address ?? '',
+		portal_url: row.portal_url ?? '',
+		notes: row.notes ?? ''
+	};
+}
+
+const DETAIL_KEYS = [
+	'name',
+	'specialty',
+	'organisation',
+	'phone',
+	'email',
+	'address',
+	'portal_url',
+	'notes'
+] as const;
+
+export function sameDetails(a: Doctor, b: Doctor): boolean {
+	const left = doctorDetails(a);
+	const right = doctorDetails(b);
+	return DETAIL_KEYS.every((key) => left[key] === right[key]);
+}
+
+function newLinkId(): string {
+	return crypto.randomUUID();
+}
+
 /** Prefix a bare domain so the portal link opens. */
 export function normaliseUrl(value: string): string | null {
 	const trimmed = value.trim();
@@ -28,36 +76,89 @@ export function createDoctor(db: Db, profileId: string, fields: DoctorFields): D
 	// A local write: it shows at once and syncs in the background, even offline.
 	const write = db.insert(app.doctors, {
 		profile_id: profileId,
-		name: fields.name.trim(),
-		specialty: clean(fields.specialty),
-		organisation: clean(fields.organisation),
-		phone: clean(fields.phone),
-		email: clean(fields.email),
-		address: clean(fields.address),
-		portal_url: clean(fields.portal_url),
-		notes: clean(fields.notes),
+		...details(fields),
 		archived: false
 	});
 	return write.value;
 }
 
-export function updateDoctor(db: Db, id: string, fields: DoctorFields) {
-	db.update(app.doctors, id, {
-		name: fields.name.trim(),
-		specialty: clean(fields.specialty),
-		organisation: clean(fields.organisation),
-		phone: clean(fields.phone),
-		email: clean(fields.email),
-		address: clean(fields.address),
-		portal_url: clean(fields.portal_url),
-		notes: clean(fields.notes)
+/** The profiles the signed-in account can write: owner and editor rows, plus its own. */
+export async function writableProfileIds(db: Db, accountId: string): Promise<Set<string>> {
+	const ids = new Set<string>();
+	const members = await db.all(app.profileMembers.where({ member_account_id: accountId }));
+	for (const member of members) {
+		if (member.role === 'owner' || member.role === 'editor') ids.add(member.profile_id);
+	}
+	const owned = await db.all(app.profiles.where({ owner_account_id: accountId }));
+	for (const profile of owned) ids.add(profile.id);
+	return ids;
+}
+
+/** Every copy of a link in the profiles given, archived copies included. */
+export async function doctorCopies(
+	db: Db,
+	linkId: string,
+	profileIds: Iterable<string>
+): Promise<Doctor[]> {
+	if (!linkId) return [];
+	const lists = await Promise.all(
+		[...profileIds].map((profileId) => db.all(app.doctors.where({ profile_id: profileId })))
+	);
+	return lists.flat().filter((row) => row.link_id === linkId);
+}
+
+/**
+ * Writes these details to this copy and to every copy of its link in a profile
+ * the person can write. Each copy carries its own update time, so a later write
+ * wins when two people edit at once.
+ */
+export async function updateDoctor(
+	db: Db,
+	row: Doctor,
+	fields: DoctorFields,
+	writable: Iterable<string>
+): Promise<void> {
+	const values = details(fields);
+	db.update(app.doctors, row.id, values);
+	if (!row.link_id) return;
+	for (const copy of await doctorCopies(db, row.link_id, writable)) {
+		if (copy.id !== row.id) db.update(app.doctors, copy.id, values);
+	}
+}
+
+/** A new copy in another profile, unarchived, with the same details and link. */
+export function shareDoctor(db: Db, source: Doctor, profileId: string): Doctor {
+	let linkId = source.link_id;
+	if (!linkId) {
+		linkId = newLinkId();
+		db.update(app.doctors, source.id, { link_id: linkId });
+	}
+	const write = db.insert(app.doctors, {
+		profile_id: profileId,
+		...doctorDetails(source),
+		link_id: linkId,
+		archived: false
 	});
+	return write.value;
+}
+
+/**
+ * Ties two rows with one link id. When their details differ, the row being
+ * viewed wins and its details go to the other row.
+ */
+export function linkDoctors(db: Db, source: Doctor, target: Doctor): string {
+	const linkId = source.link_id ?? target.link_id ?? newLinkId();
+	if (source.link_id !== linkId) db.update(app.doctors, source.id, { link_id: linkId });
+	if (target.link_id !== linkId) db.update(app.doctors, target.id, { link_id: linkId });
+	if (!sameDetails(source, target)) db.update(app.doctors, target.id, doctorDetails(source));
+	return linkId;
 }
 
 export function setDoctorArchived(db: Db, id: string, archived: boolean) {
 	db.update(app.doctors, id, { archived });
 }
 
-export function deleteDoctor(db: Db, id: string) {
-	db.delete(app.doctors, id);
+export function deleteDoctor(db: Db, row: Doctor) {
+	if (row.link_id) throw new Error('A shared doctor cannot be deleted');
+	db.delete(app.doctors, row.id);
 }

@@ -3,6 +3,7 @@
 	import { page } from '$app/stores';
 	import ActionRow from '$lib/components/ActionRow.svelte';
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
+	import DoctorShareSheet from '$lib/components/DoctorShareSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import MedLook from '$lib/components/MedLook.svelte';
@@ -17,7 +18,13 @@
 		isQuiet,
 		severityWord
 	} from '$lib/concerns.ts';
-	import { deleteDoctor, normaliseUrl, setDoctorArchived } from '$lib/data/doctors.ts';
+	import {
+		deleteDoctor,
+		doctorCopies,
+		normaliseUrl,
+		setDoctorArchived,
+		writableProfileIds
+	} from '$lib/data/doctors.ts';
 	import { hasLook } from '$lib/med-look.ts';
 	import { restoreDoctor } from '$lib/data/restore.ts';
 	import { offerUndo } from '$lib/deletes.ts';
@@ -35,6 +42,7 @@
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
+	import type { Doctor } from '$lib/jazz.generated.ts';
 	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
 
@@ -96,6 +104,29 @@
 
 	let saved = $state<'idle' | 'saving' | 'saved' | 'error'>('idle');
 	let confirming = $state(false);
+	let sharing = $state(false);
+	/** Every copy of this doctor's link that this person can read. */
+	let copies = $state<Doctor[]>([]);
+	let copiesReady = $state(false);
+	/** The profiles this person can write. */
+	let writable = $state<Set<string>>(new Set());
+	let writableReady = $state(false);
+	/** Bumped after a share or link, so the copies load again. */
+	let linkVersion = $state(0);
+
+	const sharedCount = $derived(new Set(copies.map((row) => row.profile_id)).size);
+	const otherWritable = $derived(
+		appState.profiles.filter(
+			(profile) => profile.id !== appState.activeProfileId && writable.has(profile.id)
+		)
+	);
+	const shareProfiles = $derived.by(() => {
+		const has = new Set(copies.map((row) => row.profile_id));
+		return otherWritable.filter((profile) => !has.has(profile.id));
+	});
+	const shareDisabled = $derived(
+		copiesReady && writableReady && shareProfiles.length === 0
+	);
 
 	function openEdit() {
 		void goto(`/doctors/${id}/edit`, { replaceState: true });
@@ -109,6 +140,37 @@
 		const canEdit = appState.canEdit;
 		ui.nav.actionLabel = canEdit ? strings.doctors.edit : undefined;
 		ui.nav.action = canEdit ? openEdit : undefined;
+	});
+
+	// The other copies of this link, and the profiles this person can write.
+	$effect(() => {
+		const row = doctor;
+		const ids = appState.profiles.map((profile) => profile.id);
+		const account = appState.accountId;
+		const version = linkVersion;
+		let live = true;
+		copiesReady = false;
+		writableReady = false;
+		void doctorCopies(db, row?.link_id ?? '', ids).then((found) => {
+			if (!live || version !== linkVersion) return;
+			copies = found;
+			copiesReady = true;
+		});
+		if (!account) {
+			writable = new Set();
+			writableReady = true;
+			return () => {
+				live = false;
+			};
+		}
+		void writableProfileIds(db, account).then((found) => {
+			if (!live) return;
+			writable = found;
+			writableReady = true;
+		});
+		return () => {
+			live = false;
+		};
 	});
 
 	// A profile switch leaves this record behind.
@@ -131,7 +193,7 @@
 		if (!doctor) return;
 		const row = { ...doctor };
 		try {
-			deleteDoctor(db, doctor.id);
+			deleteDoctor(db, doctor);
 			confirming = false;
 			offerUndo(strings.doctors.deleted, () => restoreDoctor(db, row), 'doctor');
 			void goto('/doctors');
@@ -176,6 +238,14 @@
 						{/if}
 						{#if doctor.organisation}
 							<p class="text-[13px] mt-muted">{doctor.organisation}</p>
+						{/if}
+						{#if doctor.link_id}
+							<span
+								class="mt-2 inline-flex items-center gap-1.5 rounded-full bg-black/[0.05] px-2.5 py-1 text-[12px] font-medium text-black/55 dark:bg-white/[0.08] dark:text-white/60"
+							>
+								<Icon name="users" size={13} class="text-icon-muted" />
+								{strings.doctors.sharedBadge(sharedCount)}
+							</span>
 						{/if}
 					</div>
 					<Saved state={saved} />
@@ -228,6 +298,10 @@
 				{/if}
 			</div>
 		</section>
+
+		{#if doctor.link_id}
+			<p class="px-1 text-[12px] mt-muted">{strings.doctors.sharedNote}</p>
+		{/if}
 
 		{#if upcoming.length > 0}
 			{@const next = upcoming[0]}
@@ -380,16 +454,29 @@
 			<div class="pt-2">
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 					<ActionRow
+						icon="users"
+						label={strings.doctors.share}
+						disabled={shareDisabled}
+						onclick={() => (sharing = true)}
+					/>
+					{#if shareDisabled}
+						<div class="px-3.5 pb-2.5">
+							<p class="text-[12px] mt-muted">{strings.doctors.shareDisabled}</p>
+						</div>
+					{/if}
+					<ActionRow
 						icon="archive"
 						label={doctor.archived ? strings.doctors.restore : strings.doctors.archive}
 						onclick={toggleArchive}
 					/>
-					<ActionRow
-						icon="trash"
-						tone="danger"
-						label={strings.doctors.deleteDoctor}
-						onclick={() => (confirming = true)}
-					/>
+					{#if !doctor.link_id}
+						<ActionRow
+							icon="trash"
+							tone="danger"
+							label={strings.doctors.deleteDoctor}
+							onclick={() => (confirming = true)}
+						/>
+					{/if}
 				</div>
 				<p class="mt-2 text-[11px] mt-muted text-center">
 					{strings.doctors.archivedHint}
@@ -398,13 +485,22 @@
 		{/if}
 	</div>
 
-	<DeleteSheet
-		bind:open={confirming}
-		title={strings.doctors.deleteTitle}
-		name={doctor.name}
-		body={strings.doctors.deleteBody}
-		confirmLabel={strings.nav.delete}
-		tier="doctor"
-		onConfirm={removeDoctor}
+	{#if !doctor.link_id}
+		<DeleteSheet
+			bind:open={confirming}
+			title={strings.doctors.deleteTitle}
+			name={doctor.name}
+			body={strings.doctors.deleteBody}
+			confirmLabel={strings.nav.delete}
+			tier="doctor"
+			onConfirm={removeDoctor}
+		/>
+	{/if}
+
+	<DoctorShareSheet
+		bind:open={sharing}
+		{doctor}
+		profiles={shareProfiles}
+		onDone={() => (linkVersion += 1)}
 	/>
 {/if}
