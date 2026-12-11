@@ -58,8 +58,6 @@ const home = {
 	concernsEmptyHint: 'Add a symptom or worry to follow it.',
 	doctorsEmpty: 'No doctors yet',
 	doctorsEmptyHint: 'Add the doctor or clinic you see.',
-	joinHint: 'Enter the code you were given.',
-	joinTitle: 'Join a profile',
 	loadingConcerns: 'Loading concerns',
 	loadingDoctors: 'Loading doctors',
 	loadingMedications: 'Loading medications',

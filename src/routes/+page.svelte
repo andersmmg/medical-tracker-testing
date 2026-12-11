@@ -10,7 +10,6 @@
 	import { hasLook } from '$lib/med-look.ts';
 	import { viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
-	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
@@ -440,25 +439,6 @@
 			</Card>
 		{/if}
 	</div>
-
-	{#if appState.profiles.length === 1}
-		<Card>
-			<Row onclick={() => ui.openJoin()}>
-				<span
-					class="w-9 h-9 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center"
-				>
-					<Icon name="users" size={18} />
-				</span>
-				<span class="min-w-0 flex-1">
-					<span class="block text-[14px] font-medium text-black dark:text-white">{strings.home.joinTitle}</span>
-					<span class="block text-[12px] mt-muted">{strings.home.joinHint}</span>
-				</span>
-				<span class="text-icon-disabled shrink-0">
-					<Icon name="chevron-right" size={17} />
-				</span>
-			</Row>
-		</Card>
-	{/if}
 
 	{#if !appState.canEdit && profileData.loaded && (appointments.length > 0 || activeDoctors.length > 0)}
 		<p class="px-3 text-center text-[12px] mt-muted lg:col-span-2">
