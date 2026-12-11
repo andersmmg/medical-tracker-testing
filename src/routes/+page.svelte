@@ -105,7 +105,7 @@
 	}
 
 	function severityText(value: number): string {
-		return strings.home.severityText(value, severityWord(value));
+		return strings.concerns.severityText(value, severityWord(value));
 	}
 
 	// A new profile has nothing in it yet. The card waits for every table to

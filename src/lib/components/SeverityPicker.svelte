@@ -19,9 +19,7 @@
 			onclick={() => (value = step.value)}
 		>
 			<span class="text-[19px] leading-none font-semibold">{step.value}</span>
-			{#if step.word}
-				<span class="text-[10px] leading-tight opacity-80">{step.word}</span>
-			{/if}
+			<span class="text-[10px] leading-tight opacity-80">{step.word}</span>
 		</button>
 	{/each}
 </div>

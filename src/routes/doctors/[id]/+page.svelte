@@ -63,8 +63,7 @@
 	}
 
 	function severityText(value: number): string {
-		const word = severityWord(value);
-		return word ? `${value} · ${word}` : String(value);
+		return `${value} · ${severityWord(value)}`;
 	}
 	const visits = $derived(appointments.filter((v) => v.doctor_id === id));
 	const upcoming = $derived(

@@ -356,7 +356,7 @@
 							<div class="min-w-0 flex-1">
 								<div class="flex items-baseline justify-between gap-2">
 									<p class="min-w-0 truncate text-[14px] font-medium text-black dark:text-white">
-										{severityWord(entry.severity) || strings.concerns.level(entry.severity)}
+										{severityWord(entry.severity)}
 									</p>
 									<span class="flex shrink-0 items-center gap-1">
 										<p class="text-[12px] mt-muted shrink-0 whitespace-nowrap">{entryWhen(entry)}</p>

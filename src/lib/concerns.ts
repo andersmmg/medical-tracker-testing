@@ -14,12 +14,12 @@ export const CONCERN_STATUSES = [
 	{ value: 'resolved', label: CONCERN_STATUS_LABELS.resolved }
 ] as const;
 
-/** Five steps. Only 1, 3 and 5 carry a word; 2 and 4 are just numbers. */
+/** Five steps, from the lightest to the heaviest. Each one carries its word. */
 export const SEVERITY_STEPS = [
-	{ value: 1, word: strings.concerns.severityMild },
-	{ value: 2, word: '' },
+	{ value: 1, word: strings.concerns.severityMinimal },
+	{ value: 2, word: strings.concerns.severityMild },
 	{ value: 3, word: strings.concerns.severityModerate },
-	{ value: 4, word: '' },
+	{ value: 4, word: strings.concerns.severityIntense },
 	{ value: 5, word: strings.concerns.severitySevere }
 ] as const;
 
