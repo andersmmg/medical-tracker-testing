@@ -101,7 +101,7 @@
 	] as const;
 
 	function openEdit() {
-		void goto(`/visits/${id}/edit`, { replaceState: true });
+		void goto(`/visits/${id}/edit`);
 	}
 
 	function createFollowUp() {

@@ -99,7 +99,7 @@
 	});
 
 	function openEdit() {
-		void goto(`/concerns/${id}/edit`, { replaceState: true });
+		void goto(`/concerns/${id}/edit`);
 	}
 
 	onMount(() => ui.set({ title: strings.concerns.concernTitle, back: '/concerns' }));

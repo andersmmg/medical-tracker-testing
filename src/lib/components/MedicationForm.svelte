@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$lib/nav.ts';
+	import { goto, returnOne } from '$lib/nav.ts';
 	import DoctorSheet from '$lib/components/DoctorSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
 	import PharmacySheet from '$lib/components/PharmacySheet.svelte';
@@ -211,7 +211,8 @@
 					stopMedicationWithNote(db, medication.profile_id ?? profileIdAtStart, medication, '');
 				}
 				await unsaved.saved();
-				void goto(`/meds/${id}`, { replaceState: true });
+				// One traversal back to the record: the form leaves no step behind.
+				returnOne();
 			} else {
 				const row = createMedication(db, profileIdAtStart, fields);
 				await unsaved.saved();

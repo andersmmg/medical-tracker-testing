@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$lib/nav.ts';
+	import { goto, returnOne } from '$lib/nav.ts';
 	import ActionRow from '$lib/components/ActionRow.svelte';
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
@@ -130,9 +130,8 @@
 				createCategory(db, profileIdAtStart, { name, colour, sort_order: nextOrder });
 			}
 			await unsaved.saved();
-			// From the edit form, go back to the list without a new entry, so back
-			// does not open the edit form again.
-			void goto(backPath, { replaceState: true });
+			// One traversal back to the list: the form leaves no step behind.
+			returnOne();
 		} catch (cause) {
 			console.error('Could not save the category', cause);
 			error = strings.concerns.errorSave;
@@ -150,7 +149,7 @@
 			confirming = false;
 			offerUndo(strings.concerns.categoryDeleted, () => restoreCategory(db, row), 'category');
 			await unsaved.saved();
-			void goto(backPath, { replaceState: true });
+			returnOne();
 		} catch (cause) {
 			console.error('Could not delete the category', cause);
 			error = strings.concerns.errorDelete;

@@ -36,7 +36,7 @@
 	import AppSheet from '$lib/components/AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { onMount } from 'svelte';
-	import { goto, popHistory } from '$lib/nav.ts';
+	import { goto, popSheet } from '$lib/nav.ts';
 
 	const db = getDb();
 	const session = getJazzSession();
@@ -105,7 +105,7 @@
 	$effect(() => {
 		if (importInfo || !importHeld) return;
 		importHeld = false;
-		if (history.state?.mtSheet && location.href === importHref) popHistory();
+		if (history.state?.mtSheet && location.href === importHref) popSheet();
 	});
 
 	function openDelete() {

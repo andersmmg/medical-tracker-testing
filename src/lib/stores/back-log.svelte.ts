@@ -10,7 +10,7 @@ export type BackLogLine = {
 	id: number;
 	time: string;
 	text: string;
-	/** The history facts at that moment: handler, length, entry index, stack. */
+	/** The history facts at that moment: handler, length, entry index. */
 	meta: string;
 };
 
@@ -58,13 +58,7 @@ export function deviceLine(): string {
 class BackLog {
 	lines = $state<BackLogLine[]>([]);
 	#next = 1;
-	/** How many screens `nav.ts` holds, so a line shows the app's own depth. */
-	#depth: () => number = () => 0;
 	#timer: ReturnType<typeof setTimeout> | null = null;
-
-	setDepth(depth: () => number) {
-		this.#depth = depth;
-	}
 
 	/** The lines from the run before this one, under the ones of this run. */
 	load() {
@@ -99,8 +93,7 @@ class BackLog {
 			by,
 			`h${history.length}`,
 			index === undefined ? 'i?' : `i${index}${count === undefined ? '' : `/${count}`}`,
-			can === undefined ? 'cb?' : can ? 'cb1' : 'cb0',
-			`d${this.#depth()}`
+			can === undefined ? 'cb?' : can ? 'cb1' : 'cb0'
 		].join(' ');
 		this.lines = [{ id: this.#next++, time: stamp(Date.now()), text, meta }, ...this.lines].slice(
 			0,

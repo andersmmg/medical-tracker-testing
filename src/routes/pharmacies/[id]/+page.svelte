@@ -45,7 +45,7 @@
 		const canEdit = appState.canEdit;
 		ui.nav.actionLabel = canEdit ? strings.nav.edit : undefined;
 		ui.nav.action = canEdit
-			? () => void goto(`/pharmacies/${id}/edit`, { replaceState: true })
+			? () => void goto(`/pharmacies/${id}/edit`)
 			: undefined;
 	});
 

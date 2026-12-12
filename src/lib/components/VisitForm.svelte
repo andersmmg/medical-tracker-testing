@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$lib/nav.ts';
+	import { goto, returnOne } from '$lib/nav.ts';
 	import { page } from '$app/stores';
 	import DoctorSheet from '$lib/components/DoctorSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
@@ -195,8 +195,8 @@
 			if (editing && id) {
 				updateAppointment(db, id, fields);
 				await unsaved.saved();
-				// Replace the edit entry, so back leaves the record instead of re-entering the form.
-				void goto(`/visits/${id}`, { replaceState: true });
+				// One traversal back to the record: the form leaves no step behind.
+				returnOne();
 			} else {
 				const row = createAppointment(db, profileIdAtStart, fields);
 				await unsaved.saved();

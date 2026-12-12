@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$lib/nav.ts';
+	import { goto, returnOne } from '$lib/nav.ts';
 	import Field from '$lib/components/Field.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
 	import { createPharmacy, updatePharmacy, type PharmacyFields } from '$lib/data/pharmacies.ts';
@@ -139,7 +139,8 @@
 					return;
 				}
 				await unsaved.saved();
-				void goto(`/pharmacies/${id}`, { replaceState: true });
+				// One traversal back to the record: the form leaves no step behind.
+				returnOne();
 			} else {
 				const row = createPharmacy(db, profileIdAtStart, form);
 				if (embedded) {

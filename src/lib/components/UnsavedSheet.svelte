@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$lib/nav.ts';
+	import { returnOne } from '$lib/nav.ts';
 	import ActionRow from './ActionRow.svelte';
 	import { CARD_CLASS } from './ui.ts';
 	import { sheetStack } from '$lib/sheets.ts';
@@ -44,11 +44,11 @@
 	}
 
 	async function discard() {
-		const target = unsaved.discard();
-		if (!target) return;
+		// The form keeps no step of its own: one traversal leaves the whole form.
+		unsaved.discard();
 		// The panel goes down first, so it never leaves in the middle of a slide.
 		await sheetStack.idle();
-		void goto(target, { replaceState: true });
+		returnOne();
 	}
 </script>
 

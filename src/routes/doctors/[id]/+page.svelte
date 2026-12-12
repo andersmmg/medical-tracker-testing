@@ -141,7 +141,7 @@
 	);
 
 	function openEdit() {
-		void goto(`/doctors/${id}/edit`, { replaceState: true });
+		void goto(`/doctors/${id}/edit`);
 	}
 
 	onMount(() => ui.set({ title: strings.doctors.titleOne, back: '/doctors' }));
@@ -374,7 +374,7 @@
 				{#if hiddenPast > 0}
 					<button
 						type="button"
-						onclick={() => goto(`/visits?doctor=${doctor.id}`, { keepBack: true })}
+						onclick={() => goto(`/visits?doctor=${doctor.id}`)}
 						class="text-[13px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]">{strings.home.seeAll}</button>
 				{/if}
 			</div>

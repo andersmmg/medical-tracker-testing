@@ -23,17 +23,14 @@
 	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { backLog } from '$lib/stores/back-log.svelte.ts';
 	import {
-		armGuard,
-		armHome,
-		armOnTouch,
-		browserBack,
+		copyHome,
+		goBack as backStep,
+		goTab,
 		goto as open,
-		isQuietPop,
 		ownPush,
-		popHistory,
-		previous,
-		seed,
-		setRoots,
+		popSheet,
+		screenOf,
+		spare,
 		watchHistory
 	} from '$lib/nav.ts';
 
@@ -77,27 +74,50 @@
 	/** A sheet holds one history entry, so back closes it instead of leaving the screen. */
 	let heldBySheet = $state(false);
 	let heldHref = '';
+	/** Pops so far, and the last one the router drew. */
+	let pops = 0;
+	let drawn = -1;
 
 	onMount(() => {
 		// The shell owns the viewport; the document itself never scrolls.
 		document.documentElement.classList.add('mt-app');
 		// The lines of the last run come back, then this run starts its own.
 		backLog.load();
-		watchHistory(() => handleBack('nav'));
-		seed(path);
-		armGuard();
+		watchHistory();
+		// One spare entry holds Home's URL, so the first back lands on Home.
+		spare();
 
-		// The back gesture closes search, so the page stays where it is.
+		// A back is the browser's: the router draws the entry it lands on. The app
+		// only puts a fresh copy of Home above the one a back landed on.
 		const onPop = () => {
-			backLog.add(`pop ${location.pathname} ${history.state?.mtHold ? 'held' : 'plain'}`, 'pop');
-			// A pop this code caused itself moves nothing on the screen.
-			if (isQuietPop()) {
-				backLog.add('pop: own, ignored', 'pop');
+			const token = (pops += 1);
+			backLog.add(`pop ${location.pathname}`, 'pop');
+			if (searchOpen) {
+				backLog.add('back: closes search', 'pop');
+				closeSearch(true);
 				return;
 			}
-			// The screen changes with the one write it needs; nothing else is written
-			// until the person touches the screen again.
-			browserBack(() => handleBack('pop'));
+			if (panelOpen) {
+				backLog.add('back: closes a sheet', 'pop');
+				heldBySheet = false;
+				addOpen = false;
+				switcherOpen = false;
+				ui.closeJoin();
+				ui.closeEdit();
+				return;
+			}
+			// Home: the app must not sit on the entry a press closes, so a fresh
+			// copy goes above it and the next press stops there too.
+			if (screenOf(location.pathname) === HOME_TAB.href) {
+				setTimeout(() => {
+					if (pops === token) copyHome();
+				}, 0);
+			}
+			// SvelteKit draws a pop only when the entry carries another history
+			// index. When it does not, the log says so.
+			setTimeout(() => {
+				if (drawn !== token) backLog.add('router: no draw of the popped screen', 'router');
+			}, 150);
 		};
 
 		// No "Copy link address", no long-press lookup. Fields keep their own menu.
@@ -114,7 +134,6 @@
 			const x = event.touches[0]?.clientX;
 			backLog.add(`touch start x=${Math.round(x ?? -1)}`, 'touch');
 			backLog.add('gesture: start', 'gesture');
-			armOnTouch();
 			if (x !== undefined && x <= 16) edgeTouchAt = performance.now();
 		};
 		const onTouchMove = (event: TouchEvent) => {
@@ -137,12 +156,9 @@
 		};
 		// A finger or a pen, not a mouse: a desktop click would only fill the log.
 		const onPointerDown = (event: PointerEvent) => {
-			armOnTouch();
 			if (event.pointerType === 'mouse') return;
 			backLog.add(`pointer down ${event.pointerType} x=${Math.round(event.clientX)}`, 'touch');
 		};
-		// A mouse or a keyboard arms it too, so a desktop tab is never left open.
-		const onKeyDown = () => armOnTouch();
 		const onTap = () => {
 			edgeTouchAt = 0;
 		};
@@ -155,7 +171,6 @@
 		window.addEventListener('touchcancel', onTouchCancel, { passive: true });
 		window.addEventListener('pointerdown', onPointerDown, { passive: true });
 		window.addEventListener('click', onTap, true);
-		window.addEventListener('keydown', onKeyDown, { passive: true });
 		return () => {
 			window.removeEventListener('popstate', onPop);
 			document.removeEventListener('contextmenu', onMenu);
@@ -165,7 +180,6 @@
 			window.removeEventListener('touchcancel', onTouchCancel);
 			window.removeEventListener('pointerdown', onPointerDown);
 			window.removeEventListener('click', onTap, true);
-			window.removeEventListener('keydown', onKeyDown);
 			document.documentElement.classList.remove('mt-app');
 		};
 	});
@@ -177,15 +191,11 @@
 		if (scroller) scroller.scrollTop = 0;
 	}
 
-	// The bar tabs are the screens a back goes Home from.
-	$effect(() => {
-		setRoots([HOME_TAB.href, ...settings.tabs]);
-	});
-
-	// One held entry sits on every screen, so the system back always stops here.
-	afterNavigate(() => {
-		backLog.add(`shown ${path}`, 'slide');
-		armGuard();
+	// A pop is the browser's to make: the router draws the screen its entry names.
+	afterNavigate((navigation) => {
+		const popped = navigation?.type === 'popstate';
+		backLog.add(`shown ${path}${popped ? ' pop' : ''}`, 'slide');
+		if (popped) drawn = pops;
 	});
 
 	// A sheet pushes one history entry, so a back gesture pops that entry and the
@@ -208,7 +218,7 @@
 		backLog.add('sheet closed', 'sheet');
 		const href = heldHref;
 		setTimeout(() => {
-			if (history.state?.mtSheet && location.href === href) popHistory();
+			if (history.state?.mtSheet && location.href === href) popSheet();
 		}, 250);
 	});
 
@@ -236,13 +246,32 @@
 		}
 		watcher.addEventListener('cancel', (event) => {
 			event.preventDefault();
-			backLog.add('back request: cancel', 'home');
-			backOne();
+			backLog.add('back request: cancel, home stays', 'home');
 		});
 		// A request with no tap behind it goes through; stay ready for the next.
 		watcher.addEventListener('close', () => {
 			backLog.add('back request: close', 'home');
 			guardGen += 1;
+		});
+		return () => watcher.destroy();
+	});
+
+	// A form with changes asks before its entry leaves. The press is cancelled, so
+	// the form stays where it is and its entry is never left behind.
+	$effect(() => {
+		if (!unsaved.dirty || path === HOME_TAB.href) return;
+		const Ctor = (globalThis as unknown as { CloseWatcher?: new () => Guard }).CloseWatcher;
+		if (typeof Ctor !== 'function') return;
+		let watcher: Guard;
+		try {
+			watcher = new Ctor();
+		} catch {
+			return;
+		}
+		watcher.addEventListener('cancel', (event) => {
+			event.preventDefault();
+			backLog.add('back request: form asks', 'form');
+			unsaved.askToLeave(null);
 		});
 		return () => watcher.destroy();
 	});
@@ -263,7 +292,7 @@
 		if (!searchOpen) return;
 		backLog.add(`search closed${fromBack ? ' by back' : ''}`, 'search');
 		endSearch();
-		if (!fromBack && history.state?.mtSearch) popHistory();
+		if (!fromBack && history.state?.mtSearch) popSheet();
 	}
 
 	// A move to another screen, by a result or by a tab, ends search.
@@ -302,54 +331,7 @@
 			return;
 		}
 		forcedBack = true;
-		go(nav.back);
-	}
-
-	/**
-	 * One back the system sent. A pop reaches here from `popstate`; a traversal
-	 * the browser cannot finish reaches here from the navigate watch.
-	 */
-	function handleBack(source: 'pop' | 'nav') {
-		if (searchOpen) {
-			backLog.add('back: closes search', source);
-			closeSearch(true);
-			return;
-		}
-		if (panelOpen) {
-			backLog.add('back: closes a sheet', source);
-			heldBySheet = false;
-			addOpen = false;
-			switcherOpen = false;
-			ui.closeJoin();
-			ui.closeEdit();
-			return;
-		}
-		// A swipe lands on the screen's own held entry, with its URL unchanged.
-		// That is the person's back too, so it goes where the screen's back goes.
-		backOne();
-	}
-
-	/** The system back, on the screen the person is looking at now. */
-	function backOne() {
-		// Home keeps the app open, and says nothing about it. The press popped the
-		// held entry, so put it back and the next press stops here too.
-		if (path === HOME_TAB.href) {
-			backLog.add('back: home stays', 'button');
-			armHome();
-			return;
-		}
-
-		// Another bar tab goes Home. A trail that runs out goes Home too: the app,
-		// not the browser, always opens the next screen.
-		const target = previous(path) ?? nav?.back ?? HOME_TAB.href;
-		if (unsaved.dirty) {
-			backLog.add('back: asks about changes', 'button');
-			unsaved.askToLeave(target);
-			return;
-		}
-		backLog.add(`back: to ${target}`, 'button');
-		forcedBack = true;
-		go(target);
+		backStep();
 	}
 
 	/**
@@ -491,7 +473,7 @@
 					{#each [barTabs[0], barTabs[1]] as tab (tab.href)}
 						<button
 							type="button"
-							onclick={() => go(tab.href)}
+							onclick={() => void goTab(tab.href)}
 							class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium active:bg-black/[0.06] dark:active:bg-white/[0.1] {isActive(
 								tab.href
 							)
@@ -531,7 +513,7 @@
 					{#each [barTabs[2], barTabs[3]] as tab (tab.href)}
 						<button
 							type="button"
-							onclick={() => go(tab.href)}
+							onclick={() => void goTab(tab.href)}
 							class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium active:bg-black/[0.06] dark:active:bg-white/[0.1] {isActive(
 								tab.href
 							)

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$lib/nav.ts';
+	import { goto, returnOne } from '$lib/nav.ts';
 	import { page } from '$app/stores';
 	import Field from '$lib/components/Field.svelte';
 	import SeverityPicker from '$lib/components/SeverityPicker.svelte';
@@ -115,7 +115,7 @@
 			});
 			await unsaved.saved();
 			// The form leaves no step behind: one back leaves the whole flow.
-			void goto(backPath, { replaceState: true });
+			returnOne();
 		} catch (cause) {
 			console.error('Could not save the entry', cause);
 			error = strings.concerns.errorSave;

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$lib/nav.ts';
+	import { goto, returnOne } from '$lib/nav.ts';
 	import DoctorSheet from '$lib/components/DoctorSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
@@ -177,7 +177,8 @@
 				const current = concernDoctors.filter((tag) => tag.concern_id === id);
 				setConcernDoctors(db, profileIdAtStart, id, doctorIds, current);
 				await unsaved.saved();
-				void goto(`/concerns/${id}`, { replaceState: true });
+				// One traversal back to the record: the form leaves no step behind.
+				returnOne();
 			} else {
 				const row = createConcern(db, profileIdAtStart, fields);
 				if (doctorIds.length > 0) {

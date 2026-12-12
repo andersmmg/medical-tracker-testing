@@ -64,7 +64,7 @@
 	let changeOpen = $state(false);
 
 	function openEdit() {
-		void goto(`/meds/${id}/edit`, { replaceState: true });
+		void goto(`/meds/${id}/edit`);
 	}
 
 	function visitLabel(appointmentId: string | null): string | null {
