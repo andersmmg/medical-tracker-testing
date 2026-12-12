@@ -1,5 +1,5 @@
 import { goto as kitGoto } from '$app/navigation';
-import { backLog } from './stores/back-log.svelte.ts';
+import { backLog, standalone } from './stores/back-log.svelte.ts';
 
 /**
  * The app decides where a back goes, not the browser's history. Every screen
@@ -22,6 +22,40 @@ let queue: Promise<void> = Promise.resolve();
  * reload of the app, does not count, so the app arms itself again.
  */
 const boot = `${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 8)}`;
+/**
+ * The entry this load started on. Anything at or below it belongs to the app
+ * launch, not to a screen, so a back there can close the app.
+ */
+let base = 0;
+
+type NavEntry = { index?: number; url?: string };
+type NavEvent = {
+	navigationType?: string;
+	userInitiated?: boolean;
+	cancelable?: boolean;
+	destination?: NavEntry;
+	preventDefault?: () => void;
+};
+type Nav = {
+	currentEntry?: NavEntry;
+	entries?: () => NavEntry[];
+	canGoBack?: boolean;
+	addEventListener: (type: string, run: (event: NavEvent) => void) => void;
+};
+
+function navApi(): Nav | undefined {
+	return (globalThis as { navigation?: Nav }).navigation;
+}
+
+function pathOf(href?: string): string {
+	if (!href) return '?';
+	try {
+		const url = new URL(href);
+		return url.pathname + url.search;
+	} catch {
+		return href;
+	}
+}
 
 export function setRoots(paths: string[]) {
 	roots = [...new Set(paths)];
@@ -39,14 +73,20 @@ export function screenOf(href: string): string {
 
 /** Where this entry sits in the history. Only the first entry is unsafe. */
 function depth(): number {
-	const nav = (globalThis as { navigation?: { currentEntry?: { index?: number } } }).navigation;
-	return nav?.currentEntry?.index ?? 0;
+	return navApi()?.currentEntry?.index ?? 0;
 }
 
 /** True while the app sits on its first entry, where a back closes it. */
 export function atBottom(): boolean {
-	return depth() === 0;
+	return depth() <= base;
 }
+
+/** The screens the app holds, for the log. */
+export function stackDepth(): number {
+	return trail.length;
+}
+
+backLog.setDepth(stackDepth);
 
 /**
  * The first screen has no trail yet. A screen the app opened off the bar sits
@@ -92,25 +132,28 @@ export function isQuietPop(): boolean {
  * Put one held entry above the screen, a copy of its own URL, so a back stops
  * here. A floor goes in first when the screen is on the app's first entry, so
  * the next back lands on the floor instead of closing the app.
+ *
+ * This runs straight inside the back handling, with no await, so the app never
+ * rests on its lowest entry for even one frame.
  */
 export function armGuard() {
 	const state = (history.state ?? {}) as Record<string, unknown>;
 	// A hold of this load is on top already, so the screen has its step.
 	if (state[HOLD] === boot) {
-		backLog.add('guard: none, held');
+		backLog.add('guard: none, held', 'guard');
 		return;
 	}
 	// A sheet, the search field or a form holds its own step; do not stack on it.
 	if (state.mtSheet === true || state.mtSearch === true) {
-		backLog.add('guard: none, sheet');
+		backLog.add('guard: none, sheet', 'guard');
 		return;
 	}
 	if (atBottom()) {
 		history.pushState({ ...history.state, mtHold: false }, '');
-		backLog.add('guard: floor');
+		backLog.add('guard: floor', 'guard');
 	}
 	history.pushState({ ...history.state, [HOLD]: boot, mtSheet: false }, '');
-	backLog.add('guard: added');
+	backLog.add('guard: added', 'guard');
 }
 
 /** One pop, with the shell told to ignore it. */
@@ -135,7 +178,7 @@ function popHold(): Promise<boolean> {
 
 /** A pop the app asks for itself, so the shell does not read it as a back. */
 export function popHistory(): void {
-	backLog.add('pop: own');
+	backLog.add('pop: own', 'pop');
 	void popHold();
 }
 
@@ -152,7 +195,7 @@ export function goto(
 ): Promise<void> {
 	const screen = screenOf(href);
 	const from = trail[trail.length - 1];
-	backLog.add(`go: ${from ?? '?'} to ${screen}`);
+	backLog.add(`go: ${from ?? '?'} to ${screen}`, 'slide');
 	if (options.keepBack && from && !roots.includes(from)) trail = [from, screen];
 	else remember(screen, options.replaceState === true);
 	const run = async () => {
@@ -162,4 +205,50 @@ export function goto(
 	};
 	queue = queue.then(run).catch(() => undefined);
 	return queue;
+}
+
+/**
+ * Reads the entries this launch was given and records every back the browser
+ * sends. A traversal to the bottom entry is cancelled and run by the app
+ * instead, so the browser never leaves the app on its lowest entry.
+ */
+export function watchHistory(onBottomBack: () => void) {
+	if (typeof window === 'undefined') return;
+	const api = navApi();
+	base = api?.currentEntry?.index ?? 0;
+	const all = api?.entries?.() ?? [];
+	const under = base > 0 ? all[base - 1] : undefined;
+	const first = all[0];
+	backLog.add(
+		`start ${screenOf(location.href)} base=${base} under=${under ? pathOf(under.url) : 'none'} first=${first ? pathOf(first.url) : 'none'} stand=${standalone() ? 1 : 0}`,
+		'boot'
+	);
+
+	const listen = (event: NavEvent) => {
+		const type = event.navigationType ?? '?';
+		const dest = event.destination ?? {};
+		backLog.add(
+			`nav ${type} to ${pathOf(dest.url)} i${dest.index ?? '?'} u${event.userInitiated ? 1 : 0}${event.cancelable ? '' : ' locked'}`,
+			'nav'
+		);
+		if (type !== 'traverse') return;
+		// A locked traversal cannot be stopped, so it is only recorded.
+		if (!event.cancelable) return;
+		// Anything above the bottom is a normal back: the browser keeps it.
+		if ((dest.index ?? 0) > base) return;
+		event.preventDefault?.();
+		backLog.add('nav: cancelled, app back', 'guard');
+		armGuard();
+		onBottomBack();
+	};
+
+	api?.addEventListener('navigate', listen);
+	window.addEventListener('pagehide', (event) => {
+		backLog.add(`pagehide kept=${(event as PageTransitionEvent).persisted ? 1 : 0}`, 'page');
+		backLog.saveNow();
+	});
+	document.addEventListener('visibilitychange', () => {
+		backLog.add(`visible=${document.visibilityState === 'visible' ? 1 : 0}`, 'page');
+		if (document.visibilityState === 'hidden') backLog.saveNow();
+	});
 }

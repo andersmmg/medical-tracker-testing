@@ -24,13 +24,13 @@
 	import { backLog } from '$lib/stores/back-log.svelte.ts';
 	import {
 		armGuard,
-		atBottom,
 		goto as open,
 		isQuietPop,
 		popHistory,
 		previous,
 		seed,
-		setRoots
+		setRoots,
+		watchHistory
 	} from '$lib/nav.ts';
 
 	let { children }: { children: Snippet } = $props();
@@ -77,36 +77,24 @@
 	onMount(() => {
 		// The shell owns the viewport; the document itself never scrolls.
 		document.documentElement.classList.add('mt-app');
+		// The lines of the last run come back, then this run starts its own.
+		backLog.load();
+		watchHistory(() => handleBack('nav'));
 		seed(path);
 		armGuard();
 
 		// The back gesture closes search, so the page stays where it is.
 		const onPop = () => {
-			backLog.add(`pop ${location.pathname} ${history.state?.mtHold ? 'held' : 'plain'}`);
+			backLog.add(`pop ${location.pathname} ${history.state?.mtHold ? 'held' : 'plain'}`, 'pop');
 			// A pop this code caused itself moves nothing on the screen.
 			if (isQuietPop()) {
-				backLog.add('pop: own, ignored');
+				backLog.add('pop: own, ignored', 'pop');
 				return;
 			}
-			if (searchOpen) {
-				backLog.add('pop: closes search');
-				closeSearch(true);
-				return;
-			}
-			if (panelOpen) {
-				backLog.add('pop: closes a sheet');
-				heldBySheet = false;
-				addOpen = false;
-				switcherOpen = false;
-				ui.closeJoin();
-				ui.closeEdit();
-				return;
-			}
-			// A swipe lands on the screen's own held entry, with its URL unchanged.
-			// That is the person's back too, so it goes where the screen's back goes.
-			// A press on the app's first entry would close it, so step up first.
-			if (atBottom()) armGuard();
-			backOne();
+			// Step up in this same turn: a back near the bottom must never leave
+			// the browser resting on an entry that closes the app.
+			armGuard();
+			handleBack('pop');
 		};
 
 		// No "Copy link address", no long-press lookup. Fields keep their own menu.
@@ -121,7 +109,7 @@
 		let lastMoveX = -999;
 		const onTouchStart = (event: TouchEvent) => {
 			const x = event.touches[0]?.clientX;
-			backLog.add(`touch start x=${Math.round(x ?? -1)}`);
+			backLog.add(`touch start x=${Math.round(x ?? -1)}`, 'touch');
 			if (x !== undefined && x <= 16) edgeTouchAt = performance.now();
 		};
 		const onTouchMove = (event: TouchEvent) => {
@@ -130,20 +118,20 @@
 			const rounded = Math.round(x);
 			if (Math.abs(rounded - lastMoveX) < 24) return;
 			lastMoveX = rounded;
-			backLog.add(`touch move x=${rounded}`);
+			backLog.add(`touch move x=${rounded}`, 'touch');
 		};
 		const onTouchEnd = () => {
 			lastMoveX = -999;
-			backLog.add('touch end');
+			backLog.add('touch end', 'touch');
 		};
 		const onTouchCancel = () => {
 			lastMoveX = -999;
-			backLog.add('touch cancel');
+			backLog.add('touch cancel', 'touch');
 		};
 		// A finger or a pen, not a mouse: a desktop click would only fill the log.
 		const onPointerDown = (event: PointerEvent) => {
 			if (event.pointerType === 'mouse') return;
-			backLog.add(`pointer down ${event.pointerType} x=${Math.round(event.clientX)}`);
+			backLog.add(`pointer down ${event.pointerType} x=${Math.round(event.clientX)}`, 'touch');
 		};
 		const onTap = () => {
 			edgeTouchAt = 0;
@@ -184,7 +172,7 @@
 
 	// One held entry sits on every screen, so the system back always stops here.
 	afterNavigate(() => {
-		backLog.add(`shown ${path}`);
+		backLog.add(`shown ${path}`, 'slide');
 		armGuard();
 	});
 
@@ -195,7 +183,7 @@
 			heldBySheet = true;
 			heldHref = location.href;
 			history.pushState({ ...history.state, mtSheet: true }, '');
-			backLog.add(`sheet open: ${sheetName()}`);
+			backLog.add(`sheet open: ${sheetName()}`, 'sheet');
 		}
 	});
 
@@ -205,7 +193,7 @@
 	$effect(() => {
 		if (panelOpen || !heldBySheet) return;
 		heldBySheet = false;
-		backLog.add('sheet closed');
+		backLog.add('sheet closed', 'sheet');
 		const href = heldHref;
 		setTimeout(() => {
 			if (history.state?.mtSheet && location.href === href) popHistory();
@@ -236,12 +224,12 @@
 		}
 		watcher.addEventListener('cancel', (event) => {
 			event.preventDefault();
-			backLog.add('back request: cancel');
+			backLog.add('back request: cancel', 'home');
 			backOne();
 		});
 		// A request with no tap behind it goes through; stay ready for the next.
 		watcher.addEventListener('close', () => {
-			backLog.add('back request: close');
+			backLog.add('back request: close', 'home');
 			guardGen += 1;
 		});
 		return () => watcher.destroy();
@@ -249,7 +237,7 @@
 
 	function openSearch() {
 		if (searchOpen) return;
-		backLog.add('search open');
+		backLog.add('search open', 'search');
 		searchOpen = true;
 		history.pushState({ ...history.state, mtSearch: true }, '');
 	}
@@ -261,7 +249,7 @@
 
 	function closeSearch(fromBack = false) {
 		if (!searchOpen) return;
-		backLog.add(`search closed${fromBack ? ' by back' : ''}`);
+		backLog.add(`search closed${fromBack ? ' by back' : ''}`, 'search');
 		endSearch();
 		if (!fromBack && history.state?.mtSearch) popHistory();
 	}
@@ -276,7 +264,7 @@
 	});
 
 	beforeNavigate(({ type, to }) => {
-		backLog.add(`nav ${type} to ${to?.url.pathname ?? '?'}`);
+		backLog.add(`navigate ${type} to ${to?.url.pathname ?? '?'}`, 'slide');
 		// Only a left-edge swipe, just finished, brings its own browser slide.
 		const edgeSwipe = edgeTouchAt > 0 && performance.now() - edgeTouchAt < 800;
 		direction = forcedBack ? (edgeSwipe ? 'none' : 'back') : type === 'popstate' ? 'back' : 'fwd';
@@ -294,10 +282,10 @@
 
 	function goBack() {
 		if (!nav?.back) return;
-		backLog.add('header back');
+		backLog.add('header back', 'button');
 		// A form with changes asks first; the sheet sends the person on.
 		if (unsaved.dirty) {
-			backLog.add('header back: asks about changes');
+			backLog.add('header back: asks about changes', 'button');
 			unsaved.askToLeave(nav.back);
 			return;
 		}
@@ -305,12 +293,36 @@
 		go(nav.back);
 	}
 
+	/**
+	 * One back the system sent. A pop reaches here from `popstate`; a traversal
+	 * the browser cannot finish reaches here from the navigate watch.
+	 */
+	function handleBack(source: 'pop' | 'nav') {
+		if (searchOpen) {
+			backLog.add('back: closes search', source);
+			closeSearch(true);
+			return;
+		}
+		if (panelOpen) {
+			backLog.add('back: closes a sheet', source);
+			heldBySheet = false;
+			addOpen = false;
+			switcherOpen = false;
+			ui.closeJoin();
+			ui.closeEdit();
+			return;
+		}
+		// A swipe lands on the screen's own held entry, with its URL unchanged.
+		// That is the person's back too, so it goes where the screen's back goes.
+		backOne();
+	}
+
 	/** The system back, on the screen the person is looking at now. */
 	function backOne() {
 		// Home keeps the app open, and says nothing about it. The press popped the
 		// held entry, so put it back and the next press stops here too.
 		if (path === HOME_TAB.href) {
-			backLog.add('back: home stays');
+			backLog.add('back: home stays', 'button');
 			armGuard();
 			return;
 		}
@@ -319,11 +331,11 @@
 		// not the browser, always opens the next screen.
 		const target = previous(path) ?? nav?.back ?? HOME_TAB.href;
 		if (unsaved.dirty) {
-			backLog.add('back: asks about changes');
+			backLog.add('back: asks about changes', 'button');
 			unsaved.askToLeave(target);
 			return;
 		}
-		backLog.add(`back: to ${target}`);
+		backLog.add(`back: to ${target}`, 'button');
 		forcedBack = true;
 		go(target);
 	}

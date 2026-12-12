@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { CARD_CLASS } from '$lib/components/ui.ts';
-	import { backLog } from '$lib/stores/back-log.svelte.ts';
+	import { backLog, deviceLine } from '$lib/stores/back-log.svelte.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { strings } from '$lib/strings.ts';
@@ -20,6 +20,8 @@
 <div class="px-3 pb-8 space-y-3">
 	<p class="px-1 text-[13px] leading-relaxed mt-muted">{strings.log.intro}</p>
 	<p class="px-1 text-[12px] mt-code mt-muted">{BUILD_LABEL}</p>
+	<p class="px-1 text-[12px] mt-code mt-muted">{deviceLine()}</p>
+	<p class="px-1 text-[11px] mt-muted">Temporary screen. Remove it after this build.</p>
 
 	<div class="space-y-2">
 		<button
@@ -45,9 +47,10 @@
 			{#each lines as line (line.id)}
 				<div class="flex gap-2 px-3 py-1.5">
 					<span class="shrink-0 text-[11px] tabular-nums mt-code mt-muted">{line.time}</span>
-					<span class="min-w-0 flex-1 break-words text-[12px] text-black dark:text-white"
-						>{line.text}</span
-					>
+					<div class="min-w-0 flex-1">
+						<p class="break-words text-[12px] text-black dark:text-white">{line.text}</p>
+						<p class="break-words text-[10px] tabular-nums mt-code mt-muted">{line.meta}</p>
+					</div>
 				</div>
 			{/each}
 		</div>
