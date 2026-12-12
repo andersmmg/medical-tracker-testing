@@ -5,7 +5,7 @@
 	import AppButton from '$lib/components/AppButton.svelte';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
-	import { forgetIdentity } from '$lib/stores/identity.ts';
+	import { sessionMark } from '$lib/stores/session-mark.svelte.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { authClient } from '$lib/auth-client.ts';
 	import {
@@ -169,6 +169,11 @@ import { goto } from '$lib/nav.ts';
 	 */
 	async function signOutEverywhere() {
 		if (signingOutAll) return;
+		// Every session ends on the server, so this one needs a connection.
+		if (!navigator.onLine) {
+			toast.show(strings.offline.needConnection);
+			return;
+		}
 		signingOutAll = true;
 		try {
 			const { data, error } = await authClient.revokeSessions();
@@ -184,7 +189,7 @@ import { goto } from '$lib/nav.ts';
 			// Unsynced writes: the server session is already gone either way.
 		}
 		appState.reset();
-		forgetIdentity();
+		sessionMark.leave();
 		await session.refresh().catch(() => {});
 		signingOutAll = false;
 		await goto('/');
@@ -204,7 +209,7 @@ import { goto } from '$lib/nav.ts';
 		);
 	}
 
-	type ReminderReason = '' | 'install' | 'denied' | 'noSupport' | 'saveFailed';
+	type ReminderReason = '' | 'install' | 'denied' | 'noSupport' | 'saveFailed' | 'offline';
 
 	let reminderOn = $state(false);
 	let reminderTime = $state('20:00');
@@ -225,7 +230,9 @@ import { goto } from '$lib/nav.ts';
 					? strings.reminders.noSupport
 					: reminderReason === 'saveFailed'
 						? strings.reminders.saveFailed
-						: ''
+						: reminderReason === 'offline'
+							? strings.reminders.offline
+							: ''
 	);
 	const arrivalText = $derived(
 		!arrival
@@ -327,6 +334,12 @@ import { goto } from '$lib/nav.ts';
 			reminderReason = support === 'install' ? 'install' : 'noSupport';
 			return;
 		}
+		// The push service has to accept the subscription, so this needs a connection.
+		if (!navigator.onLine) {
+			reminderOn = false;
+			reminderReason = 'offline';
+			return;
+		}
 		reminderBusy = true;
 		try {
 			// iOS asks only from the tap, so this call comes before any other wait.
@@ -349,6 +362,11 @@ import { goto } from '$lib/nav.ts';
 	}
 
 	async function turnOff() {
+		// The server has to stop sending it, so this needs a connection too.
+		if (!navigator.onLine) {
+			toast.show(strings.offline.needConnection);
+			return;
+		}
 		reminderBusy = true;
 		reminderOn = false;
 		reminderReason = '';
@@ -367,10 +385,18 @@ import { goto } from '$lib/nav.ts';
 		reminderTime = value;
 		reminderTest = 'idle';
 		if (!reminderOn || !push) return;
+		if (!navigator.onLine) {
+			toast.show(strings.offline.needConnection);
+			return;
+		}
 		reminderReason = (await saveReminder(push, value).catch(() => false)) ? '' : 'saveFailed';
 	}
 
 	async function testPush() {
+		if (!navigator.onLine) {
+			toast.show(strings.offline.needConnection);
+			return;
+		}
 		reminderTest = 'sending';
 		try {
 			const response = await fetch('/api/reminders?test=1', { method: 'POST' });

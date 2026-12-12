@@ -90,6 +90,11 @@
 
 	function confirm() {
 		if (!selected || busy) return;
+		// Another profile's policy is checked on the server when it syncs.
+		if (!navigator.onLine) {
+			toast.show(strings.offline.needConnection);
+			return;
+		}
 		busy = true;
 		try {
 			if (selected.target) linkDoctors(db, doctor, selected.target);

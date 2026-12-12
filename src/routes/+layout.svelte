@@ -6,6 +6,7 @@
 	import { preloadCode } from '$app/navigation';
 	import { update } from '$lib/stores/update.svelte.ts';
 	import { strings } from '$lib/strings.ts';
+	import { sessionMark } from '$lib/stores/session-mark.svelte.ts';
 	import { onMount, type Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
@@ -16,9 +17,9 @@
 		serverUrl: '/jazz',
 		client: () => import('jazz-tools/local-first'),
 		localFirst: 'now',
-		// A signed-out device keeps no copy of the account's data, so a phone
-		// signed out of every device cannot read it again.
-		clearOnSignOut: true
+		// Keep the last signed-in account so a cold open resumes it from the local
+		// store while offline. A sign-out still leaves it signed out on this device.
+		clearOnSignOut: false
 	};
 
 	// The worker and the update check start after the first paint, so neither
@@ -48,6 +49,10 @@
 				'/concerns/categories',
 				'/concerns/categories/new',
 				'/concerns/categories/1',
+				'/contacts',
+				'/charts',
+				'/pharmacies',
+				'/pharmacies/1',
 				'/profile',
 				'/settings'
 			]) {
@@ -60,7 +65,11 @@
 
 <JazzProvider {config}>
 	{#snippet children()}
-		<Shell>{@render children()}</Shell>
+		{#if sessionMark.leaving}
+			<SignIn />
+		{:else}
+			<Shell>{@render children()}</Shell>
+		{/if}
 	{/snippet}
 
 	{#snippet signedOut()}
@@ -68,19 +77,8 @@
 	{/snippet}
 
 	{#snippet loading()}
-		<div class="min-h-screen flex flex-col items-center justify-center gap-3">
-			<div class="w-10 h-10 rounded-2xl bg-accent-fill flex items-center justify-center">
-				<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-					<path
-						d="M12 4v16M4 12h16"
-						stroke="white"
-						stroke-width="2.4"
-						stroke-linecap="round"
-					/>
-				</svg>
-			</div>
-			<p class="text-[13px] mt-muted">{strings.app.opening}</p>
-		</div>
+		<!-- Plain background: the first frame is the app or nothing, never a spinner. -->
+		<div class="min-h-dvh"></div>
 	{/snippet}
 
 	{#snippet error({ error, retry })}

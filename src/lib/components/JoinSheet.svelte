@@ -46,6 +46,11 @@
 	async function join(event: SubmitEvent) {
 		event.preventDefault();
 		if (busy || !ready) return;
+		// The code is checked on the server, so joining needs a connection.
+		if (!navigator.onLine) {
+			fail(strings.offline.needConnection);
+			return;
+		}
 		busy = true;
 		message = '';
 		failed = false;

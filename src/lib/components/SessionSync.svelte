@@ -6,6 +6,7 @@
 import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 	import { heal as healPush } from '$lib/reminders.ts';
 	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
+	import { sessionMark } from '$lib/stores/session-mark.svelte.ts';
 	import { settings } from '$lib/stores/settings.svelte.ts';
 	import { strings } from '$lib/strings.ts';
 	import { app } from '$lib/jazz.generated.ts';
@@ -47,6 +48,22 @@ import { sharedVisits } from '$lib/stores/shared-visits.svelte.ts';
 		} catch {
 			// Offline: the saved identity above is enough.
 		}
+	});
+
+	// A session that ends by itself (revoked, expired, another account) sends the
+	// next open to the sign-in screen. The local data stays for that person.
+	$effect(() => {
+		if ($session.status === 'signed-out' && sessionMark.signedIn) sessionMark.markOut();
+	});
+
+	// A session that became ready without a saved identity stores one, so the
+	// next cold open resumes it. A sign-out in progress never writes it back.
+	$effect(() => {
+		const user = $session.user;
+		if (!user?.accountId || sessionMark.leaving) return;
+		const saved = readIdentity();
+		if (saved?.accountId === user.accountId) return;
+		saveIdentity({ accountId: user.accountId, name: saved?.name ?? '', email: saved?.email ?? '' });
 	});
 
 	// Keep the shell in step with the live profile query.

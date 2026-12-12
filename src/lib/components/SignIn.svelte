@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client.ts';
 	import { strings } from '$lib/strings.ts';
+	import { saveIdentity } from '$lib/stores/identity.ts';
+	import { sessionMark } from '$lib/stores/session-mark.svelte.ts';
 	import { getJazzSession } from 'jazz-tools/svelte';
 	import { Button } from 'konsta/svelte';
 
@@ -39,6 +41,12 @@
 
 			// The backend now knows this user. Ask Jazz to follow the new session.
 			await session.refresh();
+			const accountId = $session.user?.accountId;
+			if (accountId) {
+				// The mark lets the next cold open start offline without a password.
+				saveIdentity({ accountId, name: name.trim(), email: cleanEmail });
+				sessionMark.markIn();
+			}
 		} catch (cause) {
 			error = cause instanceof Error ? cause.message : strings.auth.errorGeneric;
 		} finally {

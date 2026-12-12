@@ -289,6 +289,11 @@
 
 	async function writeCode(code: string) {
 		if (!active || !isOwner || codeBusy) return;
+		// The code is checked on the server when someone joins, so it needs one.
+		if (!navigator.onLine) {
+			actionError = strings.offline.needConnection;
+			return;
+		}
 		codeBusy = true;
 		codeState = 'saving';
 		actionError = '';

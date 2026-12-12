@@ -6,7 +6,8 @@
 	import { createProfile, PROFILE_COLOURS } from '$lib/profiles.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
-	import { forgetIdentity, readIdentity, saveIdentity } from '$lib/stores/identity.ts';
+	import { readIdentity, saveIdentity } from '$lib/stores/identity.ts';
+	import { sessionMark } from '$lib/stores/session-mark.svelte.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { sheetStack } from '$lib/sheets.ts';
 	import AppSheet from './AppSheet.svelte';
@@ -112,22 +113,17 @@
 	async function signOut() {
 		if (signingOut) return;
 		signingOut = true;
-		try {
-			await session.signOut();
-		} catch {
-			// Offline or unsynced writes: the Better Auth sign-out below still ends the session.
-		}
-		try {
-			await authClient.signOut();
-		} finally {
-			appState.reset();
-			forgetIdentity();
-			await session.refresh().catch(() => {});
-			signingOut = false;
-			close();
-			await sheetStack.idle();
-			await goto('/');
-		}
+		// Leave at once. The mark is cleared, so this screen and the next open ask
+		// for a password, even when offline writes still wait to upload.
+		sessionMark.leave();
+		appState.reset();
+		await session.signOut().catch(() => undefined);
+		await authClient.signOut().catch(() => undefined);
+		await session.refresh().catch(() => {});
+		signingOut = false;
+		close();
+		await sheetStack.idle();
+		await goto('/');
 	}
 
 	async function openManage() {

@@ -717,6 +717,7 @@ const reminders = {
 	lastReceived: (time: string) => `Last notification received: ${time}`,
 	noArrival: 'No notification received yet.',
 	noSupport: 'This phone or browser cannot show notifications.',
+	offline: 'Turning this on needs a connection. Try again when you are online.',
 	pushBody: 'Open the app and log how you feel today.',
 	pushTitle: 'Update your concerns',
 	saveFailed: 'Couldn\'t save the reminder. Try again.',
@@ -802,6 +803,12 @@ const errors = {
 	viewerAdd: 'You can only view this profile. Ask the owner for edit access.'
 } as const;
 
+/** What needs a connection, said plainly. */
+const offline = {
+	needConnection: 'This needs a connection. Try again when you are online.',
+	signOutPending: 'Signed out on this device. Saved changes upload when you are online.'
+} as const;
+
 /** Labels that only a screen reader hears. */
 const a11y = {
 	add: 'Add',
@@ -877,5 +884,6 @@ export const strings = {
 	common,
 	unsaved,
 	errors,
+	offline,
 	a11y
 } as const;
