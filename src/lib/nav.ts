@@ -186,21 +186,39 @@ export function armGuard() {
 	armNow(false);
 }
 
+/** Frames a browser back waits before the app changes the screen. */
+const FRAMES = 2;
+/**
+ * The least time those frames count as. A two-callback wait ran in 11 ms on the
+ * phone, which is not two frames, so the frame count and the clock both hold.
+ */
+const FRAME_MS = 20;
+
 /**
  * Hold the history still until a back the browser sent has finished, then run.
- * Two frames cover the gesture's own work; the timer covers a hidden page,
- * where no frame is drawn.
+ * The timer covers a hidden page, where no frame is drawn.
  */
 export function settle(run: () => void) {
 	settleUntil = performance.now() + SETTLE;
+	const from = performance.now();
+	let frames = 0;
 	let done = false;
 	const once = () => {
 		if (done) return;
 		done = true;
 		run();
 	};
-	requestAnimationFrame(() => requestAnimationFrame(once));
-	setTimeout(once, 80);
+	const frame = () => {
+		if (done) return;
+		frames += 1;
+		if (frames >= FRAMES && performance.now() - from >= FRAME_MS) {
+			once();
+			return;
+		}
+		requestAnimationFrame(frame);
+	};
+	requestAnimationFrame(frame);
+	setTimeout(once, 120);
 }
 
 /** One pop, with the shell told to ignore it. */
