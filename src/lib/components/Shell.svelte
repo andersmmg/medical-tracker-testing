@@ -24,13 +24,16 @@
 	import { backLog } from '$lib/stores/back-log.svelte.ts';
 	import {
 		armGuard,
+		armHome,
+		armOnTouch,
+		browserBack,
 		goto as open,
 		isQuietPop,
+		ownPush,
 		popHistory,
 		previous,
 		seed,
 		setRoots,
-		settle,
 		watchHistory
 	} from '$lib/nav.ts';
 
@@ -92,12 +95,9 @@
 				backLog.add('pop: own, ignored', 'pop');
 				return;
 			}
-			// No history write in this turn: the swipe can still be finishing, and a
-			// write then leaves the browser reading the next one as "no history".
-			settle(() => {
-				armGuard();
-				handleBack('pop');
-			});
+			// The screen changes with the one write it needs; nothing else is written
+			// until the person touches the screen again.
+			browserBack(() => handleBack('pop'));
 		};
 
 		// No "Copy link address", no long-press lookup. Fields keep their own menu.
@@ -114,6 +114,7 @@
 			const x = event.touches[0]?.clientX;
 			backLog.add(`touch start x=${Math.round(x ?? -1)}`, 'touch');
 			backLog.add('gesture: start', 'gesture');
+			armOnTouch();
 			if (x !== undefined && x <= 16) edgeTouchAt = performance.now();
 		};
 		const onTouchMove = (event: TouchEvent) => {
@@ -136,9 +137,12 @@
 		};
 		// A finger or a pen, not a mouse: a desktop click would only fill the log.
 		const onPointerDown = (event: PointerEvent) => {
+			armOnTouch();
 			if (event.pointerType === 'mouse') return;
 			backLog.add(`pointer down ${event.pointerType} x=${Math.round(event.clientX)}`, 'touch');
 		};
+		// A mouse or a keyboard arms it too, so a desktop tab is never left open.
+		const onKeyDown = () => armOnTouch();
 		const onTap = () => {
 			edgeTouchAt = 0;
 		};
@@ -151,6 +155,7 @@
 		window.addEventListener('touchcancel', onTouchCancel, { passive: true });
 		window.addEventListener('pointerdown', onPointerDown, { passive: true });
 		window.addEventListener('click', onTap, true);
+		window.addEventListener('keydown', onKeyDown, { passive: true });
 		return () => {
 			window.removeEventListener('popstate', onPop);
 			document.removeEventListener('contextmenu', onMenu);
@@ -160,6 +165,7 @@
 			window.removeEventListener('touchcancel', onTouchCancel);
 			window.removeEventListener('pointerdown', onPointerDown);
 			window.removeEventListener('click', onTap, true);
+			window.removeEventListener('keydown', onKeyDown);
 			document.documentElement.classList.remove('mt-app');
 		};
 	});
@@ -188,7 +194,7 @@
 		if (panelOpen && !heldBySheet) {
 			heldBySheet = true;
 			heldHref = location.href;
-			history.pushState({ ...history.state, mtSheet: true }, '');
+			ownPush({ ...history.state, mtSheet: true });
 			backLog.add(`sheet open: ${sheetName()}`, 'sheet');
 		}
 	});
@@ -245,7 +251,7 @@
 		if (searchOpen) return;
 		backLog.add('search open', 'search');
 		searchOpen = true;
-		history.pushState({ ...history.state, mtSearch: true }, '');
+		ownPush({ ...history.state, mtSearch: true });
 	}
 
 	function endSearch() {
@@ -329,7 +335,7 @@
 		// held entry, so put it back and the next press stops here too.
 		if (path === HOME_TAB.href) {
 			backLog.add('back: home stays', 'button');
-			armGuard();
+			armHome();
 			return;
 		}
 

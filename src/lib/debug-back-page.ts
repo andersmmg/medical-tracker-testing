@@ -1,30 +1,34 @@
 /**
  * The plain test page for the back test. No app code, no router, no shell.
  *
- * Three modes, one variable each:
+ * Four modes, one variable each:
  * - same: five plain entries on one URL, the baseline that held on the phone.
  * - urls: five entries on five different paths, to test URL-changing entries.
  * - write: five entries on one URL, then a replace and a push after each back,
  *   to test the writes the app makes after a back.
+ * - both: both together, as the app did before this build.
  */
-export type BackMode = 'same' | 'urls' | 'write';
+export type BackMode = 'same' | 'urls' | 'write' | 'both';
 
 const TITLES: Record<BackMode, string> = {
 	same: 'Same URL',
 	urls: 'Different URLs',
-	write: 'Write after back'
+	write: 'Write after back',
+	both: 'Different URLs + write'
 };
 
 const NOTES: Record<BackMode, string> = {
 	same: 'Five plain entries on this one URL. Nothing else happens on a back.',
 	urls: 'Five plain entries, each with its own path. Nothing else happens on a back.',
-	write: 'Five plain entries on this one URL. After each back it replaces and then pushes one entry, as the app does.'
+	write: 'Five plain entries on this one URL. After each back it replaces and then pushes one entry, as the app does.',
+	both: 'Five plain entries on five paths. After each back it replaces and then pushes one entry, on its own URL. This is what the app did before this build.'
 };
 
 const HINTS: Record<BackMode, string> = {
 	same: 'Swipe back three times. The number should drop by one each time and the page should stay.',
 	urls: 'Swipe back three times. The number should drop by one each time and the page should stay.',
-	write: 'Swipe back three times. The number comes back up after each swipe, because this mode pushes an entry again. Watch whether the app closes.'
+	write: 'Swipe back three times. The number comes back up after each swipe, because this mode pushes an entry again. Watch whether the app closes.',
+	both: 'Swipe back three times. The number moves on each swipe. Watch whether the app closes.'
 };
 
 export function debugBackPage(mode: BackMode): string {
@@ -156,6 +160,9 @@ export function debugBackPage(mode: BackMode): string {
 			<a href="/debug-back?mode=write" ${mode === 'write' ? 'aria-current="page"' : ''}>
 				Write after back <span>replace then push</span>
 			</a>
+			<a href="/debug-back/n/0?mode=both" ${mode === 'both' ? 'aria-current="page"' : ''}>
+				Different URLs + write <span>both, as the app did</span>
+			</a>
 		</nav>
 
 		<h2>Mode: ${TITLES[mode]}</h2>
@@ -220,7 +227,7 @@ export function debugBackPage(mode: BackMode): string {
 			}
 
 			function push(n) {
-				var url = mode === 'urls' ? '/debug-back/n/' + n : '';
+				var url = mode === 'urls' || mode === 'both' ? '/debug-back/n/' + n : '';
 				history.pushState(stateFor(n), '', url);
 			}
 
@@ -232,13 +239,19 @@ export function debugBackPage(mode: BackMode): string {
 
 			window.addEventListener('popstate', function () {
 				show('popstate');
-				if (mode !== 'write') return;
-				// The writes the app makes after a back, on one unchanged URL.
+				if (mode !== 'write' && mode !== 'both') return;
 				var mark = marker();
-				history.replaceState(stateFor(mark === null ? 0 : mark), '', '');
+				var n = mark === null ? 0 : mark;
+				// The app's own replace: the screen the back left to, on its own path.
+				history.replaceState(stateFor(n), '', mode === 'both' ? '/debug-back/n/' + Math.max(0, n) : '');
 				show('replace');
 				setTimeout(function () {
-					history.pushState(stateFor((marker() === null ? 0 : marker()) + 10), '', '');
+					// Then one entry above it, on the URL the screen now has.
+					history.pushState(
+						stateFor(n + 10),
+						'',
+						mode === 'both' ? location.pathname : ''
+					);
 					show('push after 20ms');
 				}, 20);
 			});
