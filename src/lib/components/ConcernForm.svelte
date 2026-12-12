@@ -301,13 +301,13 @@
 				<button
 					type="button"
 					onclick={() => (doctorSheet = true)}
-					class="-mr-1 inline-flex h-11 items-center px-1 text-[13px] font-medium text-accent"
+					class="relative -mr-1 -my-1.5 inline-flex h-8 items-center px-1 text-[13px] font-medium text-accent after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']"
 				>
 					{strings.concerns.addDoctors}
 				</button>
 			</div>
 			{#if selectedDoctors.length > 0}
-				<div class="mt-2 flex flex-wrap gap-2">
+				<div class="mt-3 flex flex-wrap gap-x-2 gap-y-2">
 					{#each selectedDoctors as doctor (doctor.id)}
 						<button
 							type="button"
