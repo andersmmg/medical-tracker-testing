@@ -75,6 +75,11 @@ export const schema = s.defineSchema({
 				 * none means the doctor is not shared.
 				 */
 				link_id: s.string().optional(),
+				/**
+				 * The last write to the details, so every copy of a link can tell which
+				 * ones are newest. Copies from older versions have none.
+				 */
+				updated_at: s.timestamp().optional(),
 				archived: s.boolean().default(false)
 			},
 			{

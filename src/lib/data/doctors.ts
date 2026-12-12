@@ -77,6 +77,7 @@ export function createDoctor(db: Db, profileId: string, fields: DoctorFields): D
 	const write = db.insert(app.doctors, {
 		profile_id: profileId,
 		...details(fields),
+		updated_at: new Date(),
 		archived: false
 	});
 	return write.value;
@@ -118,7 +119,7 @@ export async function updateDoctor(
 	fields: DoctorFields,
 	writable: Iterable<string>
 ): Promise<void> {
-	const values = details(fields);
+	const values = { ...details(fields), updated_at: new Date() };
 	db.update(app.doctors, row.id, values);
 	if (!row.link_id) return;
 	for (const copy of await doctorCopies(db, row.link_id, writable)) {
@@ -126,17 +127,70 @@ export async function updateDoctor(
 	}
 }
 
+/** Milliseconds of a copy's last detail write. Copies from older versions have none. */
+function writtenAt(row: Doctor): number {
+	return row.updated_at?.getTime() ?? 0;
+}
+
+/**
+ * Copies of one link drift apart when each sits in a profile only its own
+ * account can write. Read every copy in a readable profile, then put the newest
+ * details into the copies this account can write, so the other account sees
+ * them the next time it opens the link.
+ */
+export async function reconcileDoctors(
+	db: Db,
+	readable: Iterable<string>,
+	writable: Iterable<string>
+): Promise<void> {
+	const readableIds = [...new Set(readable)];
+	if (readableIds.length === 0) return;
+	const canWrite = new Set(writable);
+	const lists = await Promise.all(
+		readableIds.map((profileId) => db.all(app.doctors.where({ profile_id: profileId })))
+	);
+	const byLink = new Map<string, Doctor[]>();
+	for (const row of lists.flat()) {
+		if (!row.link_id) continue;
+		const group = byLink.get(row.link_id);
+		if (group) group.push(row);
+		else byLink.set(row.link_id, [row]);
+	}
+	for (const group of byLink.values()) {
+		if (group.length < 2) continue;
+		const newest = group.reduce((a, b) => (writtenAt(b) > writtenAt(a) ? b : a));
+		if (!newest.updated_at) continue;
+		const values = { ...doctorDetails(newest), updated_at: newest.updated_at };
+		for (const copy of group) {
+			if (copy.id === newest.id || !canWrite.has(copy.profile_id)) continue;
+			if (writtenAt(copy) >= writtenAt(newest) || sameDetails(copy, newest)) continue;
+			db.update(app.doctors, copy.id, values);
+		}
+	}
+}
+
+/** Reconcile every link against the profiles this account can read and write. */
+export async function syncDoctors(
+	db: Db,
+	accountId: string,
+	profileIds: Iterable<string>
+): Promise<void> {
+	await reconcileDoctors(db, profileIds, await writableProfileIds(db, accountId));
+}
+
 /** A new copy in another profile, unarchived, with the same details and link. */
 export function shareDoctor(db: Db, source: Doctor, profileId: string): Doctor {
 	let linkId = source.link_id;
+	const stamp = source.updated_at ?? new Date();
 	if (!linkId) {
 		linkId = newLinkId();
-		db.update(app.doctors, source.id, { link_id: linkId });
+		db.update(app.doctors, source.id, { link_id: linkId, updated_at: stamp });
 	}
 	const write = db.insert(app.doctors, {
 		profile_id: profileId,
 		...doctorDetails(source),
 		link_id: linkId,
+		updated_at: stamp,
 		archived: false
 	});
 	return write.value;
@@ -150,7 +204,9 @@ export function linkDoctors(db: Db, source: Doctor, target: Doctor): string {
 	const linkId = source.link_id ?? target.link_id ?? newLinkId();
 	if (source.link_id !== linkId) db.update(app.doctors, source.id, { link_id: linkId });
 	if (target.link_id !== linkId) db.update(app.doctors, target.id, { link_id: linkId });
-	if (!sameDetails(source, target)) db.update(app.doctors, target.id, doctorDetails(source));
+	if (!sameDetails(source, target)) {
+		db.update(app.doctors, target.id, { ...doctorDetails(source), updated_at: new Date() });
+	}
 	return linkId;
 }
 

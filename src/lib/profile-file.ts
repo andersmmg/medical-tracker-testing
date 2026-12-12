@@ -95,7 +95,10 @@ export async function buildProfileFile(db: Db, profile: Profile): Promise<Profil
 			colour: profile.colour,
 			is_self: profile.is_self
 		},
-		doctors: doctors.map(({ profile_id: _profile, ...row }) => row),
+		doctors: doctors.map(({ profile_id: _profile, ...row }) => ({
+			...row,
+			updated_at: stampOrNull(row.updated_at)
+		})),
 		concern_categories: categories.map(({ profile_id: _profile, ...row }) => row),
 		concerns: concerns.map(({ profile_id: _profile, ...row }) => ({
 			...row,

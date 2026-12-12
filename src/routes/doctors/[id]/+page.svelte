@@ -23,6 +23,7 @@
 		doctorCopies,
 		normaliseUrl,
 		setDoctorArchived,
+		syncDoctors,
 		writableProfileIds
 	} from '$lib/data/doctors.ts';
 	import { hasLook } from '$lib/med-look.ts';
@@ -151,6 +152,15 @@
 		const canEdit = appState.canEdit && own;
 		ui.nav.actionLabel = canEdit ? strings.doctors.edit : undefined;
 		ui.nav.action = canEdit ? openEdit : undefined;
+	});
+
+	// An edit made in another account may be newer than this copy: the newest wins.
+	$effect(() => {
+		const link = doctor?.link_id ?? '';
+		const account = appState.accountId;
+		const ids = appState.profiles.map((profile) => profile.id);
+		if (!link || !account || ids.length === 0) return;
+		void syncDoctors(db, account, ids);
 	});
 
 	// The other copies of this link, and the profiles this person can write.

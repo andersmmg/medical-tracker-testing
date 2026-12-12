@@ -3,13 +3,26 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import { syncDoctors } from '$lib/data/doctors.ts';
 	import { strings } from '$lib/strings.ts';
+	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
+	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
+
+	const db = getDb();
 
 	// Contacts sits off the tab bar, so the list needs its own way back.
 	onMount(() => ui.set({ title: strings.contacts.title, back: '/' }));
+
+	// A newer edit made in another account is copied here when the page opens.
+	$effect(() => {
+		const account = appState.accountId;
+		const ids = appState.profiles.map((profile) => profile.id);
+		if (!account || ids.length === 0) return;
+		void syncDoctors(db, account, ids);
+	});
 
 	type Place = {
 		id: string;
