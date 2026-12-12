@@ -27,6 +27,13 @@ const boot = `${Date.now().toString(36)}.${Math.random().toString(36).slice(2, 8
  * launch, not to a screen, so a back there can close the app.
  */
 let base = 0;
+/**
+ * How long a browser back is left alone. No guard write lands in this window,
+ * so the browser finishes its gesture before the history changes under it.
+ */
+const SETTLE = 300;
+let settleUntil = 0;
+let armTimer: ReturnType<typeof setTimeout> | null = null;
 
 type NavEntry = { index?: number; url?: string };
 type NavEvent = {
@@ -35,6 +42,7 @@ type NavEvent = {
 	cancelable?: boolean;
 	destination?: NavEntry;
 	preventDefault?: () => void;
+	intercept?: (options: { handler: () => void | Promise<void> }) => void;
 };
 type Nav = {
 	currentEntry?: NavEntry;
@@ -132,11 +140,8 @@ export function isQuietPop(): boolean {
  * Put one held entry above the screen, a copy of its own URL, so a back stops
  * here. A floor goes in first when the screen is on the app's first entry, so
  * the next back lands on the floor instead of closing the app.
- *
- * This runs straight inside the back handling, with no await, so the app never
- * rests on its lowest entry for even one frame.
  */
-export function armGuard() {
+function armNow(late: boolean) {
 	const state = (history.state ?? {}) as Record<string, unknown>;
 	// A hold of this load is on top already, so the screen has its step.
 	if (state[HOLD] === boot) {
@@ -153,7 +158,49 @@ export function armGuard() {
 		backLog.add('guard: floor', 'guard');
 	}
 	history.pushState({ ...history.state, [HOLD]: boot, mtSheet: false }, '');
-	backLog.add('guard: added', 'guard');
+	backLog.add(late ? 'guard: armed-late' : 'guard: added', 'guard');
+}
+
+/** One arm, once the back that asked for it has settled. */
+function armLater() {
+	if (armTimer !== null) return;
+	armTimer = setTimeout(
+		() => {
+			armTimer = null;
+			armNow(true);
+		},
+		Math.max(0, settleUntil - performance.now()) + 16
+	);
+}
+
+/**
+ * Put one held entry above the screen, so a back stops here instead of leaving
+ * the app. A browser back holds every history write for its settle, so the
+ * gesture is never read while the history moves under it.
+ */
+export function armGuard() {
+	if (performance.now() < settleUntil) {
+		armLater();
+		return;
+	}
+	armNow(false);
+}
+
+/**
+ * Hold the history still until a back the browser sent has finished, then run.
+ * Two frames cover the gesture's own work; the timer covers a hidden page,
+ * where no frame is drawn.
+ */
+export function settle(run: () => void) {
+	settleUntil = performance.now() + SETTLE;
+	let done = false;
+	const once = () => {
+		if (done) return;
+		done = true;
+		run();
+	};
+	requestAnimationFrame(() => requestAnimationFrame(once));
+	setTimeout(once, 80);
 }
 
 /** One pop, with the shell told to ignore it. */
@@ -234,12 +281,23 @@ export function watchHistory(onBottomBack: () => void) {
 		if (type !== 'traverse') return;
 		// A locked traversal cannot be stopped, so it is only recorded.
 		if (!event.cancelable) return;
-		// Anything above the bottom is a normal back: the browser keeps it.
+		// Anything above the bottom is a normal back: the browser keeps it, and
+		// its pop carries the app back after the same settle.
 		if ((dest.index ?? 0) > base) return;
+		// At the bottom the app takes the traversal itself: the browser finishes
+		// its swipe on a real navigation, and the app writes history only after.
+		if (typeof event.intercept === 'function') {
+			event.intercept({ handler: () => undefined });
+			backLog.add('nav: intercepted, back after settle', 'guard');
+			settle(() => armGuard());
+			return;
+		}
 		event.preventDefault?.();
 		backLog.add('nav: cancelled, app back', 'guard');
-		armGuard();
-		onBottomBack();
+		settle(() => {
+			armGuard();
+			onBottomBack();
+		});
 	};
 
 	api?.addEventListener('navigate', listen);

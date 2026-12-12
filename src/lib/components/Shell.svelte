@@ -30,6 +30,7 @@
 		previous,
 		seed,
 		setRoots,
+		settle,
 		watchHistory
 	} from '$lib/nav.ts';
 
@@ -91,10 +92,12 @@
 				backLog.add('pop: own, ignored', 'pop');
 				return;
 			}
-			// Step up in this same turn: a back near the bottom must never leave
-			// the browser resting on an entry that closes the app.
-			armGuard();
-			handleBack('pop');
+			// No history write in this turn: the swipe can still be finishing, and a
+			// write then leaves the browser reading the next one as "no history".
+			settle(() => {
+				armGuard();
+				handleBack('pop');
+			});
 		};
 
 		// No "Copy link address", no long-press lookup. Fields keep their own menu.
@@ -110,6 +113,7 @@
 		const onTouchStart = (event: TouchEvent) => {
 			const x = event.touches[0]?.clientX;
 			backLog.add(`touch start x=${Math.round(x ?? -1)}`, 'touch');
+			backLog.add('gesture: start', 'gesture');
 			if (x !== undefined && x <= 16) edgeTouchAt = performance.now();
 		};
 		const onTouchMove = (event: TouchEvent) => {
@@ -123,10 +127,12 @@
 		const onTouchEnd = () => {
 			lastMoveX = -999;
 			backLog.add('touch end', 'touch');
+			backLog.add('gesture: end', 'gesture');
 		};
 		const onTouchCancel = () => {
 			lastMoveX = -999;
 			backLog.add('touch cancel', 'touch');
+			backLog.add('gesture: end', 'gesture');
 		};
 		// A finger or a pen, not a mouse: a desktop click would only fill the log.
 		const onPointerDown = (event: PointerEvent) => {

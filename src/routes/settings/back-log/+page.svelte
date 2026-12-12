@@ -38,6 +38,14 @@
 		>
 			{strings.log.clear}
 		</button>
+		<!-- A full load: the test page must run without the app shell or router. -->
+		<a
+			href="/debug-back"
+			data-sveltekit-reload
+			class="flex h-12 w-full items-center justify-center rounded-xl text-[15px] font-medium text-accent active:bg-black/[0.04] dark:active:bg-white/[0.06]"
+		>
+			Plain back test
+		</a>
 	</div>
 
 	{#if lines.length === 0}
