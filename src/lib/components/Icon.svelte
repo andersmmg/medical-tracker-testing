@@ -36,6 +36,10 @@
 			d="M12 20s-7.5-4.6-7.5-9.4A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 3c0 4.8-7.5 9.4-7.5 9.4z"
 			fill={filled ? 'currentColor' : 'none'}
 		/>
+	{:else if name === 'pharmacies'}
+		<rect x="4" y="7" width="16" height="13" rx="2.5" />
+		<path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" />
+		<path d="M12 11v5M9.5 13.5h5" />
 	{:else if name === 'doctors'}
 		<circle cx="12" cy="8" r="3.6" />
 		<path d="M4.8 20.5a7.2 7.2 0 0 1 14.4 0" />

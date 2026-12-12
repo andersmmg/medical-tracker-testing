@@ -11,12 +11,14 @@ export const ACCENTS = [
 
 export type AccentKey = (typeof ACCENTS)[number]['key'];
 
-/** The four tabs that can sit in the bar. Home is fixed and is not in this list. */
+/** The screens that can sit in the bar. Home is fixed and is not in this list. */
 export const TABS = [
 	{ href: '/visits', label: strings.settings.tabVisits, icon: 'visits' },
 	{ href: '/meds', label: strings.settings.tabMeds, icon: 'meds' },
 	{ href: '/concerns', label: strings.settings.tabConcerns, icon: 'concerns' },
-	{ href: '/doctors', label: strings.settings.tabDoctors, icon: 'doctors' }
+	{ href: '/doctors', label: strings.settings.tabDoctors, icon: 'doctors' },
+	{ href: '/pharmacies', label: strings.settings.tabPharmacies, icon: 'pharmacies' },
+	{ href: '/contacts', label: strings.settings.tabContacts, icon: 'users' }
 ] as const;
 
 export type TabHref = (typeof TABS)[number]['href'];
