@@ -209,9 +209,10 @@
 		}, 250);
 	});
 
-	// Only Home keeps the press for itself. It holds no history entry, so a press
-	// there would close the app: the watcher cancels it and nothing moves. Every
-	// other screen leaves the press to history, so the browser's own edge swipe
+	// Home holds an entry, so a press there pops it and the shell puts it back:
+	// nothing moves and the app never closes. The watcher takes a press that has
+	// no entry left to stop it, which only happens before the entry is armed.
+	// Every screen leaves the press to history, so the browser's own edge swipe
 	// still reaches it and the browser slides the page itself; the shell follows
 	// the pop. A sheet or the search field owns the press through its own entry.
 	type Guard = {
@@ -305,10 +306,11 @@
 
 	/** The system back, on the screen the person is looking at now. */
 	function backOne() {
-		// Home keeps the app open, and says nothing about it. The close watcher
-		// above takes this press before it reaches the history.
+		// Home keeps the app open, and says nothing about it. The press popped the
+		// held entry, so put it back and the next press stops here too.
 		if (path === HOME_TAB.href) {
 			backLog.add('back: home stays');
+			armGuard();
 			return;
 		}
 
