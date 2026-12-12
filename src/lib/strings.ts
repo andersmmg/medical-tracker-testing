@@ -517,6 +517,12 @@ const pharmacies = {
 	titleOne: 'Pharmacy'
 } as const;
 
+/** Contacts: every doctor and pharmacy, with a call or mail button. */
+const contacts = {
+	noPhone: 'No phone number',
+	title: 'Contacts'
+} as const;
+
 /** Profile switcher, name and colour, share code, members, roles and joining. */
 const profile = {
 	accountFallback: 'your account',
@@ -786,6 +792,8 @@ const a11y = {
 	add: 'Add',
 	addEntryFor: (title: string) => `Add an entry for ${title}`,
 	addUnavailable: 'Add, not available on this profile',
+	call: (name: string) => `Call ${name}`,
+	email: (name: string) => `Email ${name}`,
 	appSettings: 'App settings',
 	back: 'Back',
 	clearField: (label: string) => `Clear ${label.toLowerCase()}`,
@@ -812,6 +820,7 @@ export const strings = {
 	concerns,
 	doctors,
 	pharmacies,
+	contacts,
 	profile,
 	settings,
 	reminders,

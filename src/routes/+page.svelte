@@ -442,9 +442,22 @@
 		{/if}
 	</div>
 
-	{#if appState.canEdit}
-		<div class="lg:col-span-2">
-			<Card>
+	<div class="lg:col-span-2">
+		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Row onclick={() => goto('/contacts')}>
+				<span
+					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/[0.04] text-icon-muted dark:bg-white/[0.08]"
+				>
+					<Icon name="phone" size={17} />
+				</span>
+				<span class="min-w-0 flex-1 text-[14px] font-medium text-black dark:text-white">
+					{strings.contacts.title}
+				</span>
+				<span class="text-icon-disabled shrink-0">
+					<Icon name="chevron-right" size={17} />
+				</span>
+			</Row>
+			{#if appState.canEdit}
 				<Row onclick={() => goto('/pharmacies')}>
 					<span
 						class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/[0.04] text-icon-muted dark:bg-white/[0.08]"
@@ -458,9 +471,9 @@
 						<Icon name="chevron-right" size={17} />
 					</span>
 				</Row>
-			</Card>
-		</div>
-	{/if}
+			{/if}
+		</Card>
+	</div>
 
 	{#if !appState.canEdit && profileData.loaded && (appointments.length > 0 || activeDoctors.length > 0)}
 		<p class="px-3 text-center text-[12px] mt-muted lg:col-span-2">
