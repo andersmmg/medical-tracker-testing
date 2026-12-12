@@ -18,6 +18,7 @@ export const TABS = [
 	{ href: '/concerns', label: strings.settings.tabConcerns, icon: 'concerns' },
 	{ href: '/doctors', label: strings.settings.tabDoctors, icon: 'doctors' },
 	{ href: '/pharmacies', label: strings.settings.tabPharmacies, icon: 'pharmacies' },
+	{ href: '/charts', label: strings.settings.tabCharts, icon: 'chart' },
 	{ href: '/contacts', label: strings.settings.tabContacts, icon: 'users' }
 ] as const;
 

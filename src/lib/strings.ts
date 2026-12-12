@@ -684,6 +684,7 @@ const settings = {
 	styleMaterial: 'Material',
 	tabBar: 'Tab bar',
 	tabBarHint: 'The Home and Add options can\'t be moved.',
+	tabCharts: 'Charts',
 	tabConcerns: 'Concerns',
 	tabContacts: 'Contacts',
 	tabDoctors: 'Doctors',
@@ -824,6 +825,38 @@ const a11y = {
 	switchProfile: (name: string) => `Switch profile, ${name}`
 } as const;
 
+/** Charts: the range pills, the concern picker and the two cards. */
+const charts = {
+	addConcern: 'Add',
+	aboutSame: 'About the same',
+	compare: (withAvg: string, withCount: string, withoutAvg: string, withoutCount: string) =>
+		`${withAvg} with it, ${withCount} · ${withoutAvg} without, ${withoutCount}`,
+	done: 'Done',
+	emptyNoConcerns: 'No concerns to chart yet',
+	emptyNoConcernsText: 'Add a concern and an entry to see the chart.',
+	entries: (count: number) => `${count} ${count === 1 ? 'entry' : 'entries'}`,
+	higherBy: (diff: string) => `Higher by ${diff}`,
+	lowerBy: (diff: string) => `Lower by ${diff}`,
+	moreTags: (count: number) =>
+		count === 1
+			? '1 more tag needs a few more entries.'
+			: `${count} more tags need a few more entries.`,
+	noPickChart: 'Pick a concern above to see its chart.',
+	noPickTags: 'Pick a concern above to see its tags.',
+	noTags: 'No tag has enough entries in this range yet.',
+	pickHint: 'Pick up to 3.',
+	pickerTitle: 'Choose concerns',
+	range30: '30 days',
+	range90: '90 days',
+	rangeAll: 'All',
+	rangeWeek: 'This week',
+	rangeYear: '1 year',
+	relationships: 'RELATIONSHIPS',
+	remove: (name: string) => `Remove ${name}`,
+	severity: 'SEVERITY',
+	title: 'Charts'
+} as const;
+
 /** Every word the app shows, in one place. */
 export const strings = {
 	app,
@@ -832,6 +865,7 @@ export const strings = {
 	visits,
 	medications,
 	concerns,
+	charts,
 	doctors,
 	pharmacies,
 	contacts,

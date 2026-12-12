@@ -43,6 +43,9 @@
 	{:else if name === 'doctors'}
 		<circle cx="12" cy="8" r="3.6" />
 		<path d="M4.8 20.5a7.2 7.2 0 0 1 14.4 0" />
+	{:else if name === 'chart'}
+		<path d="M4.5 20.5h15" />
+		<path d="M8 20.5V13M12 20.5V7.5M16 20.5v-4" />
 	{:else if name === 'plus'}
 		<path d="M12 5v14M5 12h14" />
 	{:else if name === 'settings'}
