@@ -1,7 +1,9 @@
 <script lang="ts">
 	import AppSheet from './AppSheet.svelte';
 	import Icon from './Icon.svelte';
+	import MedLook from './MedLook.svelte';
 	import { isOpen } from '$lib/concerns.ts';
+	import { hasLook } from '$lib/med-look.ts';
 	import { addVisitItem, removeVisitItem } from '$lib/data/visits.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { strings } from '$lib/strings.ts';
@@ -63,6 +65,11 @@
 		doctor ? allMedications.filter((med) => med.prescriber_id === doctor.id) : []
 	);
 
+	/** The heart keeps the concern's own category colour, as its rows do elsewhere. */
+	function concernColour(concern: (typeof allConcerns)[number]): string | null {
+		return profileData.concernCategories.find((row) => row.id === concern.category_id)?.colour ?? null;
+	}
+
 	function close() {
 		open = false;
 	}
@@ -91,15 +98,44 @@
 	}
 </script>
 
-{#snippet row(label: string, icon: string, on: boolean, onclick: () => void)}
+{#snippet row(label: string, on: boolean, onclick: () => void, colour: string | null)}
 	<button
 		type="button"
 		class="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 		aria-pressed={on}
 		{onclick}
 	>
-		<span class="shrink-0 text-icon-muted"><Icon name={icon} size={17} /></span>
+		<span
+			class="flex h-[17px] w-[17px] shrink-0 items-center justify-center {colour ? '' : 'text-icon-muted'}"
+			style={colour ? `color: ${colour}` : undefined}
+		>
+			<Icon name="concerns" filled size={17} />
+		</span>
 		<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">{label}</span>
+		<span class="shrink-0 {on ? 'text-accent' : 'text-icon-muted'}">
+			<Icon name={on ? 'check' : 'plus'} size={17} />
+		</span>
+	</button>
+{/snippet}
+
+<!-- The medication's own look, or the app's medication icon when it has none. -->
+{#snippet medRow(med: (typeof allMedications)[number], on: boolean, onclick: () => void)}
+	<button
+		type="button"
+		class="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+		aria-pressed={on}
+		{onclick}
+	>
+		<span class="flex h-[17px] w-[17px] shrink-0 items-center justify-center">
+			{#if hasLook(med)}
+				<MedLook shape={med.look_shape} colour={med.look_color} size={16} />
+			{:else}
+				<span class="text-icon-muted"><Icon name="meds" size={17} /></span>
+			{/if}
+		</span>
+		<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white"
+			>{med.name}{med.strength ? ` ${med.strength}` : ''}</span
+		>
 		<span class="shrink-0 {on ? 'text-accent' : 'text-icon-muted'}">
 			<Icon name={on ? 'check' : 'plus'} size={17} />
 		</span>
@@ -141,15 +177,14 @@
 						{#each taggedConcerns as concern (concern.id)}
 							{@render row(
 								concern.title,
-								'concerns',
 								concernIds.has(concern.id),
-								() => toggleConcern(concern.id)
+								() => toggleConcern(concern.id),
+								concernColour(concern)
 							)}
 						{/each}
 						{#each doctorMedications as med (med.id)}
-							{@render row(
-								`${med.name}${med.strength ? ` ${med.strength}` : ''}`,
-								'droplet',
+							{@render medRow(
+								med,
 								medicationIds.has(med.id),
 								() => toggleMedication(med.id)
 							)}
@@ -169,9 +204,9 @@
 						{#each allConcerns as concern (concern.id)}
 							{@render row(
 								concern.title,
-								'concerns',
 								concernIds.has(concern.id),
-								() => toggleConcern(concern.id)
+								() => toggleConcern(concern.id),
+								concernColour(concern)
 							)}
 						{/each}
 					</div>
@@ -187,9 +222,8 @@
 						class="divide-y divide-black/[0.05] overflow-hidden rounded-2xl bg-black/[0.035] dark:divide-white/[0.07] dark:bg-white/[0.06]"
 					>
 						{#each allMedications as med (med.id)}
-							{@render row(
-								`${med.name}${med.strength ? ` ${med.strength}` : ''}`,
-								'droplet',
+							{@render medRow(
+								med,
 								medicationIds.has(med.id),
 								() => toggleMedication(med.id)
 							)}
