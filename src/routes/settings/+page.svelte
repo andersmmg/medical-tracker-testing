@@ -39,6 +39,19 @@ import { getDb, getJazzSession } from 'jazz-tools/svelte';
 import { onMount } from 'svelte';
 import { goto } from '$lib/nav.ts';
 
+	/** Seven taps on the version open the back gesture log. Not linked anywhere. */
+	let versionTaps = 0;
+	let lastVersionTap = 0;
+
+	function tapVersion() {
+		const now = performance.now();
+		versionTaps = now - lastVersionTap < 1200 ? versionTaps + 1 : 1;
+		lastVersionTap = now;
+		if (versionTaps < 7) return;
+		versionTaps = 0;
+		void goto('/settings/back-log');
+	}
+
 	const session = getJazzSession();
 	const db = getDb();
 	let signOutAllOpen = $state(false);
@@ -731,7 +744,14 @@ import { goto } from '$lib/nav.ts';
 		<Card class="px-4 py-3.5">
 			<div class="flex items-center justify-between gap-3">
 				<p class="text-[14px] font-medium text-black dark:text-white">{strings.app.name}</p>
-				<p class="text-[13px] mt-code mt-muted">{APP_VERSION}</p>
+				<button
+					type="button"
+					class="text-[13px] mt-code mt-muted"
+					aria-label={strings.log.open}
+					onclick={tapVersion}
+				>
+					{APP_VERSION}
+				</button>
 			</div>
 			<p class="mt-1 text-[12px] mt-muted">
 				{strings.settings.versionLine(APP_VERSION, BUILD_COMMIT, formatBuildTime(BUILD_TIME))}

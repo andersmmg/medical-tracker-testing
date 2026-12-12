@@ -1,4 +1,5 @@
 import { goto as kitGoto } from '$app/navigation';
+import { backLog } from './stores/back-log.svelte.ts';
 
 /**
  * The app decides where a back goes, not the browser's history. A screen other
@@ -88,13 +89,23 @@ export function isGuard(): boolean {
  */
 export function armGuard() {
 	// Home keeps the app open without the history; see the close watcher.
-	if (screenOf(location.pathname) === screenOf(roots[0] ?? '/')) return;
+	if (screenOf(location.pathname) === screenOf(roots[0] ?? '/')) {
+		backLog.add('guard: none, home');
+		return;
+	}
 	const state = (history.state ?? {}) as Record<string, unknown>;
 	// A hold of this load is on top already, so the screen has its step.
-	if (state[HOLD] === boot) return;
+	if (state[HOLD] === boot) {
+		backLog.add('guard: none, held');
+		return;
+	}
 	// A sheet, the search field or a form holds its own step; do not stack on it.
-	if (state.mtSheet === true || state.mtSearch === true) return;
+	if (state.mtSheet === true || state.mtSearch === true) {
+		backLog.add('guard: none, sheet');
+		return;
+	}
 	history.pushState({ ...history.state, [HOLD]: boot, mtSheet: false }, '');
+	backLog.add('guard: added');
 }
 
 /** A screen that took the held entry over keeps the guard clear. */
@@ -125,6 +136,7 @@ function popHold(): Promise<boolean> {
 
 /** A pop the app asks for itself, so the shell does not read it as a back. */
 export function popHistory(): void {
+	backLog.add('pop: own');
 	void popHold();
 }
 
@@ -132,6 +144,7 @@ export function popHistory(): void {
 async function release() {
 	for (let step = 0; step < 4; step += 1) {
 		if (!isGuard()) return;
+		backLog.add('release: give the held entry back');
 		if (!(await popHold())) return;
 	}
 	if (isGuard()) disarmGuard();
@@ -149,6 +162,7 @@ export function goto(
 ): Promise<void> {
 	const screen = screenOf(href);
 	const from = trail[trail.length - 1];
+	backLog.add(`go: ${from ?? '?'} to ${screen}`);
 	if (options.keepBack && from && !roots.includes(from)) trail = [from, screen];
 	else remember(screen, options.replaceState === true);
 	const run = async () => {

@@ -21,6 +21,7 @@
 	import { HOME_TAB, settings, TABS } from '$lib/stores/settings.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
+	import { backLog } from '$lib/stores/back-log.svelte.ts';
 	import {
 		armGuard,
 		goto as open,
@@ -80,13 +81,19 @@
 
 		// The back gesture closes search, so the page stays where it is.
 		const onPop = () => {
+			backLog.add(`pop ${location.pathname} ${history.state?.mtHold ? 'held' : 'plain'}`);
 			// A pop this code caused itself moves nothing on the screen.
-			if (isQuietPop()) return;
+			if (isQuietPop()) {
+				backLog.add('pop: own, ignored');
+				return;
+			}
 			if (searchOpen) {
+				backLog.add('pop: closes search');
 				closeSearch(true);
 				return;
 			}
 			if (panelOpen) {
+				backLog.add('pop: closes a sheet');
 				heldBySheet = false;
 				addOpen = false;
 				switcherOpen = false;
@@ -108,9 +115,32 @@
 
 		// A swipe from the left edge is the browser's own back, which already slid
 		// the page. A tap clears the mark, so the in-app back button still slides.
+		let lastMoveX = -999;
 		const onTouchStart = (event: TouchEvent) => {
 			const x = event.touches[0]?.clientX;
+			backLog.add(`touch start x=${Math.round(x ?? -1)}`);
 			if (x !== undefined && x <= 16) edgeTouchAt = performance.now();
+		};
+		const onTouchMove = (event: TouchEvent) => {
+			const x = event.touches[0]?.clientX;
+			if (x === undefined) return;
+			const rounded = Math.round(x);
+			if (Math.abs(rounded - lastMoveX) < 24) return;
+			lastMoveX = rounded;
+			backLog.add(`touch move x=${rounded}`);
+		};
+		const onTouchEnd = () => {
+			lastMoveX = -999;
+			backLog.add('touch end');
+		};
+		const onTouchCancel = () => {
+			lastMoveX = -999;
+			backLog.add('touch cancel');
+		};
+		// A finger or a pen, not a mouse: a desktop click would only fill the log.
+		const onPointerDown = (event: PointerEvent) => {
+			if (event.pointerType === 'mouse') return;
+			backLog.add(`pointer down ${event.pointerType} x=${Math.round(event.clientX)}`);
 		};
 		const onTap = () => {
 			edgeTouchAt = 0;
@@ -119,11 +149,19 @@
 		window.addEventListener('popstate', onPop);
 		document.addEventListener('contextmenu', onMenu);
 		window.addEventListener('touchstart', onTouchStart, { passive: true });
+		window.addEventListener('touchmove', onTouchMove, { passive: true });
+		window.addEventListener('touchend', onTouchEnd, { passive: true });
+		window.addEventListener('touchcancel', onTouchCancel, { passive: true });
+		window.addEventListener('pointerdown', onPointerDown, { passive: true });
 		window.addEventListener('click', onTap, true);
 		return () => {
 			window.removeEventListener('popstate', onPop);
 			document.removeEventListener('contextmenu', onMenu);
 			window.removeEventListener('touchstart', onTouchStart);
+			window.removeEventListener('touchmove', onTouchMove);
+			window.removeEventListener('touchend', onTouchEnd);
+			window.removeEventListener('touchcancel', onTouchCancel);
+			window.removeEventListener('pointerdown', onPointerDown);
 			window.removeEventListener('click', onTap, true);
 			document.documentElement.classList.remove('mt-app');
 		};
@@ -143,6 +181,7 @@
 
 	// One held entry sits on every screen, so the system back always stops here.
 	afterNavigate(() => {
+		backLog.add(`shown ${path}`);
 		armGuard();
 	});
 
@@ -153,6 +192,7 @@
 			heldBySheet = true;
 			heldHref = location.href;
 			history.pushState({ ...history.state, mtSheet: true }, '');
+			backLog.add(`sheet open: ${sheetName()}`);
 		}
 	});
 
@@ -162,6 +202,7 @@
 	$effect(() => {
 		if (panelOpen || !heldBySheet) return;
 		heldBySheet = false;
+		backLog.add('sheet closed');
 		const href = heldHref;
 		setTimeout(() => {
 			if (history.state?.mtSheet && location.href === href) popHistory();
@@ -193,15 +234,20 @@
 		}
 		watcher.addEventListener('cancel', (event) => {
 			event.preventDefault();
+			backLog.add('back request: cancel');
 			backOne();
 		});
 		// A request with no tap behind it goes through; stay ready for the next.
-		watcher.addEventListener('close', () => (guardGen += 1));
+		watcher.addEventListener('close', () => {
+			backLog.add('back request: close');
+			guardGen += 1;
+		});
 		return () => watcher.destroy();
 	});
 
 	function openSearch() {
 		if (searchOpen) return;
+		backLog.add('search open');
 		searchOpen = true;
 		history.pushState({ ...history.state, mtSearch: true }, '');
 	}
@@ -213,6 +259,7 @@
 
 	function closeSearch(fromBack = false) {
 		if (!searchOpen) return;
+		backLog.add(`search closed${fromBack ? ' by back' : ''}`);
 		endSearch();
 		if (!fromBack && history.state?.mtSearch) popHistory();
 	}
@@ -226,7 +273,8 @@
 		}
 	});
 
-	beforeNavigate(({ type }) => {
+	beforeNavigate(({ type, to }) => {
+		backLog.add(`nav ${type} to ${to?.url.pathname ?? '?'}`);
 		// Only a left-edge swipe, just finished, brings its own browser slide.
 		const edgeSwipe = edgeTouchAt > 0 && performance.now() - edgeTouchAt < 800;
 		direction = forcedBack ? (edgeSwipe ? 'none' : 'back') : type === 'popstate' ? 'back' : 'fwd';
@@ -244,8 +292,10 @@
 
 	function goBack() {
 		if (!nav?.back) return;
+		backLog.add('header back');
 		// A form with changes asks first; the sheet sends the person on.
 		if (unsaved.dirty) {
+			backLog.add('header back: asks about changes');
 			unsaved.askToLeave(nav.back);
 			return;
 		}
@@ -257,15 +307,20 @@
 	function backOne() {
 		// Home keeps the app open, and says nothing about it. The close watcher
 		// above takes this press before it reaches the history.
-		if (path === HOME_TAB.href) return;
+		if (path === HOME_TAB.href) {
+			backLog.add('back: home stays');
+			return;
+		}
 
 		// Another bar tab goes Home. A trail that runs out goes Home too: the app,
 		// not the browser, always opens the next screen.
 		const target = previous(path) ?? nav?.back ?? HOME_TAB.href;
 		if (unsaved.dirty) {
+			backLog.add('back: asks about changes');
 			unsaved.askToLeave(target);
 			return;
 		}
+		backLog.add(`back: to ${target}`);
 		forcedBack = true;
 		go(target);
 	}
@@ -331,6 +386,16 @@
 	function openNewProfile() {
 		switcherView = 'new';
 		switcherOpen = true;
+	}
+
+	/** The sheets that together make the panel open now, for the log. */
+	function sheetName() {
+		const open: string[] = [];
+		if (addOpen) open.push('add');
+		if (switcherOpen) open.push('switcher');
+		if (ui.joinOpen) open.push('join');
+		if (ui.editProfileId) open.push('edit');
+		return open.join('+') || 'none';
 	}
 
 	function contrastText(hex: string) {
