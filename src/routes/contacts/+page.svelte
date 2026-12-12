@@ -2,7 +2,7 @@
 	import { goto } from '$lib/nav.ts';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS } from '$lib/components/ui.ts';
 	import { syncDoctors } from '$lib/data/doctors.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
@@ -120,7 +120,7 @@
 {:else}
 	<div class="space-y-3 px-3">
 		{#if reachable.length > 0}
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="{CARD_CLASS} {LIST_CLASS}">
 				{#each reachable as place (place.id)}
 					{@render placeRow(place)}
 				{/each}
@@ -132,7 +132,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.contacts.noContact}
 				</p>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each unreachable as place (place.id)}
 						{@render placeRow(place)}
 					{/each}

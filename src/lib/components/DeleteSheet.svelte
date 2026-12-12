@@ -2,7 +2,7 @@
 	import AppSheet from './AppSheet.svelte';
 	import { tierOf, type DeleteAction } from '$lib/deleteTiers.ts';
 	import { sheetStack } from '$lib/sheets.ts';
-	import { popSheet } from '$lib/nav.ts';
+	import { ownPush, popSheet } from '$lib/nav.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { strings } from '$lib/strings.ts';
 	import { onMount } from 'svelte';
@@ -77,7 +77,7 @@
 		// A spent entry from the last delete is reused, so repeated deletes on
 		// one screen do not stack history entries.
 		if (history.state?.mtSheet) return;
-		history.pushState({ ...history.state, mtSheet: true }, '');
+		ownPush({ ...history.state, mtSheet: true });
 	}
 
 	function release() {

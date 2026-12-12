@@ -3,13 +3,13 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import QuietMark from '$lib/components/QuietMark.svelte';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import {
 		currentSeverity,
 		isQuiet,
 		lastActivity,
 		lastEntryText,
-		severityWord
+		severityText
 	} from '$lib/concerns.ts';
 	import { ensureDefaultCategories } from '$lib/data/concerns.ts';
 	import { daysFromToday } from '$lib/dates.ts';
@@ -81,10 +81,6 @@
 	const orphanRows = $derived(
 		active.filter((concern) => !categoryById.has(concern.category_id))
 	);
-
-	function severityText(severity: number): string {
-		return strings.concerns.severityText(severity, severityWord(severity));
-	}
 
 	function daysText(concernId: string): string {
 		const entryList = entriesFor(concernId);
@@ -188,7 +184,7 @@
 						{group.category.name}
 					</p>
 				</div>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each group.rows as concern (concern.id)}
 						<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 							<span
@@ -219,7 +215,7 @@
 		{/each}
 
 		{#if orphanRows.length > 0}
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="{CARD_CLASS} {LIST_CLASS}">
 				{#each orphanRows as concern (concern.id)}
 					<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
@@ -254,7 +250,7 @@
 			</button>
 
 			{#if showClosed}
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each closed as concern (concern.id)}
 						<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 							<span

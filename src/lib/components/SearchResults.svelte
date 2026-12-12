@@ -2,7 +2,7 @@
 	import { goto } from '$lib/nav.ts';
 	import { formatDate } from '$lib/dates.ts';
 	import { buildIndex, searchChart } from '$lib/search.ts';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
 	import Icon from './Icon.svelte';
 	import { strings } from '$lib/strings.ts';
@@ -55,7 +55,7 @@
 				<p class="px-1 pt-4 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{group.label}
 				</p>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each group.hits as hit (hit.kind + hit.id)}
 						<button
 							type="button"

@@ -6,7 +6,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import MedLook from '$lib/components/MedLook.svelte';
 	import Saved from '$lib/components/Saved.svelte';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import {
 		deleteMedication,
 		deleteMedicationChange,
@@ -199,7 +199,7 @@
 			<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 				{strings.medications.asWritten}
 			</p>
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="{CARD_CLASS} {LIST_CLASS}">
 				<div class="px-3.5 py-3">
 					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 						{strings.medications.dosageLabel}
@@ -215,7 +215,7 @@
 			</div>
 		</div>
 
-		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<div class="{CARD_CLASS} {LIST_CLASS}">
 			<div class="flex items-center justify-between px-3.5 py-3">
 				<span class="text-[14px] text-black/55 dark:text-white/60">
 					{strings.medications.startLabel}
@@ -289,7 +289,7 @@
 			{#if history.length === 0}
 				<p class="px-1 py-2 text-[13px] mt-muted">{strings.medications.noChanges}</p>
 			{:else}
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each visibleHistory as change (change.id)}
 						<div class="px-3.5 py-3">
 							<div class="flex items-center justify-between gap-2">
@@ -339,7 +339,7 @@
 		</div>
 
 		{#if appState.canEdit}
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="{CARD_CLASS} {LIST_CLASS}">
 				{#if status !== 'stopped' && status !== 'ended'}
 					<button
 						type="button"

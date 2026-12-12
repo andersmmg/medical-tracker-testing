@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { afterNavigate, beforeNavigate } from '$app/navigation';
+	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { App, Tabbar } from 'konsta/svelte';
 	import { onMount, type Snippet } from 'svelte';
@@ -21,7 +21,6 @@
 	import { HOME_TAB, settings, TABS } from '$lib/stores/settings.svelte.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { unsaved } from '$lib/stores/unsaved.svelte.ts';
-	import { backLog } from '$lib/stores/back-log.svelte.ts';
 	import {
 		copyHome,
 		goBack as backStep,
@@ -30,8 +29,7 @@
 		ownPush,
 		popSheet,
 		screenOf,
-		spare,
-		watchHistory
+		spare
 	} from '$lib/nav.ts';
 
 	let { children }: { children: Snippet } = $props();
@@ -74,31 +72,21 @@
 	/** A sheet holds one history entry, so back closes it instead of leaving the screen. */
 	let heldBySheet = $state(false);
 	let heldHref = '';
-	/** Pops so far, and the last one the router drew. */
-	let pops = 0;
-	let drawn = -1;
 
 	onMount(() => {
 		// The shell owns the viewport; the document itself never scrolls.
 		document.documentElement.classList.add('mt-app');
-		// The lines of the last run come back, then this run starts its own.
-		backLog.load();
-		watchHistory();
-		// One spare entry holds Home's URL, so the first back lands on Home.
+		// One spare entry holds the launch screen's URL, so the first back lands there.
 		spare();
 
 		// A back is the browser's: the router draws the entry it lands on. The app
 		// only puts a fresh copy of Home above the one a back landed on.
 		const onPop = () => {
-			const token = (pops += 1);
-			backLog.add(`pop ${location.pathname}`, 'pop');
 			if (searchOpen) {
-				backLog.add('back: closes search', 'pop');
 				closeSearch(true);
 				return;
 			}
 			if (panelOpen) {
-				backLog.add('back: closes a sheet', 'pop');
 				heldBySheet = false;
 				addOpen = false;
 				switcherOpen = false;
@@ -109,15 +97,8 @@
 			// Home: the app must not sit on the entry a press closes, so a fresh
 			// copy goes above it and the next press stops there too.
 			if (screenOf(location.pathname) === HOME_TAB.href) {
-				setTimeout(() => {
-					if (pops === token) copyHome();
-				}, 0);
+				setTimeout(copyHome, 0);
 			}
-			// SvelteKit draws a pop only when the entry carries another history
-			// index. When it does not, the log says so.
-			setTimeout(() => {
-				if (drawn !== token) backLog.add('router: no draw of the popped screen', 'router');
-			}, 150);
 		};
 
 		// No "Copy link address", no long-press lookup. Fields keep their own menu.
@@ -129,35 +110,9 @@
 
 		// A swipe from the left edge is the browser's own back, which already slid
 		// the page. A tap clears the mark, so the in-app back button still slides.
-		let lastMoveX = -999;
 		const onTouchStart = (event: TouchEvent) => {
 			const x = event.touches[0]?.clientX;
-			backLog.add(`touch start x=${Math.round(x ?? -1)}`, 'touch');
-			backLog.add('gesture: start', 'gesture');
 			if (x !== undefined && x <= 16) edgeTouchAt = performance.now();
-		};
-		const onTouchMove = (event: TouchEvent) => {
-			const x = event.touches[0]?.clientX;
-			if (x === undefined) return;
-			const rounded = Math.round(x);
-			if (Math.abs(rounded - lastMoveX) < 24) return;
-			lastMoveX = rounded;
-			backLog.add(`touch move x=${rounded}`, 'touch');
-		};
-		const onTouchEnd = () => {
-			lastMoveX = -999;
-			backLog.add('touch end', 'touch');
-			backLog.add('gesture: end', 'gesture');
-		};
-		const onTouchCancel = () => {
-			lastMoveX = -999;
-			backLog.add('touch cancel', 'touch');
-			backLog.add('gesture: end', 'gesture');
-		};
-		// A finger or a pen, not a mouse: a desktop click would only fill the log.
-		const onPointerDown = (event: PointerEvent) => {
-			if (event.pointerType === 'mouse') return;
-			backLog.add(`pointer down ${event.pointerType} x=${Math.round(event.clientX)}`, 'touch');
 		};
 		const onTap = () => {
 			edgeTouchAt = 0;
@@ -166,19 +121,11 @@
 		window.addEventListener('popstate', onPop);
 		document.addEventListener('contextmenu', onMenu);
 		window.addEventListener('touchstart', onTouchStart, { passive: true });
-		window.addEventListener('touchmove', onTouchMove, { passive: true });
-		window.addEventListener('touchend', onTouchEnd, { passive: true });
-		window.addEventListener('touchcancel', onTouchCancel, { passive: true });
-		window.addEventListener('pointerdown', onPointerDown, { passive: true });
 		window.addEventListener('click', onTap, true);
 		return () => {
 			window.removeEventListener('popstate', onPop);
 			document.removeEventListener('contextmenu', onMenu);
 			window.removeEventListener('touchstart', onTouchStart);
-			window.removeEventListener('touchmove', onTouchMove);
-			window.removeEventListener('touchend', onTouchEnd);
-			window.removeEventListener('touchcancel', onTouchCancel);
-			window.removeEventListener('pointerdown', onPointerDown);
 			window.removeEventListener('click', onTap, true);
 			document.documentElement.classList.remove('mt-app');
 		};
@@ -191,13 +138,6 @@
 		if (scroller) scroller.scrollTop = 0;
 	}
 
-	// A pop is the browser's to make: the router draws the screen its entry names.
-	afterNavigate((navigation) => {
-		const popped = navigation?.type === 'popstate';
-		backLog.add(`shown ${path}${popped ? ' pop' : ''}`, 'slide');
-		if (popped) drawn = pops;
-	});
-
 	// A sheet pushes one history entry, so a back gesture pops that entry and the
 	// sheet closes on the same screen.
 	$effect(() => {
@@ -205,7 +145,6 @@
 			heldBySheet = true;
 			heldHref = location.href;
 			ownPush({ ...history.state, mtSheet: true });
-			backLog.add(`sheet open: ${sheetName()}`, 'sheet');
 		}
 	});
 
@@ -215,7 +154,6 @@
 	$effect(() => {
 		if (panelOpen || !heldBySheet) return;
 		heldBySheet = false;
-		backLog.add('sheet closed', 'sheet');
 		const href = heldHref;
 		setTimeout(() => {
 			if (history.state?.mtSheet && location.href === href) popSheet();
@@ -246,11 +184,9 @@
 		}
 		watcher.addEventListener('cancel', (event) => {
 			event.preventDefault();
-			backLog.add('back request: cancel, home stays', 'home');
 		});
 		// A request with no tap behind it goes through; stay ready for the next.
 		watcher.addEventListener('close', () => {
-			backLog.add('back request: close', 'home');
 			guardGen += 1;
 		});
 		return () => watcher.destroy();
@@ -270,7 +206,6 @@
 		}
 		watcher.addEventListener('cancel', (event) => {
 			event.preventDefault();
-			backLog.add('back request: form asks', 'form');
 			unsaved.askToLeave(null);
 		});
 		return () => watcher.destroy();
@@ -278,7 +213,6 @@
 
 	function openSearch() {
 		if (searchOpen) return;
-		backLog.add('search open', 'search');
 		searchOpen = true;
 		ownPush({ ...history.state, mtSearch: true });
 	}
@@ -290,7 +224,6 @@
 
 	function closeSearch(fromBack = false) {
 		if (!searchOpen) return;
-		backLog.add(`search closed${fromBack ? ' by back' : ''}`, 'search');
 		endSearch();
 		if (!fromBack && history.state?.mtSearch) popSheet();
 	}
@@ -304,8 +237,7 @@
 		}
 	});
 
-	beforeNavigate(({ type, to }) => {
-		backLog.add(`navigate ${type} to ${to?.url.pathname ?? '?'}`, 'slide');
+	beforeNavigate(({ type }) => {
 		// Only a left-edge swipe, just finished, brings its own browser slide.
 		const edgeSwipe = edgeTouchAt > 0 && performance.now() - edgeTouchAt < 800;
 		direction = forcedBack ? (edgeSwipe ? 'none' : 'back') : type === 'popstate' ? 'back' : 'fwd';
@@ -323,10 +255,8 @@
 
 	function goBack() {
 		if (!nav?.back) return;
-		backLog.add('header back', 'button');
 		// A form with changes asks first; the sheet sends the person on.
 		if (unsaved.dirty) {
-			backLog.add('header back: asks about changes', 'button');
 			unsaved.askToLeave(nav.back);
 			return;
 		}
@@ -395,16 +325,6 @@
 	function openNewProfile() {
 		switcherView = 'new';
 		switcherOpen = true;
-	}
-
-	/** The sheets that together make the panel open now, for the log. */
-	function sheetName() {
-		const open: string[] = [];
-		if (addOpen) open.push('add');
-		if (switcherOpen) open.push('switcher');
-		if (ui.joinOpen) open.push('join');
-		if (ui.editProfileId) open.push('edit');
-		return open.join('+') || 'none';
 	}
 
 	function contrastText(hex: string) {

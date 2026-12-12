@@ -1,5 +1,5 @@
 import type { Db } from 'jazz-tools';
-import { app, type VisitConcern, type VisitItem } from '$lib/jazz.generated.ts';
+import { app, type VisitItem } from '$lib/jazz.generated.ts';
 
 export type VisitItemKind = VisitItem['kind'];
 
@@ -24,22 +24,4 @@ export function addVisitItem(db: Db, profileId: string, input: ItemInput): Visit
 
 export function removeVisitItem(db: Db, id: string) {
 	db.delete(app.visitItems, id);
-}
-
-export function addVisitConcern(
-	db: Db,
-	profileId: string,
-	concernId: string,
-	appointmentId: string
-): VisitConcern {
-	const write = db.insert(app.visitConcerns, {
-		profile_id: profileId,
-		concern_id: concernId,
-		appointment_id: appointmentId
-	});
-	return write.value;
-}
-
-export function removeVisitConcern(db: Db, id: string) {
-	db.delete(app.visitConcerns, id);
 }

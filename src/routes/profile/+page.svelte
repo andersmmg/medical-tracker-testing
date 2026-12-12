@@ -36,7 +36,7 @@
 	import AppSheet from '$lib/components/AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { onMount } from 'svelte';
-	import { goto, popSheet } from '$lib/nav.ts';
+	import { goto, ownPush, popSheet } from '$lib/nav.ts';
 
 	const db = getDb();
 	const session = getJazzSession();
@@ -98,7 +98,7 @@
 		if (importInfo && !importHeld) {
 			importHeld = true;
 			importHref = location.href;
-			history.pushState({ ...history.state, mtSheet: true }, '');
+			ownPush({ ...history.state, mtSheet: true });
 		}
 	});
 

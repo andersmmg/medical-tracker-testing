@@ -69,9 +69,6 @@
 	{:else if name === 'logout'}
 		<path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8" />
 		<path d="M17 8.5 20.5 12 17 15.5M10 12h10" />
-	{:else if name === 'shield'}
-		<path d="M12 3.2 19 6v6c0 4.2-3 7.4-7 8.8-4-1.4-7-4.6-7-8.8V6z" />
-		<path d="m9 12 2.2 2.2L15.5 10" />
 	{:else if name === 'copy'}
 		<rect x="9" y="9" width="11" height="11" rx="2" />
 		<path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3" />
@@ -98,18 +95,12 @@
 	{:else if name === 'edit'}
 		<path d="m4 20 4.2-1 10.4-10.4a2.1 2.1 0 0 0 0-3l-.2-.2a2.1 2.1 0 0 0-3 0L5 15.8z" />
 		<path d="m14.5 6.5 3 3" />
-	{:else if name === 'clock'}
-		<circle cx="12" cy="12" r="8.5" />
-		<path d="M12 7.5V12l3 1.8" />
 	{:else if name === 'pin'}
 		<path d="M12 21s6.5-5.4 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.6 12 21 12 21z" />
 		<circle cx="12" cy="10.3" r="2.3" />
 	{:else if name === 'note'}
 		<path d="M6 3.5h8.5L19 8v12.5H6z" />
 		<path d="M14 3.5V8h4.5M9 12h6M9 15.5h6" />
-	{:else if name === 'video'}
-		<rect x="3" y="6.5" width="12" height="11" rx="2.5" />
-		<path d="m15 10.5 5-2.5v8l-5-2.5z" />
 	{:else if name === 'search'}
 		<circle cx="11" cy="11" r="6.5" />
 		<path d="m15.8 15.8 4.2 4.2" />

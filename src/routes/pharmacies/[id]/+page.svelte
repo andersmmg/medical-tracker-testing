@@ -6,7 +6,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import MedLook from '$lib/components/MedLook.svelte';
-	import { CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, initial, LIST_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { deletePharmacy, pharmacyInUse } from '$lib/data/pharmacies.ts';
 	import { restorePharmacy } from '$lib/data/restore.ts';
 	import { offerUndo } from '$lib/deletes.ts';
@@ -129,7 +129,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.pharmacies.filledHere}
 				</p>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each filled as med (med.id)}
 						<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">

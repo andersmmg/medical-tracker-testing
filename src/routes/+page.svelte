@@ -12,7 +12,7 @@
 		isQuiet,
 		lastEntryAt,
 		lastEntryWhen,
-		severityWord
+		severityText
 	} from '$lib/concerns.ts';
 	import { hasLook } from '$lib/med-look.ts';
 	import { viewStatus } from '$lib/medications.ts';
@@ -23,6 +23,7 @@
 	import { strings } from '$lib/strings.ts';
 	import type { Appointment } from '$lib/jazz.generated.ts';
 	import { clock } from '$lib/stores/clock.svelte.ts';
+	import { LIST_CLASS } from '$lib/components/ui.ts';
 
 	// Visits may also come from picked profiles, on the primary profile only.
 	const appointments = $derived(
@@ -120,10 +121,6 @@
 			if (name) toast.show(strings.profile.switchedTo(name));
 		}
 		void goto(`/visits/${visit.id}`);
-	}
-
-	function severityText(value: number): string {
-		return strings.concerns.severityText(value, severityWord(value));
 	}
 
 	// A new profile has nothing in it yet. The card waits for every table to
@@ -274,7 +271,7 @@
 		</Card>
 	{:else if passed.length > 0}
 		<Card class="p-0">
-			<div class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class={LIST_CLASS}>
 				{#each passed as visit (visit.id)}
 					{@render passedRow(visit)}
 				{/each}
@@ -311,7 +308,7 @@
 				</Row>
 			</Card>
 		{:else}
-			<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Card class={LIST_CLASS}>
 				{#each activeMeds as med (med.id)}
 					<Row onclick={() => goto(`/meds/${med.id}`)}>
 						<span class="min-w-0 flex-1">
@@ -355,7 +352,7 @@
 				</Row>
 			</Card>
 		{:else}
-			<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Card class={LIST_CLASS}>
 				{#each openConcerns as concern (concern.id)}
 					<div class="flex items-stretch">
 						<button
@@ -420,7 +417,7 @@
 				</Row>
 			</Card>
 		{:else}
-			<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Card class={LIST_CLASS}>
 				{#each activeDoctors.slice(0, 3) as doctor (doctor.id)}
 					<Row onclick={() => goto(`/doctors/${doctor.id}`)}>
 						<span class="min-w-0 flex-1">
@@ -443,7 +440,7 @@
 	</div>
 
 	<div class="lg:col-span-2">
-		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<Card class={LIST_CLASS}>
 			<Row onclick={() => goto('/contacts')}>
 				<span
 					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/[0.04] text-icon-muted dark:bg-white/[0.08]"

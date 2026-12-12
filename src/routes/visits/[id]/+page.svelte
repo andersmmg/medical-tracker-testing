@@ -8,7 +8,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
-	import { CARD_CLASS, ROW_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS, ROW_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
 	import { deleteAppointment, setAppointmentStatus } from '$lib/data/appointments.ts';
 	import { restoreAppointment, restoreVisitItem } from '$lib/data/restore.ts';
 	import { offerUndo } from '$lib/deletes.ts';
@@ -265,7 +265,7 @@
 				{/if}
 			</div>
 
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="{CARD_CLASS} {LIST_CLASS}">
 				{#each bringUps as item (item.id)}
 					<div class="flex min-h-11 items-center gap-2.5 px-3.5 py-1">
 						<span class="shrink-0 text-icon-muted">
@@ -350,7 +350,7 @@
 			{#if visitChanges.length === 0}
 				<p class="px-1 text-[13px] mt-muted">{strings.visits.emptyNoChanges}</p>
 			{:else}
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each visibleChanges as change (change.id)}
 						<button type="button" onclick={() => goto(`/meds/${change.medication_id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
@@ -390,7 +390,7 @@
 
 		{#if appState.canEdit}
 			<div class="pt-1">
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					<ActionRow
 						icon="calendar"
 						tone="accent"

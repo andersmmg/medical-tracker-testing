@@ -2,7 +2,7 @@
 	import { goto } from '$lib/nav.ts';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS } from '$lib/components/ui.ts';
 	import { ensureDefaultCategories, moveCategory } from '$lib/data/concerns.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
@@ -68,7 +68,7 @@
 			text={strings.concerns.noCategoriesText}
 		/>
 	{:else}
-		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<div class="{CARD_CLASS} {LIST_CLASS}">
 			{#each rows as category, index (category.id)}
 				<div class="flex items-center gap-2 px-3.5 py-3">
 					<button type="button" onclick={() => goto(`/concerns/categories/${category.id}`)} class="flex items-center gap-3 min-w-0 flex-1 py-1 active:bg-black/[0.03] dark:active:bg-white/[0.05]">

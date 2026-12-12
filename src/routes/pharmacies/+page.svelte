@@ -2,7 +2,7 @@
 	import { goto } from '$lib/nav.ts';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, initial, LIST_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { strings } from '$lib/strings.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
@@ -47,7 +47,7 @@
 	/>
 {:else}
 	<div class="px-3">
-		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<div class="{CARD_CLASS} {LIST_CLASS}">
 			{#each rows as pharmacy (pharmacy.id)}
 				<button type="button" onclick={() => goto(`/pharmacies/${pharmacy.id}`)} class={ROW_CLASS}>
 					<span

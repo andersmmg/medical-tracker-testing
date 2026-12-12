@@ -15,6 +15,7 @@
 	import { startOnEdit, unsaved } from '$lib/stores/unsaved.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
+	import { LIST_CLASS } from '$lib/components/ui.ts';
 
 	/** One quick screen: severity, a line, the date and the time. Save sits in the top bar. */
 	let { concernId }: { concernId: string } = $props();
@@ -155,7 +156,7 @@
 			<TagField bind:tags used={usedTags} />
 		</section>
 
-		<section class="mt-card divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="mt-card {LIST_CLASS}">
 			<Field
 				label={strings.concerns.entryNote}
 				bind:value={note}

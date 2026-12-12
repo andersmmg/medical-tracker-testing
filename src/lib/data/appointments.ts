@@ -1,6 +1,7 @@
 import type { Db } from 'jazz-tools';
 import type { Appointment, AppointmentStatus } from '$lib/jazz.generated.ts';
 import { app } from '$lib/jazz.generated.ts';
+import { clean } from '$lib/data/fields.ts';
 
 export type AppointmentFields = {
 	doctor_id: string;
@@ -12,11 +13,6 @@ export type AppointmentFields = {
 	notes: string;
 	follow_up_on: Date | null;
 };
-
-function clean(value: string): string | null {
-	const trimmed = value.trim();
-	return trimmed.length > 0 ? trimmed : null;
-}
 
 /** A local write: it shows at once and syncs in the background, even offline. */
 export function createAppointment(

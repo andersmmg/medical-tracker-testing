@@ -2,7 +2,7 @@
 	import { goto } from '$lib/nav.ts';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { byName, CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
+	import { byName, CARD_CLASS, initial, LIST_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { syncDoctors } from '$lib/data/doctors.ts';
 	import type { Doctor, Profile } from '$lib/jazz.generated.ts';
 	import { strings } from '$lib/strings.ts';
@@ -95,7 +95,7 @@
 {:else}
 	<div class="px-3">
 		{#if active.length > 0}
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="{CARD_CLASS} {LIST_CLASS}">
 				{#each active as doctor (doctor.id)}
 					<button type="button" onclick={() => goto(`/doctors/${doctor.id}`)} class={ROW_CLASS}>
 						<span
@@ -133,7 +133,7 @@
 
 			{#if showArchived}
 				<div
-					class="mt-1 {CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]"
+					class="mt-1 {CARD_CLASS} {LIST_CLASS}"
 				>
 					{#each archived as doctor (doctor.id)}
 						<button type="button" onclick={() => goto(`/doctors/${doctor.id}`)} class={ROW_CLASS}>
@@ -163,7 +163,7 @@
 			>
 				{strings.doctors.sharedProfiles}
 			</p>
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="{CARD_CLASS} {LIST_CLASS}">
 				{#each shared as item (item.doctor.link_id)}
 					<button
 						type="button"

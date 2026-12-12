@@ -4,7 +4,7 @@
 	import Field from '$lib/components/Field.svelte';
 	import PharmacySheet from '$lib/components/PharmacySheet.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS, segmentClass } from '$lib/components/ui.ts';
 	import {
 		createMedication,
 		stopMedicationWithNote,
@@ -231,14 +231,6 @@
 		save();
 	}
 
-	function segmentClass(active: boolean): string {
-		return `h-9 rounded-lg text-[13px] font-medium transition-colors ${
-			active
-				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm active:bg-black/[0.06] dark:active:bg-white/[0.22]'
-				: 'text-black/55 dark:text-white/60 active:bg-black/[0.04] dark:active:bg-white/[0.08]'
-		}`;
-	}
-
 	function onStatus(next: MedicationFields['status']) {
 		form.status = next;
 	}
@@ -265,7 +257,7 @@
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit} use:startOnEdit={startEditing}>
 		<p class="px-1 text-[13px] mt-muted">{strings.medications.copyPrescription}</p>
 
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<Field
 				label={strings.medications.nameLabel}
 				bind:value={form.name}
@@ -301,7 +293,7 @@
 			</div>
 		</section>
 
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.medications.lookShape}
@@ -359,7 +351,7 @@
 			</div>
 		</section>
 
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<Field
 				label={strings.medications.dosageLabel}
 				bind:value={form.dosage}
@@ -379,7 +371,7 @@
 			/>
 		</section>
 
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<Field
 				label={strings.medications.startDateLabel}
 				type="date"
@@ -394,7 +386,7 @@
 			/>
 		</section>
 
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.medications.prescriberLabel}
@@ -461,7 +453,7 @@
 		</section>
 
 		{#if editing}
-			<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<section class="{CARD_CLASS} {LIST_CLASS}">
 				<div class="px-4 py-3">
 					<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 						{strings.medications.statusLabel}

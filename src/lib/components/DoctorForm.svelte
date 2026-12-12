@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto, returnOne } from '$lib/nav.ts';
 	import Field from '$lib/components/Field.svelte';
-	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS } from '$lib/components/ui.ts';
 	import {
 		createDoctor,
 		updateDoctor,
@@ -204,7 +204,7 @@
 			{strings.doctors.formHint}
 		</p>
 
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<Field
 				label={strings.doctors.nameLabel}
 				bind:value={form.name}
@@ -225,7 +225,7 @@
 			/>
 		</section>
 
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<Field
 				label={strings.doctors.phoneLabel}
 				type="tel"

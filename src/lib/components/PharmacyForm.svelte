@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto, returnOne } from '$lib/nav.ts';
 	import Field from '$lib/components/Field.svelte';
-	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS } from '$lib/components/ui.ts';
 	import { createPharmacy, updatePharmacy, type PharmacyFields } from '$lib/data/pharmacies.ts';
 	import { cleanPhone, formatPhone } from '$lib/format/phone.ts';
 	import type { Pharmacy } from '$lib/jazz.generated.ts';
@@ -186,7 +186,7 @@
 			/>
 		</section>
 
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<Field
 				label={strings.pharmacies.phoneLabel}
 				type="tel"

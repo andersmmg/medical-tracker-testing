@@ -3,7 +3,7 @@
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import MedLook from '$lib/components/MedLook.svelte';
-	import { CARD_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS, segmentClass } from '$lib/components/ui.ts';
 	import { addMedicationChange, type ChangeFields } from '$lib/data/medications.ts';
 	import { dateInputValue, dateOnly, formatDate } from '$lib/dates.ts';
 	import type { MedicationChangeKind } from '$lib/jazz.generated.ts';
@@ -170,13 +170,7 @@
 		save();
 	}
 
-	function segmentClass(active: boolean): string {
-		return `h-9 rounded-lg text-[13px] font-medium transition-colors ${
-			active
-				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm active:bg-black/[0.06] dark:active:bg-white/[0.22]'
-				: 'text-black/55 dark:text-white/60 active:bg-black/[0.04] dark:active:bg-white/[0.08]'
-		}`;
-	}
+	
 </script>
 
 {#if !ready}
@@ -205,7 +199,7 @@
 	</div>
 {:else}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit} use:startOnEdit={startEditing}>
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			{#if medicationId}
 				<div class="px-4 py-3">
 					<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
@@ -268,7 +262,7 @@
 			{/if}
 		</section>
 
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<div class="px-4 py-3">
 				<span class="block text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.medications.whatChanged}

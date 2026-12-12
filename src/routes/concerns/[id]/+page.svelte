@@ -7,7 +7,7 @@
 	import Icon from '$lib/components/Icon.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import {
 		CONCERN_STATUSES,
 		currentSeverity,
@@ -131,10 +131,6 @@
 			saved = 'error';
 			toast.show(strings.concerns.errorStatus);
 		}
-	}
-
-	function severityText(value: number): string {
-		return strings.concerns.severityText(value, severityWord(value));
 	}
 
 	/** The day, with the time of day next to it when there is one. */
@@ -314,7 +310,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.concerns.doctors}
 				</p>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each taggedDoctors as doctor (doctor.id)}
 						<button type="button" onclick={() => goto(`/doctors/${doctor.id}`)} class={ROW_CLASS}>
 							<span
@@ -348,7 +344,7 @@
 			{#if story.length === 0}
 				<p class="px-1 pb-2 text-[13px] mt-muted">{strings.concerns.noEntriesYetAdd}</p>
 			{:else}
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each visibleStory as entry (entry.id)}
 						<div class="px-3.5 py-3 flex gap-3">
 							<div class="shrink-0 w-9 h-9 rounded-full bg-black/[0.05] dark:bg-white/[0.08] flex items-center justify-center">
@@ -405,7 +401,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.concerns.discussedAt}
 				</p>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each discussedVisits as visit (visit.id)}
 						<button type="button" onclick={() => goto(`/visits/${visit.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">

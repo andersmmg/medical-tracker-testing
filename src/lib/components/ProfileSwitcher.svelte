@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { authClient } from '$lib/auth-client.ts';
 	import Icon from '$lib/components/Icon.svelte';
-	import { initial, ROW_CIRCLE_CLASS } from '$lib/components/ui.ts';
+	import { initial, LIST_CLASS, ROW_CIRCLE_CLASS } from '$lib/components/ui.ts';
 	import Saved from '$lib/components/Saved.svelte';
 	import { createProfile, PROFILE_COLOURS } from '$lib/profiles.ts';
 	import { strings } from '$lib/strings.ts';
@@ -163,7 +163,7 @@
 	{#if view === 'list'}
 		<div class="px-4 pb-2">
 			<div
-				class="rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] divide-y divide-black/[0.05] dark:divide-white/[0.07] overflow-hidden"
+				class="rounded-2xl bg-black/[0.03] dark:bg-white/[0.06] {LIST_CLASS} overflow-hidden"
 			>
 				{#each appState.profileList as profile (profile.id)}
 					<button

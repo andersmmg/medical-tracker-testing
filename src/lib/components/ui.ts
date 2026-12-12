@@ -12,6 +12,9 @@ export const ROW_CLASS = `${ROW_BASE} px-3.5 py-3`;
 /** A grouped row led by a 32 px circle, at the same 48 px height. */
 export const ROW_CIRCLE_CLASS = `${ROW_BASE} px-4 py-2`;
 
+/** The hairline between the rows of a grouped list. */
+export const LIST_CLASS = 'divide-y divide-black/[0.05] dark:divide-white/[0.07]';
+
 /** The shared tray behind a row of choices. */
 export const SEGMENT_GROUP_CLASS = 'grid gap-1 p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.06]';
 

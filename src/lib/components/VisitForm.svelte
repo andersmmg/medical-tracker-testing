@@ -4,7 +4,7 @@
 	import DoctorSheet from '$lib/components/DoctorSheet.svelte';
 	import Field from '$lib/components/Field.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { byName, CARD_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
+	import { byName, CARD_CLASS, LIST_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
 	import {
 		createAppointment,
 		updateAppointment,
@@ -237,7 +237,7 @@
 </div>
 {:else}
 	<form class="px-4 pb-8 space-y-4" onsubmit={onSubmit} use:startOnEdit={startEditing}>
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<div
 				class="px-4 py-3 {invalid === 'doctor'
 					? 'ring-1 ring-inset ring-[#c2564b]/50'
@@ -303,7 +303,7 @@
 			</div>
 		</section>
 
-		<section class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<section class="{CARD_CLASS} {LIST_CLASS}">
 			<Field
 				label={strings.visits.reason}
 				bind:value={reason}

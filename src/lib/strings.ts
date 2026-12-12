@@ -614,18 +614,6 @@ const profile = {
 } as const;
 
 /** Appearance, theme, accent, component style, tabs, updates and about. */
-/** The back gesture log: a temporary check screen behind the version number. */
-const log = {
-	title: 'Back gesture log',
-	intro: 'What the app heard. Swipe once from the left edge, then open this again.',
-	empty: 'Nothing yet. Go back, swipe once from the left edge, then open this again.',
-	copy: 'Copy',
-	copied: 'Copied the log',
-	copyFailed: 'Could not copy. Select the text by hand.',
-	clear: 'Clear',
-	open: 'Version and build. Opens the back gesture log after seven taps'
-} as const;
-
 const settings = {
 	about: 'About',
 	account: 'Account',
@@ -878,7 +866,6 @@ export const strings = {
 	contacts,
 	profile,
 	settings,
-	log,
 	reminders,
 	auth,
 	common,

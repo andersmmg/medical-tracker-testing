@@ -1,5 +1,6 @@
 import type { Db } from 'jazz-tools';
 import { app, type Medication, type Pharmacy } from '$lib/jazz.generated.ts';
+import { clean } from '$lib/data/fields.ts';
 
 export type PharmacyFields = {
 	name: string;
@@ -8,26 +9,12 @@ export type PharmacyFields = {
 	notes: string;
 };
 
-function clean(value: string): string | null {
-	const trimmed = value.trim();
-	return trimmed.length > 0 ? trimmed : null;
-}
-
 function details(fields: PharmacyFields) {
 	return {
 		name: fields.name.trim(),
 		phone: clean(fields.phone),
 		address: clean(fields.address),
 		notes: clean(fields.notes)
-	};
-}
-
-export function pharmacyDetails(row: Pharmacy): PharmacyFields {
-	return {
-		name: row.name,
-		phone: row.phone ?? '',
-		address: row.address ?? '',
-		notes: row.notes ?? ''
 	};
 }
 

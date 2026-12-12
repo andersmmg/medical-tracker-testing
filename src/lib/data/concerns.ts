@@ -9,11 +9,7 @@ import { app } from '$lib/jazz.generated.ts';
 import { DEFAULT_CATEGORIES } from '$lib/concerns.ts';
 import { writtenAt } from '$lib/history.ts';
 import { cleanTags } from '$lib/tags.ts';
-
-function clean(value: string): string | null {
-	const trimmed = value.trim();
-	return trimmed.length > 0 ? trimmed : null;
-}
+import { clean } from '$lib/data/fields.ts';
 
 export type ConcernFields = {
 	title: string;

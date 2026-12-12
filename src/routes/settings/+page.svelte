@@ -33,24 +33,12 @@
 	unsubscribe as unsubscribePush
 } from '$lib/reminders.ts';
 	import { readArrival } from '$lib/push-arrival.ts';
+	import { LIST_CLASS } from '$lib/components/ui.ts';
 import { Segmented, SegmentedButton } from 'konsta/svelte';
 import AppSheet from '$lib/components/AppSheet.svelte';
 import { getDb, getJazzSession } from 'jazz-tools/svelte';
 import { onMount } from 'svelte';
 import { goto } from '$lib/nav.ts';
-
-	/** Seven taps on the version open the back gesture log. Not linked anywhere. */
-	let versionTaps = 0;
-	let lastVersionTap = 0;
-
-	function tapVersion() {
-		const now = performance.now();
-		versionTaps = now - lastVersionTap < 1200 ? versionTaps + 1 : 1;
-		lastVersionTap = now;
-		if (versionTaps < 7) return;
-		versionTaps = 0;
-		void goto('/settings/back-log');
-	}
 
 	const session = getJazzSession();
 	const db = getDb();
@@ -438,7 +426,7 @@ import { goto } from '$lib/nav.ts';
 <div class="px-4 pb-8 space-y-6">
 	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.display}</p>
-		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<Card class={LIST_CLASS}>
 			<div class="px-4 py-3.5">
 				<p class="pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.theme}</p>
 				<Segmented strong class="mt-seg">
@@ -565,7 +553,7 @@ import { goto } from '$lib/nav.ts';
 
 	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.otherProfiles}</p>
-		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<Card class={LIST_CLASS}>
 			<div class="flex items-center justify-between gap-3 px-4 py-3.5">
 				<div class="min-w-0">
 					<p class="text-[14px] font-medium text-black dark:text-white">{strings.settings.otherProfilesSwitch}</p>
@@ -620,7 +608,7 @@ import { goto } from '$lib/nav.ts';
 
 	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.reminders.title}</p>
-		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<Card class={LIST_CLASS}>
 			<div class="flex items-center justify-between gap-3 px-4 py-3.5">
 				<div class="min-w-0">
 					<p class="text-[14px] font-medium text-black dark:text-white">{strings.reminders.daily}</p>
@@ -679,7 +667,7 @@ import { goto } from '$lib/nav.ts';
 
 	<section>
 		<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.settings.backup}</p>
-		<Card class="divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+		<Card class={LIST_CLASS}>
 			<button
 				type="button"
 				class="flex min-h-14 w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-black/[0.03] disabled:opacity-60 dark:active:bg-white/[0.05]"
@@ -717,7 +705,7 @@ import { goto } from '$lib/nav.ts';
 		</Card>
 
 		{#if imported.length > 0}
-			<Card class="mt-3 divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<Card class="mt-3 {LIST_CLASS}">
 				<div class="px-4 py-3">
 					<p class="text-[13px] font-medium text-black dark:text-white">
 						{strings.settings.backupAdded(imported.length)}
@@ -770,14 +758,9 @@ import { goto } from '$lib/nav.ts';
 		<Card class="px-4 py-3.5">
 			<div class="flex items-center justify-between gap-3">
 				<p class="text-[14px] font-medium text-black dark:text-white">{strings.app.name}</p>
-				<button
-					type="button"
-					class="text-[13px] mt-code mt-muted active:bg-black/[0.03] dark:active:bg-white/[0.05]"
-					aria-label={strings.log.open}
-					onclick={tapVersion}
-				>
+				<span class="text-[13px] mt-code mt-muted">
 					{APP_VERSION}
-				</button>
+				</span>
 			</div>
 			<p class="mt-1 text-[12px] mt-muted">
 				{strings.settings.versionLine(APP_VERSION, BUILD_COMMIT, formatBuildTime(BUILD_TIME))}

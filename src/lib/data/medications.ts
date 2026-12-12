@@ -8,6 +8,7 @@ import type {
 } from '$lib/jazz.generated.ts';
 import { app } from '$lib/jazz.generated.ts';
 import { writtenAt } from '$lib/history.ts';
+import { clean } from '$lib/data/fields.ts';
 
 export type MedicationFields = {
 	name: string;
@@ -26,11 +27,6 @@ export type MedicationFields = {
 	look_shape: string;
 	look_color: string;
 };
-
-function clean(value: string): string | null {
-	const trimmed = value.trim();
-	return trimmed.length > 0 ? trimmed : null;
-}
 
 /** A local write: it shows at once and syncs in the background, even offline. */
 export function createMedication(db: Db, profileId: string, fields: MedicationFields): Medication {

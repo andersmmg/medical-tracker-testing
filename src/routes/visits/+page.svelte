@@ -5,7 +5,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
-	import { byName, CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { byName, CARD_CLASS, LIST_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { formatTime, isVisitPassed, relativeDays, VISIT_STATUS_LABELS } from '$lib/dates.ts';
 	import { newestFirst } from '$lib/history.ts';
 	import { strings } from '$lib/strings.ts';
@@ -223,7 +223,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.visits.upcoming}
 				</p>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each upcoming as visit (visit.id)}
 						{@render openRow(visit)}
 					{/each}
@@ -236,7 +236,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.home.passedHeading}
 				</p>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each toUpdate as visit (visit.id)}
 						{@render openRow(visit)}
 					{/each}
@@ -249,7 +249,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.visits.past}
 				</p>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each visiblePast as visit (visit.id)}
 						<button type="button" onclick={() => openVisit(visit)} class={ROW_CLASS}>
 							<span class="w-9 shrink-0 text-center">

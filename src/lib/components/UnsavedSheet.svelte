@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { returnOne } from '$lib/nav.ts';
 	import ActionRow from './ActionRow.svelte';
-	import { CARD_CLASS } from './ui.ts';
+	import { CARD_CLASS, LIST_CLASS } from './ui.ts';
 	import { sheetStack } from '$lib/sheets.ts';
 	import AppSheet from './AppSheet.svelte';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
@@ -72,7 +72,7 @@
 			</div>
 
 			<div class="px-4 pb-6 pt-4">
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#if unsaved.saveHandler}
 						<ActionRow
 							label={strings.unsaved.save}

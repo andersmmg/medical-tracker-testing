@@ -10,13 +10,13 @@
 	import QuietMark from '$lib/components/QuietMark.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
-	import { CARD_CLASS, initial, ROW_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, initial, LIST_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import {
 		CONCERN_STATUS_LABELS,
 		currentSeverity,
 		isOpen,
 		isQuiet,
-		severityWord
+		severityText
 	} from '$lib/concerns.ts';
 	import {
 		deleteDoctor,
@@ -31,7 +31,6 @@
 	import { offerUndo } from '$lib/deletes.ts';
 	import {
 		formatDate,
-		formatDateTime,
 		isVisitPassed,
 		relativeDays,
 		VISIT_STATUS_LABELS
@@ -87,9 +86,6 @@
 		return concernEntries.filter((entry) => entry.concern_id === concernId);
 	}
 
-	function severityText(value: number): string {
-		return `${value} · ${severityWord(value)}`;
-	}
 	const visits = $derived(appointments.filter((v) => v.doctor_id === id));
 	const upcoming = $derived(
 		visits
@@ -381,7 +377,7 @@
 			{#if past.length === 0}
 				<p class="px-1 py-2 text-[13px] mt-muted">{strings.doctors.emptyNoPastVisits}</p>
 			{:else}
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each visiblePast as visit (visit.id)}
 						<button type="button" onclick={() => goto(`/visits/${visit.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
@@ -410,7 +406,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.doctors.concerns}
 				</p>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each taggedConcerns as concern (concern.id)}
 						<button type="button" onclick={() => goto(`/concerns/${concern.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
@@ -441,7 +437,7 @@
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
 					{strings.doctors.prescribes}
 				</p>
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					{#each prescribed as med (med.id)}
 						<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 							<span class="min-w-0 flex-1">
@@ -477,7 +473,7 @@
 
 		{#if appState.canEdit && own}
 			<div class="pt-2">
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				<div class="{CARD_CLASS} {LIST_CLASS}">
 					<ActionRow
 						icon="users"
 						label={strings.doctors.share}

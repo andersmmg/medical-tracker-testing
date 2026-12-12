@@ -3,7 +3,7 @@
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import MedLook from '$lib/components/MedLook.svelte';
-	import { CARD_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
+	import { CARD_CLASS, LIST_CLASS, ROW_CLASS } from '$lib/components/ui.ts';
 	import { hasLook } from '$lib/med-look.ts';
 	import { isCurrent, viewLabel, viewStatus } from '$lib/medications.ts';
 	import { appState } from '$lib/stores/app.svelte.ts';
@@ -60,7 +60,7 @@
 {:else}
 	<div class="px-3">
 		{#if current.length > 0}
-			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+			<div class="{CARD_CLASS} {LIST_CLASS}">
 				{#each current as med (med.id)}
 					<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>
 						<span class="min-w-0 flex-1">
@@ -107,7 +107,7 @@
 
 			{#if showStopped}
 				<div
-					class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]"
+					class="{CARD_CLASS} {LIST_CLASS}"
 				>
 					{#each stopped as med (med.id)}
 						<button type="button" onclick={() => goto(`/meds/${med.id}`)} class={ROW_CLASS}>

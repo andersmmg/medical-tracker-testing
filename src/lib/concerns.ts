@@ -27,6 +27,11 @@ export function severityWord(severity: number): string {
 	return SEVERITY_STEPS.find((step) => step.value === severity)?.word ?? '';
 }
 
+/** The number and its word, as a list row shows it. */
+export function severityText(severity: number): string {
+	return strings.concerns.severityText(severity, severityWord(severity));
+}
+
 export function clampSeverity(value: number): number {
 	return Math.min(5, Math.max(1, Math.round(value)));
 }

@@ -1,5 +1,6 @@
 import type { Db } from 'jazz-tools';
 import { app, type Doctor } from '$lib/jazz.generated.ts';
+import { clean } from '$lib/data/fields.ts';
 
 export type DoctorFields = {
 	name: string;
@@ -11,11 +12,6 @@ export type DoctorFields = {
 	portal_url: string;
 	notes: string;
 };
-
-function clean(value: string): string | null {
-	const trimmed = value.trim();
-	return trimmed.length > 0 ? trimmed : null;
-}
 
 /** The detail columns shared by create, edit and copy. */
 function details(fields: DoctorFields) {

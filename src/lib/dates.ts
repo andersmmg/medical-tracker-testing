@@ -82,10 +82,6 @@ export function formatTime(date: Date): string {
 	return TIME_FORMAT.format(date);
 }
 
-export function formatDateTime(date: Date): string {
-	return `${formatDate(date)} · ${formatTime(date)}`;
-}
-
 /**
  * True once a visit has started. A visit at local midnight has no time of day,
  * so it counts as passed only when the next day starts.
