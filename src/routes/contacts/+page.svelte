@@ -60,8 +60,9 @@
 			}));
 		return [...doctors, ...pharmacies];
 	});
-	const withPhone = $derived(places.filter((place) => place.phone.trim()));
-	const withoutPhone = $derived(places.filter((place) => !place.phone.trim()));
+	// A place is reachable when it has a phone or an email. The rest have neither.
+	const reachable = $derived(places.filter((place) => place.phone.trim() || place.email.trim()));
+	const unreachable = $derived(places.filter((place) => !place.phone.trim() && !place.email.trim()));
 
 	function dial(phone: string): string {
 		return `tel:${phone.replace(/[^\d+]/g, '')}`;
@@ -118,21 +119,21 @@
 	<EmptyState icon="phone" />
 {:else}
 	<div class="space-y-3 px-3">
-		{#if withPhone.length > 0}
+		{#if reachable.length > 0}
 			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-				{#each withPhone as place (place.id)}
+				{#each reachable as place (place.id)}
 					{@render placeRow(place)}
 				{/each}
 			</div>
 		{/if}
 
-		{#if withoutPhone.length > 0}
+		{#if unreachable.length > 0}
 			<div>
 				<p class="px-1 pb-2 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.contacts.noPhone}
+					{strings.contacts.noContact}
 				</p>
 				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-					{#each withoutPhone as place (place.id)}
+					{#each unreachable as place (place.id)}
 						{@render placeRow(place)}
 					{/each}
 				</div>

@@ -504,7 +504,7 @@ const pharmacies = {
 	filledHere: 'Filled here',
 	formHint: 'Fill in what you can. Only the name is required.',
 	inUse: 'A medication still uses this pharmacy.',
-	manage: 'Manage pharmacies',
+	manage: 'Pharmacies',
 	nameLabel: 'Name',
 	newPharmacy: 'New pharmacy',
 	noPharmacy: 'No pharmacy',
@@ -519,7 +519,7 @@ const pharmacies = {
 
 /** Contacts: every doctor and pharmacy, with a call or mail button. */
 const contacts = {
-	noPhone: 'No phone number',
+	noContact: 'No contact info',
 	title: 'Contacts'
 } as const;
 

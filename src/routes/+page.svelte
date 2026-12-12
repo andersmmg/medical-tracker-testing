@@ -472,6 +472,19 @@
 					</span>
 				</Row>
 			{/if}
+			<Row onclick={() => goto('/charts')}>
+				<span
+					class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/[0.04] text-icon-muted dark:bg-white/[0.08]"
+				>
+					<Icon name="chart" size={17} />
+				</span>
+				<span class="min-w-0 flex-1 text-[14px] font-medium text-black dark:text-white">
+					{strings.charts.title}
+				</span>
+				<span class="text-icon-disabled shrink-0">
+					<Icon name="chevron-right" size={17} />
+				</span>
+			</Row>
 		</Card>
 	</div>
 
