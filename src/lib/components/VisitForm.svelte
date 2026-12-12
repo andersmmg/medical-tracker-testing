@@ -13,7 +13,6 @@
 	import {
 		combineDateTime,
 		dateInputValue,
-		dateOnly,
 		timeInputValue,
 		VISIT_KIND_LABELS,
 		VISIT_STATUS_LABELS
@@ -56,7 +55,8 @@
 	let reason = $state(snapshot?.reason ?? '');
 	let status = $state<AppointmentStatus>(snapshot?.status ?? 'upcoming');
 	let notes = $state(snapshot?.notes ?? '');
-	let followUp = $state(snapshot?.follow_up_on ? dateInputValue(snapshot.follow_up_on) : '');
+	// No field shows this date now. An edit still carries the stored one through.
+	let keptFollowUp: Date | null = untrack(() => snapshot?.follow_up_on ?? null);
 	let loaded = $state(untrack(() => snapshot !== null || id === null));
 	let error = $state<string | null>(null);
 	let invalid = $state<string | null>(null);
@@ -74,7 +74,7 @@
 
 	// The form as it opened: the person is warned only when it differs now.
 	const formValues = () =>
-		JSON.stringify([doctorId, date, time, duration, kind, reason, status, notes, followUp]);
+		JSON.stringify([doctorId, date, time, duration, kind, reason, status, notes]);
 	let opening = $state<string | null>(null);
 	const dirty = $derived(opening !== null && formValues() !== opening);
 
@@ -110,7 +110,7 @@
 		reason = visit.reason;
 		status = visit.status;
 		notes = visit.notes ?? '';
-		followUp = visit.follow_up_on ? dateInputValue(visit.follow_up_on) : '';
+		keptFollowUp = visit.follow_up_on;
 		loaded = true;
 	});
 
@@ -186,7 +186,7 @@
 			reason,
 			status,
 			notes,
-			follow_up_on: followUp ? dateOnly(followUp) : null
+			follow_up_on: keptFollowUp
 		};
 
 		error = null;
@@ -329,12 +329,6 @@
 					{/each}
 				</div>
 			</div>
-			<Field
-				label={strings.visits.followUpDate}
-				type="date"
-				bind:value={followUp}
-				hint={strings.visits.optional}
-			/>
 		</section>
 
 		<section class={CARD_CLASS}>

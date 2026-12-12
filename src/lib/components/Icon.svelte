@@ -93,6 +93,8 @@
 	{:else if name === 'pin'}
 		<path d="M12 21s6.5-5.4 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.6 12 21 12 21z" />
 		<circle cx="12" cy="10.3" r="2.3" />
+	{:else if name === 'droplet'}
+		<path d="M12 3.8c3.1 3.8 5.3 6.7 5.3 9.1a5.3 5.3 0 0 1-10.6 0c0-2.4 2.2-5.3 5.3-9.1z" />
 	{:else if name === 'note'}
 		<path d="M6 3.5h8.5L19 8v12.5H6z" />
 		<path d="M14 3.5V8h4.5M9 12h6M9 15.5h6" />

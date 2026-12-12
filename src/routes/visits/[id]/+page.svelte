@@ -2,24 +2,17 @@
 	import { goto } from '$lib/nav.ts';
 	import { page } from '$app/stores';
 	import ActionRow from '$lib/components/ActionRow.svelte';
+	import BringUpSheet from '$lib/components/BringUpSheet.svelte';
 	import DeleteSheet from '$lib/components/DeleteSheet.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import MedLook from '$lib/components/MedLook.svelte';
 	import Saved from '$lib/components/Saved.svelte';
 	import ShowMore, { STEP } from '$lib/components/ShowMore.svelte';
 	import { CARD_CLASS, ROW_CLASS, SEGMENT_GROUP_CLASS, segmentClass } from '$lib/components/ui.ts';
-	import { isOpen } from '$lib/concerns.ts';
-	import { hasLook } from '$lib/med-look.ts';
 	import { deleteAppointment, setAppointmentStatus } from '$lib/data/appointments.ts';
 	import { restoreAppointment, restoreVisitItem } from '$lib/data/restore.ts';
 	import { offerUndo } from '$lib/deletes.ts';
-	import {
-		addVisitConcern,
-		addVisitItem,
-		removeVisitConcern,
-		removeVisitItem
-	} from '$lib/data/visits.ts';
+	import { removeVisitItem } from '$lib/data/visits.ts';
 	import {
 		formatDate,
 		formatDateLong,
@@ -35,7 +28,7 @@
 	import { strings } from '$lib/strings.ts';
 	import { toast } from '$lib/stores/toast.svelte.ts';
 	import { clock } from '$lib/stores/clock.svelte.ts';
-	import { CHANGE_KIND_LABELS, isCurrent } from '$lib/medications.ts';
+	import { CHANGE_KIND_LABELS } from '$lib/medications.ts';
 	import { ui } from '$lib/stores/ui.svelte.ts';
 	import { getDb } from 'jazz-tools/svelte';
 	import { onMount } from 'svelte';
@@ -49,9 +42,7 @@
 	const medChanges = $derived(profileData.medicationChanges);
 	const medications = $derived(profileData.medications);
 	const concerns = $derived(profileData.concerns);
-	const concernTags = $derived(profileData.concernDoctors);
 	const items = $derived(profileData.visitItems);
-	const discussed = $derived(profileData.visitConcerns);
 
 	const visit = $derived(appointments.find((row) => row.id === id) ?? null);
 	// Started, but still marked upcoming: the status is now a job for the person.
@@ -78,46 +69,6 @@
 		const medsHere = rows.filter((item) => item.kind === 'medication');
 		return [...concernsHere, ...medsHere];
 	});
-	const concernIds = $derived(
-		new Set(bringUps.map((item) => item.concern_id).filter((value) => !!value))
-	);
-	const medicationIds = $derived(
-		new Set(bringUps.map((item) => item.medication_id).filter((value) => !!value))
-	);
-
-	/** Open concerns tagged to this visit's doctor. */
-	const doctorConcerns = $derived.by(() => {
-		if (!doctor) return [];
-		const tagged = new Set(
-			concernTags
-				.filter((tag) => tag.doctor_id === doctor.id)
-				.map((tag) => tag.concern_id)
-		);
-		return concerns
-			.filter((concern) => tagged.has(concern.id) && isOpen(concern))
-			.slice()
-			.sort((a, b) => a.title.localeCompare(b.title));
-	});
-
-	const currentMedications = $derived(
-		medications
-			.filter((med) => isCurrent(med))
-			.slice()
-			.sort((a, b) => a.name.localeCompare(b.name))
-	);
-
-	const discussedHere = $derived(
-		discussed.filter((row) => row.appointment_id === id)
-	);
-	const discussedIds = $derived(new Set(discussedHere.map((row) => row.concern_id)));
-	const allConcerns = $derived(
-		concerns
-			.slice()
-			.sort((a, b) => {
-				if (isOpen(a) !== isOpen(b)) return isOpen(a) ? -1 : 1;
-				return a.title.localeCompare(b.title);
-			})
-	);
 
 	function medName(medId: string): string {
 		return medications.find((med) => med.id === medId)?.name ?? strings.visits.medicationFallback;
@@ -140,6 +91,7 @@
 	let confirming = $state(false);
 	let removingItem = $state<VisitItem | null>(null);
 	let itemOpen = $state(false);
+	let bringUpOpen = $state(false);
 
 	const statuses = [
 		{ value: 'upcoming', label: VISIT_STATUS_LABELS.upcoming },
@@ -150,6 +102,11 @@
 
 	function openEdit() {
 		void goto(`/visits/${id}/edit`, { replaceState: true });
+	}
+
+	function createFollowUp() {
+		if (!visit) return;
+		void goto(doctor ? `/visits/new?doctor=${doctor.id}` : '/visits/new');
 	}
 
 	onMount(() => ui.set({ title: strings.visits.title, back: '/visits' }));
@@ -219,51 +176,6 @@
 			console.error('Could not remove the item', cause);
 			toast.show(strings.errors.save);
 		}
-	}
-
-	function toggleConcernItem(concernId: string) {
-		if (!visit) return;
-		const existing = bringUps.find(
-			(item) => item.kind === 'concern' && item.concern_id === concernId
-		);
-		if (existing) {
-			requestRemoveItem(existing);
-			return;
-		}
-		addVisitItem(db, visit.profile_id, {
-			appointment_id: visit.id,
-			kind: 'concern',
-			concern_id: concernId
-		});
-		saved = 'saved';
-	}
-
-	function toggleMedicationItem(medicationId: string) {
-		if (!visit) return;
-		const existing = bringUps.find(
-			(item) => item.kind === 'medication' && item.medication_id === medicationId
-		);
-		if (existing) {
-			requestRemoveItem(existing);
-			return;
-		}
-		addVisitItem(db, visit.profile_id, {
-			appointment_id: visit.id,
-			kind: 'medication',
-			medication_id: medicationId
-		});
-		saved = 'saved';
-	}
-
-	function toggleDiscussed(concernId: string) {
-		if (!visit) return;
-		const existing = discussedHere.find((row) => row.concern_id === concernId);
-		if (existing) {
-			removeVisitConcern(db, existing.id);
-		} else {
-			addVisitConcern(db, visit.profile_id, concernId, visit.id);
-		}
-		saved = 'saved';
 	}
 </script>
 
@@ -338,112 +250,55 @@
 					>
 				</div>
 			{/if}
-				</section>
+		</section>
 
-		{#if visit.status === 'upcoming' || bringUps.length > 0}
-			<section>
-				<div class="flex items-center justify-between px-1 pb-2">
-					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-						{strings.visits.bringThisUp}
+		{#if appState.canEdit || bringUps.length > 0}
+		<section>
+			<div class="flex items-center justify-between px-1 pb-2">
+				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
+					{strings.visits.bringThisUp}
+				</p>
+				{#if bringUps.length > 0}
+					<p class="text-[12px] mt-muted">
+						{strings.visits.itemCount(bringUps.length)}
 					</p>
-					{#if bringUps.length > 0}
-						<p class="text-[12px] mt-muted">
-							{strings.visits.itemCount(bringUps.length)}
-						</p>
-					{/if}
-				</div>
-
-				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
-					{#if bringUps.length === 0}
-						<p class="px-3.5 py-2.5 text-[13px] mt-muted">
-							{strings.visits.emptyNotMarked}
-						</p>
-					{:else}
-						{#each bringUps as item (item.id)}
-							<div class="flex min-h-11 items-center gap-2.5 px-3.5 py-1">
-								<span class="shrink-0 text-icon-muted">
-									<Icon name={item.kind === 'concern' ? 'concerns' : 'meds'} size={16} />
-								</span>
-								<span class="min-w-0 flex-1 truncate text-[14px] text-black dark:text-white">
-									{itemLabel(item)}
-								</span>
-								{#if appState.canEdit}
-									<button
-										class="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
-										aria-label={strings.visits.removeFromList(itemLabel(item))}
-										onclick={() => requestRemoveItem(item)}
-									>
-										<Icon name="close" size={15} />
-									</button>
-								{/if}
-							</div>
-						{/each}
-					{/if}
-				</div>
-
-				{#if appState.canEdit && visit.status === 'upcoming'}
-					<div class="mt-3 space-y-3">
-						<div>
-							<p class="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-								{doctor
-									? strings.visits.openConcernsWith(doctor.name)
-									: strings.visits.openConcerns}
-							</p>
-							{#if doctorConcerns.length === 0}
-								<p class="px-1 text-[13px] mt-muted">
-									{doctor
-										? strings.visits.emptyNoDoctorConcerns
-										: strings.visits.noDoctorOnVisit}
-								</p>
-							{:else}
-								<div class="flex flex-wrap gap-2">
-									{#each doctorConcerns as concern (concern.id)}
-										<button
-											class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors {concernIds.has(
-												concern.id
-											)
-												? 'border-accent bg-accent/10 text-accent dark:border-accent/40'
-												: 'border-black/[0.1] text-black/70 dark:border-white/[0.14] dark:text-white/75'}"
-											aria-pressed={concernIds.has(concern.id)}
-											onclick={() => toggleConcernItem(concern.id)}
-										>
-											{#if concernIds.has(concern.id)}<Icon name="check" size={14} />{/if}
-											{concern.title}
-										</button>
-									{/each}
-								</div>
-							{/if}
-						</div>
-
-						<div>
-							<p class="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-								{strings.visits.currentMedications}
-							</p>
-							{#if currentMedications.length === 0}
-								<p class="px-1 text-[13px] mt-muted">{strings.visits.emptyNoCurrentMeds}</p>
-							{:else}
-								<div class="flex flex-wrap gap-2">
-									{#each currentMedications as med (med.id)}
-										<button
-											class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors {medicationIds.has(
-												med.id
-											)
-												? 'border-accent bg-accent/10 text-accent dark:border-accent/40'
-												: 'border-black/[0.1] text-black/70 dark:border-white/[0.14] dark:text-white/75'}"
-											aria-pressed={medicationIds.has(med.id)}
-											onclick={() => toggleMedicationItem(med.id)}
-										>
-											{#if medicationIds.has(med.id)}<Icon name="check" size={14} />{/if}
-											{#if hasLook(med)}<MedLook shape={med.look_shape} colour={med.look_color} size={13} />{/if}
-											{med.name}{med.strength ? ` ${med.strength}` : ''}
-										</button>
-									{/each}
-								</div>
-							{/if}
-						</div>
-					</div>
 				{/if}
-			</section>
+			</div>
+
+			<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+				{#each bringUps as item (item.id)}
+					<div class="flex min-h-11 items-center gap-2.5 px-3.5 py-1">
+						<span class="shrink-0 text-icon-muted">
+							<Icon name={item.kind === 'concern' ? 'concerns' : 'meds'} size={16} />
+						</span>
+						<span class="min-w-0 flex-1 truncate text-[14px] text-black dark:text-white">
+							{itemLabel(item)}
+						</span>
+						{#if appState.canEdit}
+							<button
+								class="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
+								aria-label={strings.visits.removeFromList(itemLabel(item))}
+								onclick={() => requestRemoveItem(item)}
+							>
+								<Icon name="close" size={15} />
+							</button>
+						{/if}
+					</div>
+				{/each}
+				{#if appState.canEdit}
+					<button
+						type="button"
+						class="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-1 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
+						onclick={() => (bringUpOpen = true)}
+					>
+						<span class="shrink-0 text-accent"><Icon name="plus" size={16} /></span>
+						<span class="min-w-0 flex-1 truncate text-[14px] text-accent">
+							{strings.visits.addConcernOrMedication}
+						</span>
+					</button>
+				{/if}
+			</div>
+		</section>
 		{/if}
 
 		<div>
@@ -476,57 +331,6 @@
 					{/each}
 				{/if}
 			</div>
-		</div>
-
-		<div>
-			<div class="flex items-center justify-between px-1 pb-2">
-				<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">
-					{strings.visits.concernsDiscussed}
-				</p>
-				{#if discussedHere.length > 0}
-					<p class="text-[12px] mt-muted">{discussedHere.length}</p>
-				{/if}
-			</div>
-
-			{#if appState.canEdit}
-				{#if allConcerns.length === 0}
-					<p class="px-1 text-[13px] mt-muted">{strings.visits.emptyNoConcerns}</p>
-				{:else}
-					<div class="flex flex-wrap gap-2">
-						{#each allConcerns as concern (concern.id)}
-							<button
-								class="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors {discussedIds.has(
-									concern.id
-								)
-									? 'border-accent bg-accent/10 text-accent dark:border-accent/40'
-									: 'border-black/[0.1] text-black/70 dark:border-white/[0.14] dark:text-white/75'}"
-								aria-pressed={discussedIds.has(concern.id)}
-								onclick={() => toggleDiscussed(concern.id)}
-							>
-								{#if discussedIds.has(concern.id)}<Icon name="check" size={14} />{/if}
-								{concern.title}
-							</button>
-						{/each}
-					</div>
-					<p class="mt-2 px-1 text-[11px] mt-muted">
-						{strings.visits.tapToMark}
-					</p>
-				{/if}
-			{:else if discussedHere.length === 0}
-				<p class="px-1 text-[13px] mt-muted">{strings.visits.emptyNoConcernsMarked}</p>
-			{:else}
-				<div class="flex flex-wrap gap-2">
-					{#each discussedHere as row (row.id)}
-						{#if concerns.find((concern) => concern.id === row.concern_id)}
-							<span
-								class="inline-flex min-h-11 items-center rounded-full border border-black/[0.1] px-3.5 text-[13px] text-black/70 dark:border-white/[0.14] dark:text-white/75"
-							>
-								{concerns.find((concern) => concern.id === row.concern_id)?.title}
-							</span>
-						{/if}
-					{/each}
-				</div>
-			{/if}
 		</div>
 
 		<div>
@@ -584,19 +388,15 @@
 			</div>
 		{/if}
 
-		{#if visit.follow_up_on}
-			<div class="{CARD_CLASS} flex items-center justify-between px-3.5 py-3">
-				<span class="flex items-center gap-2 text-[14px] text-black dark:text-white">
-					<span class="text-icon-muted"><Icon name="calendar" size={17} /></span>
-					{strings.visits.followUp}
-				</span>
-				<span class="text-[14px] mt-muted">{formatDate(visit.follow_up_on)}</span>
-			</div>
-		{/if}
-
 		{#if appState.canEdit}
 			<div class="pt-1">
-				<div class={CARD_CLASS}>
+				<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
+					<ActionRow
+						icon="calendar"
+						tone="accent"
+						label={strings.visits.createFollowUp}
+						onclick={createFollowUp}
+					/>
 					<ActionRow
 						icon="trash"
 						tone="danger"
@@ -607,6 +407,14 @@
 			</div>
 		{/if}
 	</div>
+
+	<BringUpSheet
+		bind:open={bringUpOpen}
+		appointmentId={visit.id}
+		profileId={visit.profile_id}
+		doctorId={visit.doctor_id}
+		onChanged={() => (saved = 'saved')}
+	/>
 
 	<DeleteSheet
 		bind:open={confirming}
