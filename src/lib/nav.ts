@@ -2,13 +2,11 @@ import { goto as kitGoto } from '$app/navigation';
 import { backLog } from './stores/back-log.svelte.ts';
 
 /**
- * The app decides where a back goes, not the browser's history. A screen other
- * than Home holds one extra history entry with its own URL, so a back stops on
- * that entry. A screen change then replaces the entry below, so the history
- * keeps one entry and a back never lands on a screen the person has left.
+ * The app decides where a back goes, not the browser's history. Every screen
+ * holds one extra entry above it, and a back on that entry is the person's back.
  *
- * Home holds nothing: the system back there is a close request, which
- * `Shell.svelte` takes, so no history entry can run out.
+ * A press on the app's first entry closes it on Android, so a floor entry sits
+ * under every screen and the history only grows forward.
  */
 const HOLD = 'mtHold';
 
@@ -37,6 +35,17 @@ export function isRoot(path: string): boolean {
 export function screenOf(href: string): string {
 	const cut = href.search(/[?#]/);
 	return (cut === -1 ? href : href.slice(0, cut)) || '/';
+}
+
+/** Where this entry sits in the history. Only the first entry is unsafe. */
+function depth(): number {
+	const nav = (globalThis as { navigation?: { currentEntry?: { index?: number } } }).navigation;
+	return nav?.currentEntry?.index ?? 0;
+}
+
+/** True while the app sits on its first entry, where a back closes it. */
+export function atBottom(): boolean {
+	return depth() === 0;
 }
 
 /**
@@ -79,14 +88,10 @@ export function isQuietPop(): boolean {
 	return true;
 }
 
-/** True while a held entry of this load sits on the screen now. */
-export function isGuard(): boolean {
-	return (history.state as Record<string, unknown> | null)?.[HOLD] === boot;
-}
-
 /**
  * Put one held entry above the screen, a copy of its own URL, so a back stops
- * here. Home takes one too: a press there stops on it, never past it.
+ * here. A floor goes in first when the screen is on the app's first entry, so
+ * the next back lands on the floor instead of closing the app.
  */
 export function armGuard() {
 	const state = (history.state ?? {}) as Record<string, unknown>;
@@ -100,14 +105,12 @@ export function armGuard() {
 		backLog.add('guard: none, sheet');
 		return;
 	}
+	if (atBottom()) {
+		history.pushState({ ...history.state, mtHold: false }, '');
+		backLog.add('guard: floor');
+	}
 	history.pushState({ ...history.state, [HOLD]: boot, mtSheet: false }, '');
 	backLog.add('guard: added');
-}
-
-/** A screen that took the held entry over keeps the guard clear. */
-export function disarmGuard() {
-	if (!isGuard()) return;
-	history.replaceState({ ...history.state, [HOLD]: false }, '');
 }
 
 /** One pop, with the shell told to ignore it. */
@@ -136,21 +139,12 @@ export function popHistory(): void {
 	void popHold();
 }
 
-/** Give every held entry back, so the next screen takes its place. */
-async function release() {
-	for (let step = 0; step < 4; step += 1) {
-		if (!isGuard()) return;
-		backLog.add('release: give the held entry back');
-		if (!(await popHold())) return;
-	}
-	if (isGuard()) disarmGuard();
-}
-
 /**
- * A screen change. The entry under the held one is replaced, so the history
- * keeps one entry only. `replaceState` also replaces the step on the trail,
- * for a form that saves into the screen it came from. `keepBack` leaves the
- * record the person came from behind a tab, so a back there returns to it.
+ * A screen change. The held entry takes the new URL over, so the history keeps
+ * one entry per screen and grows forward only: the app never steps back onto an
+ * entry it has left. `replaceState` also replaces the step on the trail, for a
+ * form that saves into the screen it came from. `keepBack` leaves the record the
+ * person came from behind a tab, so a back there returns to it.
  */
 export function goto(
 	href: string,
@@ -162,7 +156,8 @@ export function goto(
 	if (options.keepBack && from && !roots.includes(from)) trail = [from, screen];
 	else remember(screen, options.replaceState === true);
 	const run = async () => {
-		await release();
+		// The entry the app stands on takes the new screen, then a hold goes above.
+		history.replaceState({ ...history.state, mtHold: false }, '');
 		await kitGoto(href, { replaceState: true });
 	};
 	queue = queue.then(run).catch(() => undefined);

@@ -24,6 +24,7 @@
 	import { backLog } from '$lib/stores/back-log.svelte.ts';
 	import {
 		armGuard,
+		atBottom,
 		goto as open,
 		isQuietPop,
 		popHistory,
@@ -103,6 +104,8 @@
 			}
 			// A swipe lands on the screen's own held entry, with its URL unchanged.
 			// That is the person's back too, so it goes where the screen's back goes.
+			// A press on the app's first entry would close it, so step up first.
+			if (atBottom()) armGuard();
 			backOne();
 		};
 
