@@ -210,11 +210,9 @@
 	});
 
 	// Home holds an entry, so a press there pops it and the shell puts it back:
-	// nothing moves and the app never closes. The watcher takes a press that has
-	// no entry left to stop it, which only happens before the entry is armed.
-	// Every screen leaves the press to history, so the browser's own edge swipe
-	// still reaches it and the browser slides the page itself; the shell follows
-	// the pop. A sheet or the search field owns the press through its own entry.
+	// nothing moves and the app never closes. The watcher takes a press with no
+	// entry left to stop it. Every other screen leaves the press to history, so
+	// the edge swipe still slides the page; the shell follows the pop.
 	type Guard = {
 		destroy: () => void;
 		addEventListener: (type: string, run: (event: Event) => void) => void;

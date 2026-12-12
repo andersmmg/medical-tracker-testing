@@ -40,8 +40,8 @@ export function screenOf(href: string): string {
 }
 
 /**
- * The first screen has no trail yet. A screen off the bar that the app opened
- * on sits above Home, so its back goes Home and never back to itself.
+ * The first screen has no trail yet. A screen the app opened off the bar sits
+ * above Home, so its back goes Home.
  */
 export function seed(path: string) {
 	if (trail.length > 0) return;
@@ -85,12 +85,8 @@ export function isGuard(): boolean {
 }
 
 /**
- * Put one held entry above the screen now, so a back stops on the screen and
- * the app sends it where it goes. Home takes one too: a back there pops the
- * held entry and the app puts it back, so the press never reaches an entry
- * older than the app, and the browser never reads it as a close.
- * Each entry is a copy of the screen's own URL, so a back never lands on an
- * older page.
+ * Put one held entry above the screen, a copy of its own URL, so a back stops
+ * here. Home takes one too: a press there stops on it, never past it.
  */
 export function armGuard() {
 	const state = (history.state ?? {}) as Record<string, unknown>;
