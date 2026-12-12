@@ -256,48 +256,50 @@
 			</p>
 			{#if !first}
 				<p class="mt-2 text-[13px] mt-muted">{strings.charts.noPickTags}</p>
+			{:else if compare.shown.length === 0}
+				<p class="mt-2 text-[13px] mt-muted">
+					{compare.hidden > 0
+						? strings.charts.moreTags(compare.hidden)
+						: strings.charts.noTags}
+				</p>
 			{:else}
 				<p class="mt-1 truncate text-[16px] font-semibold text-black dark:text-white">
 					{first.title}
 				</p>
-				{#if compare.shown.length === 0}
-					<p class="mt-2 text-[13px] mt-muted">{strings.charts.noTags}</p>
-				{:else}
-					<div class="mt-3 flex flex-col gap-3">
-						{#each compare.shown as tag, index (tag.name)}
-							{#if index > 0}
-								<div class="h-px bg-black/[0.05] dark:bg-white/[0.07]"></div>
-							{/if}
-							{@const verdict = diffText(tag.diff)}
-							<div>
-								<div class="flex items-center justify-between gap-3">
-									<span class="min-w-0 truncate text-[14px] font-medium text-black dark:text-white">
-										{tag.name}
-									</span>
-									<span
-										class="shrink-0 text-[12px] {verdict.strong
-											? 'font-semibold text-accent'
-											: 'mt-muted'}"
-									>
-										{verdict.text}
-									</span>
-								</div>
-								<div class="mt-1.5 flex flex-col gap-1">
-									<span
-										class="h-2 rounded-full bg-accent"
-										style="width: {(tag.withAvg / 5) * 100}%"
-									></span>
-									<span
-										class="h-2 rounded-full bg-black/[0.12] dark:bg-white/[0.16]"
-										style="width: {(tag.withoutAvg / 5) * 100}%"
-									></span>
-								</div>
-								<p class="mt-1.5 text-[12px] mt-muted">{compareLine(tag)}</p>
+				<div class="mt-3 flex flex-col gap-3">
+					{#each compare.shown as tag, index (tag.name)}
+						{#if index > 0}
+							<div class="h-px bg-black/[0.05] dark:bg-white/[0.07]"></div>
+						{/if}
+						{@const verdict = diffText(tag.diff)}
+						<div>
+							<div class="flex items-center justify-between gap-3">
+								<span class="min-w-0 truncate text-[14px] font-medium text-black dark:text-white">
+									{tag.name}
+								</span>
+								<span
+									class="shrink-0 text-[12px] {verdict.strong
+										? 'font-semibold text-accent'
+										: 'mt-muted'}"
+								>
+									{verdict.text}
+								</span>
 							</div>
-						{/each}
-					</div>
-				{/if}
-				{#if compare.hidden > 0 && compare.shown.length > 0}
+							<div class="mt-1.5 flex flex-col gap-1">
+								<span
+									class="h-2 rounded-full bg-accent"
+									style="width: {(tag.withAvg / 5) * 100}%"
+								></span>
+								<span
+									class="h-2 rounded-full bg-black/[0.12] dark:bg-white/[0.16]"
+									style="width: {(tag.withoutAvg / 5) * 100}%"
+								></span>
+							</div>
+							<p class="mt-1.5 text-[12px] mt-muted">{compareLine(tag)}</p>
+						</div>
+					{/each}
+				</div>
+				{#if compare.hidden > 0}
 					<p class="mt-3 text-[12px] mt-muted">{strings.charts.moreTags(compare.hidden)}</p>
 				{/if}
 			{/if}
