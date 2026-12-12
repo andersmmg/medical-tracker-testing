@@ -102,12 +102,14 @@ export function popSheet(): void {
 }
 
 /**
- * The one spare entry, put in at launch. It holds Home's URL, so the first back
- * always lands on Home: on Home it is a copy of Home's own URL.
+ * The one spare entry, put in at launch. It carries the launch screen's own URL,
+ * so the address bar never disagrees with the screen: on Home it is a copy of
+ * Home, and the first back lands there with no write.
  */
 export function spare(): void {
-	ownPush(history.state ?? {}, HOME);
-	backLog.add('write: spare home', 'write');
+	const at = screenOf(location.pathname);
+	ownPush(history.state ?? {}, at);
+	backLog.add(`write: spare ${at}`, 'write');
 }
 
 /** A back landed on Home: a fresh copy goes above it, so the next one stops too. */
