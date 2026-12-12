@@ -71,14 +71,14 @@ For local `npm run dev`, leave `BETTER_AUTH_URL` unset: the app follows the requ
 - **Motion**: a screen slides in 16 px from the side it was opened from, in 220 ms with ease-out,
   and a step back slides the other way. There is no out phase and no bounce. A phone set to reduce
   motion gets no slide at all.
-- **Back**: the system back gesture and the Android back button follow the app, not the browser
-  history. A back on a detail or a form goes to the screen the person came from, and a form that
-  saved leaves no step behind, so one back ends the whole flow. A sheet or a dialog closes on   the back first. Every screen takes a back press as a close request through a `CloseWatcher` and
-  cancels it, so the app always picks the next screen and no history entry is spent. On Home the
-  press does nothing and shows no message, however many times it comes; on any other screen the
-  app opens the screen the person came from, and a bar tab opens Home. A sheet, the search field
-  or a form with changes owns the press while it is open. A browser without close requests falls
-  back to one held entry per screen, so a back still stops on the screen and never leaves the app.
+- **Back**: a back goes one screen: a detail or a form returns to the screen the person came
+  from, a bar tab goes Home, and a form that saved leaves no step behind, so one back ends the
+  whole flow. A sheet, the search field or a form with changes owns the press while it is open,
+  and a dialog closes on the back first. Each screen holds one extra history entry, and a back
+  that lands on it goes where that screen's back goes, so the browser's own edge swipe still
+  works and slides the page itself while the app moves one screen. Home takes the press through
+  a `CloseWatcher` and cancels it, so a back there does nothing and shows no message. Every other
+  screen leaves the press to the browser, so its own swipe is never cancelled.
 - **No word lookup**: a tap or a long press on the shell does not select text or open a lookup, so
   the app behaves like an app when it is installed. The share code and every field stay
   selectable.
