@@ -10,6 +10,7 @@
 	let { query = '', onPick }: { query?: string; onPick: () => void } = $props();
 
 	const doctors = $derived(profileData.doctors);
+	const pharmacies = $derived(profileData.pharmacies);
 	const appointments = $derived(profileData.appointments);
 	const medications = $derived(profileData.medications);
 	const concerns = $derived(profileData.concerns);
@@ -21,6 +22,7 @@
 	const index = $derived.by(() =>
 		buildIndex({
 			doctors,
+			pharmacies,
 			visits: appointments,
 			medications,
 			concerns,

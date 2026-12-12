@@ -1,6 +1,13 @@
-import type { Appointment, Concern, ConcernEntry, Doctor, Medication } from '$lib/jazz.generated.ts';
+import type {
+	Appointment,
+	Concern,
+	ConcernEntry,
+	Doctor,
+	Medication,
+	Pharmacy
+} from '$lib/jazz.generated.ts';
 
-export type SearchKind = 'doctors' | 'visits' | 'medications' | 'concerns' | 'entries';
+export type SearchKind = 'doctors' | 'pharmacies' | 'visits' | 'medications' | 'concerns' | 'entries';
 
 export type SearchDoc = {
 	kind: SearchKind;
@@ -21,13 +28,21 @@ export type SearchGroup = { kind: SearchKind; label: string; hits: SearchHit[] }
 
 const GROUP_LABELS: Record<SearchKind, string> = {
 	doctors: 'Doctors',
+	pharmacies: 'Pharmacies',
 	visits: 'Visits',
 	medications: 'Medications',
 	concerns: 'Concerns',
 	entries: 'Entries'
 };
 
-const GROUP_ORDER: SearchKind[] = ['doctors', 'visits', 'medications', 'concerns', 'entries'];
+const GROUP_ORDER: SearchKind[] = [
+	'doctors',
+	'pharmacies',
+	'visits',
+	'medications',
+	'concerns',
+	'entries'
+];
 
 const MAX_PER_GROUP = 6;
 
@@ -46,6 +61,7 @@ function join(parts: (string | null | undefined)[]): string {
 
 type Input = {
 	doctors: Doctor[];
+	pharmacies: Pharmacy[];
 	visits: Appointment[];
 	medications: Medication[];
 	concerns: Concern[];
@@ -72,6 +88,18 @@ export function buildIndex(input: Input): SearchDoc[] {
 				join([doctor.name, doctor.specialty, doctor.organisation, doctor.notes, doctor.address])
 			),
 			body: doctor.notes ?? doctor.organisation ?? doctor.specialty ?? ''
+		});
+	}
+
+	for (const pharmacy of input.pharmacies) {
+		docs.push({
+			kind: 'pharmacies',
+			id: pharmacy.id,
+			title: pharmacy.name,
+			meta: join([pharmacy.address, pharmacy.notes]) || 'Pharmacy',
+			href: `/pharmacies/${pharmacy.id}`,
+			haystack: fold(join([pharmacy.name, pharmacy.address, pharmacy.phone, pharmacy.notes])),
+			body: pharmacy.notes ?? pharmacy.address ?? pharmacy.phone ?? ''
 		});
 	}
 
