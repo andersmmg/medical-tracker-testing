@@ -29,6 +29,11 @@
 		concerns.slice().sort((a, b) => a.title.localeCompare(b.title))
 	);
 
+	/** The heart keeps the concern's own category colour, as its rows do elsewhere. */
+	function concernColour(concern: (typeof concerns)[number]): string | null {
+		return profileData.concernCategories.find((row) => row.id === concern.category_id)?.colour ?? null;
+	}
+
 	type Action = {
 		icon: string;
 		label: string;
@@ -271,8 +276,16 @@
 								}}
 								class="flex w-full min-h-14 items-center gap-2 px-4 py-3 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 							>
-								<span class="min-w-0 flex-1 truncate text-[15px] text-black dark:text-white">
-									{concern.title}
+								<span
+									class="flex min-w-0 flex-1 items-center gap-1.5 text-[15px] text-black dark:text-white"
+								>
+									<span
+										class="shrink-0 {concernColour(concern) ? '' : 'text-icon-muted'}"
+										style={concernColour(concern) ? `color: ${concernColour(concern)}` : undefined}
+									>
+										<Icon name="concerns" filled size={16} />
+									</span>
+									<span class="truncate">{concern.title}</span>
 								</span>
 								<span class="text-icon-disabled"><Icon name="chevron-right" size={17} /></span>
 							</button>
