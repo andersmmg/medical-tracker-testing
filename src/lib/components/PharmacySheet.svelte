@@ -3,6 +3,7 @@
 	import Icon from './Icon.svelte';
 	import PharmacyForm from './PharmacyForm.svelte';
 	import type { Pharmacy } from '$lib/jazz.generated.ts';
+	import { popHistory } from '$lib/nav.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { strings } from '$lib/strings.ts';
 	import { profileData } from '$lib/stores/profile-data.svelte.ts';
@@ -111,7 +112,7 @@
 	$effect(() => {
 		if (open || !held) return;
 		held = false;
-		if (history.state?.mtSheet && location.href === heldHref) history.back();
+		if (history.state?.mtSheet && location.href === heldHref) popHistory();
 	});
 
 	$effect(() => {

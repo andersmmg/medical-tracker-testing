@@ -123,6 +123,11 @@ function popHold(): Promise<boolean> {
 	});
 }
 
+/** A pop the app asks for itself, so the shell does not read it as a back. */
+export function popHistory(): void {
+	void popHold();
+}
+
 /** Give every held entry back, so the next screen takes its place. */
 async function release() {
 	for (let step = 0; step < 4; step += 1) {

@@ -24,8 +24,8 @@
 	import {
 		armGuard,
 		goto as open,
-		isGuard,
 		isQuietPop,
+		popHistory,
 		previous,
 		seed,
 		setRoots
@@ -94,8 +94,8 @@
 				ui.closeEdit();
 				return;
 			}
-			// A held entry spent its own step: the screen below stays.
-			if (isGuard()) return;
+			// A swipe lands on the screen's own held entry, with its URL unchanged.
+			// That is the person's back too, so it goes where the screen's back goes.
 			backOne();
 		};
 
@@ -164,7 +164,7 @@
 		heldBySheet = false;
 		const href = heldHref;
 		setTimeout(() => {
-			if (history.state?.mtSheet && location.href === href) history.back();
+			if (history.state?.mtSheet && location.href === href) popHistory();
 		}, 250);
 	});
 
@@ -214,7 +214,7 @@
 	function closeSearch(fromBack = false) {
 		if (!searchOpen) return;
 		endSearch();
-		if (!fromBack && history.state?.mtSearch) history.back();
+		if (!fromBack && history.state?.mtSearch) popHistory();
 	}
 
 	// A move to another screen, by a result or by a tab, ends search.

@@ -2,6 +2,7 @@
 	import AppSheet from './AppSheet.svelte';
 	import { tierOf, type DeleteAction } from '$lib/deleteTiers.ts';
 	import { sheetStack } from '$lib/sheets.ts';
+	import { popHistory } from '$lib/nav.ts';
 	import { sheetDrag } from '$lib/sheet-drag.ts';
 	import { strings } from '$lib/strings.ts';
 	import { onMount } from 'svelte';
@@ -86,7 +87,7 @@
 			confirmed = false;
 			return;
 		}
-		if (history.state?.mtSheet && location.href === href) history.back();
+		if (history.state?.mtSheet && location.href === href) popHistory();
 	}
 
 	function start(from: number) {
