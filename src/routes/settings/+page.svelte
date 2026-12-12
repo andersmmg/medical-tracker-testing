@@ -418,7 +418,7 @@ import { goto } from '$lib/nav.ts';
 				<Segmented strong class="mt-seg">
 					{#each themes as option (option.value)}
 						<SegmentedButton
-							class="mt-seg-btn"
+							class="mt-seg-btn active:brightness-95"
 							active={settings.theme === option.value}
 							aria-pressed={settings.theme === option.value}
 							onclick={() => settings.setTheme(option.value)}
@@ -443,7 +443,7 @@ import { goto } from '$lib/nav.ts';
 							class="flex h-12 w-12 items-center justify-center rounded-full ring-2 ring-offset-2 ring-offset-white transition-shadow dark:ring-offset-[#1c1f1e] {settings.accent ===
 							accent.key
 								? 'ring-black/50 dark:ring-white/60'
-								: 'ring-transparent'}"
+								: 'ring-transparent'} active:brightness-95"
 							style="background-color: {accent.hex}"
 							aria-label={accent.label}
 							aria-pressed={settings.accent === accent.key}
@@ -462,7 +462,7 @@ import { goto } from '$lib/nav.ts';
 				<Segmented strong class="mt-seg">
 					{#each styles as option (option.value)}
 						<SegmentedButton
-							class="mt-seg-btn"
+							class="mt-seg-btn active:brightness-95"
 							active={settings.style === option.value}
 							aria-pressed={settings.style === option.value}
 							onclick={() => settings.setStyle(option.value)}
@@ -550,7 +550,7 @@ import { goto } from '$lib/nav.ts';
 					role="switch"
 					aria-checked={sharedVisits.enabled}
 					aria-label={strings.settings.otherProfilesSwitch}
-					class="relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none {sharedVisits.enabled
+					class="relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none active:brightness-95 {sharedVisits.enabled
 						? 'bg-accent-fill'
 						: 'bg-black/15 dark:bg-white/20'}"
 					onclick={() => void sharedVisits.setEnabled(!sharedVisits.enabled)}
@@ -606,7 +606,7 @@ import { goto } from '$lib/nav.ts';
 					aria-checked={reminderOn}
 					aria-label={strings.reminders.daily}
 					aria-disabled={reminderBusy || undefined}
-					class="relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none {reminderOn
+					class="relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none active:brightness-95 {reminderOn
 						? 'bg-accent-fill'
 						: 'bg-black/15 dark:bg-white/20'} {reminderBusy ? 'opacity-60' : ''}"
 					onclick={() => (reminderOn ? void turnOff() : void turnOn())}
@@ -746,7 +746,7 @@ import { goto } from '$lib/nav.ts';
 				<p class="text-[14px] font-medium text-black dark:text-white">{strings.app.name}</p>
 				<button
 					type="button"
-					class="text-[13px] mt-code mt-muted"
+					class="text-[13px] mt-code mt-muted active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 					aria-label={strings.log.open}
 					onclick={tapVersion}
 				>
@@ -760,7 +760,7 @@ import { goto } from '$lib/nav.ts';
 			<div class="flex min-h-11 items-center justify-between gap-3">
 				<button
 					type="button"
-					class="flex min-h-11 items-center text-[12px] font-semibold text-accent disabled:opacity-50"
+					class="flex min-h-11 items-center text-[12px] font-semibold text-accent active:bg-black/[0.03] disabled:opacity-50 dark:active:bg-white/[0.05]"
 					onclick={() => void checkUpdates()}
 					disabled={update.result === 'checking'}
 					aria-busy={update.result === 'checking'}
@@ -770,7 +770,7 @@ import { goto } from '$lib/nav.ts';
 				{#if update.available}
 					<button
 						type="button"
-						class="flex min-h-11 items-center text-[12px] font-semibold text-accent disabled:opacity-50"
+						class="flex min-h-11 items-center text-[12px] font-semibold text-accent active:bg-black/[0.03] disabled:opacity-50 dark:active:bg-white/[0.05]"
 						onclick={() => void update.apply(() => backupInfo !== null || signOutAllOpen)}
 						disabled={update.applying}
 						aria-busy={update.applying}
@@ -808,14 +808,14 @@ import { goto } from '$lib/nav.ts';
 
 			<div class="px-4 pb-6 pt-4">
 				<button
-					class="w-full h-12 rounded-xl bg-accent-fill text-white text-[15px] font-semibold disabled:opacity-60"
+					class="w-full h-12 rounded-xl bg-accent-fill text-white text-[15px] font-semibold active:brightness-95 disabled:opacity-60"
 					onclick={() => void confirmBackup()}
 					disabled={backupBusy}
 				>
 					{backupBusy ? strings.settings.backupImporting : strings.settings.backupSummaryConfirm}
 				</button>
 				<button
-					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white"
+					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black active:bg-black/[0.03] dark:text-white dark:active:bg-white/[0.05]"
 					onclick={closeBackup}
 				>
 					{strings.nav.cancel}

@@ -24,7 +24,7 @@
 	<div class="space-y-2">
 		<button
 			type="button"
-			class="h-12 w-full rounded-xl bg-accent-fill text-[15px] font-semibold text-white"
+			class="h-12 w-full rounded-xl bg-accent-fill text-[15px] font-semibold text-white active:brightness-95"
 			onclick={() => void copy()}
 		>
 			{strings.log.copy}

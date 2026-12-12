@@ -218,21 +218,21 @@
 					<div class="mt-3 flex flex-wrap gap-2">
 						<button
 							type="button"
-							class="inline-flex min-h-11 items-center rounded-full border border-black/[0.1] bg-white px-3.5 text-[13px] font-medium text-black/75 dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-white/80"
+							class="inline-flex min-h-11 items-center rounded-full border border-black/[0.1] bg-white px-3.5 text-[13px] font-medium text-black/75 active:bg-black/[0.03] dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-white/80 dark:active:bg-white/[0.1]"
 							onclick={() => changeStatus('watching')}
 						>
 							{strings.concerns.quietWatching}
 						</button>
 						<button
 							type="button"
-							class="inline-flex min-h-11 items-center rounded-full border border-black/[0.1] bg-white px-3.5 text-[13px] font-medium text-black/75 dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-white/80"
+							class="inline-flex min-h-11 items-center rounded-full border border-black/[0.1] bg-white px-3.5 text-[13px] font-medium text-black/75 active:bg-black/[0.03] dark:border-white/[0.14] dark:bg-white/[0.06] dark:text-white/80 dark:active:bg-white/[0.1]"
 							onclick={() => changeStatus('resolved')}
 						>
 							{strings.concerns.quietResolved}
 						</button>
 						<button
 							type="button"
-							class="inline-flex min-h-11 items-center rounded-full bg-accent-fill px-3.5 text-[13px] font-medium text-white"
+							class="inline-flex min-h-11 items-center rounded-full bg-accent-fill px-3.5 text-[13px] font-medium text-white active:brightness-95"
 							onclick={() => goto(`/concerns/${id}/entries/new`)}
 						>
 							{strings.concerns.quietEntry}
@@ -291,8 +291,8 @@
 						<button
 							class="h-9 rounded-lg text-[13px] font-medium transition-colors {concern.status ===
 							option.value
-								? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
-								: 'text-black/55 dark:text-white/60'}"
+								? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm active:bg-black/[0.04] dark:active:bg-white/[0.22]'
+								: 'text-black/55 dark:text-white/60 active:bg-black/[0.04] dark:active:bg-white/[0.08]'}"
 							aria-pressed={concern.status === option.value}
 							onclick={() => changeStatus(option.value)}
 						>
@@ -429,7 +429,7 @@
 			<div class="space-y-2">
 				<button type="button"
 					onclick={() => goto(`/concerns/${concern.id}/entries/new`)}
-					class="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-accent-fill text-white text-[16px] font-medium"
+					class="flex items-center justify-center gap-2 w-full h-14 rounded-2xl bg-accent-fill text-white text-[16px] font-medium active:brightness-95"
 				>
 					<Icon name="plus" size={20} /> {strings.concerns.addEntry}
 				</button>

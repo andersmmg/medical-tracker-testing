@@ -285,7 +285,7 @@
 						{#if doctor.phone}
 							<a
 								href="tel:{doctor.phone}"
-								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white"
+								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white active:brightness-95"
 							>
 								<Icon name="phone" size={16} /> {strings.doctors.call}
 							</a>
@@ -293,7 +293,7 @@
 						{#if doctor.email}
 							<a
 								href="mailto:{doctor.email}"
-								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white"
+								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white active:brightness-95"
 							>
 								<Icon name="mail" size={16} /> {strings.doctors.email}
 							</a>
@@ -303,7 +303,7 @@
 								href={portal}
 								target="_blank"
 								rel="noreferrer"
-								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white"
+								class="flex-1 h-11 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] flex items-center justify-center gap-1.5 text-[13px] font-medium text-black dark:text-white active:brightness-95"
 							>
 								<Icon name="globe" size={16} /> {strings.doctors.portal}
 							</a>
@@ -331,14 +331,14 @@
 				<div class="flex items-center justify-between px-1 pb-2">
 					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.doctors.nextVisit}</p>
 					{#if appState.canEdit && own && !doctor.archived}
-						<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent">
+						<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]">
 							{strings.doctors.newVisit}
 						</button>
 					{/if}
 				</div>
 				<button type="button"
 					onclick={() => goto(`/visits/${next.id}`)}
-					class="{CARD_CLASS} block w-full text-left p-3.5 active:bg-black/[0.02] dark:active:bg-white/[0.04]"
+					class="{CARD_CLASS} block w-full text-left p-3.5 active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 				>
 					<div class="flex items-center justify-between gap-3">
 						<div class="min-w-0">
@@ -357,7 +357,7 @@
 				<div class="flex items-center justify-between px-1">
 					<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.doctors.nextVisit}</p>
 					{#if appState.canEdit && own && !doctor.archived}
-						<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent">
+						<button type="button" onclick={() => goto(`/visits/new?doctor=${doctor.id}`)} class="text-[13px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]">
 							{strings.doctors.newVisit}
 						</button>
 					{/if}
@@ -375,7 +375,7 @@
 					<button
 						type="button"
 						onclick={() => goto(`/visits?doctor=${doctor.id}`, { keepBack: true })}
-						class="text-[13px] text-accent">{strings.home.seeAll}</button>
+						class="text-[13px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]">{strings.home.seeAll}</button>
 				{/if}
 			</div>
 			{#if past.length === 0}

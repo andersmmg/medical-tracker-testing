@@ -23,14 +23,14 @@
 				<p class="mt-0.5 text-[12px] opacity-70">{update.latestLabel}</p>
 			</div>
 			<button
-				class="h-9 shrink-0 rounded-full bg-accent-fill px-4 text-[13px] font-semibold text-white disabled:opacity-60"
+				class="h-9 shrink-0 rounded-full bg-accent-fill px-4 text-[13px] font-semibold text-white active:brightness-95 disabled:opacity-60"
 				onclick={onUpdate}
 				disabled={update.applying}
 			>
 				{update.applying ? strings.app.updating : strings.app.update}
 			</button>
 			<button
-				class="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#b4bcb9] dark:text-[#616966]"
+				class="-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#b4bcb9] active:bg-white/[0.12] dark:text-[#616966] dark:active:bg-black/[0.06]"
 				onclick={() => update.dismiss()}
 				aria-label={strings.a11y.dismissUpdate}
 			>

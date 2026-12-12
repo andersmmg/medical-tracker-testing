@@ -279,7 +279,7 @@
 				{#if appState.canEdit}
 					<button type="button"
 						onclick={() => goto(`/meds/${med.id}/changes/new`)}
-						class="text-[13px] text-accent"
+						class="text-[13px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 					>
 						{strings.medications.addChange}
 					</button>
@@ -323,7 +323,7 @@
 							{#if change.appointment_id}
 								<button type="button"
 									onclick={() => goto(`/visits/${change.appointment_id}`)}
-									class="mt-1.5 inline-flex items-center gap-1 text-[12px] text-accent"
+									class="mt-1.5 inline-flex items-center gap-1 text-[12px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 								>
 									<Icon name="visits" size={13} />
 									{visitLabel(change.appointment_id)}
@@ -420,13 +420,13 @@
 				</label>
 				<div class="flex gap-2 mt-4">
 					<button
-						class="flex-1 h-11 rounded-xl bg-black/[0.05] dark:bg-white/[0.09] text-[15px] font-medium text-black dark:text-white"
+						class="flex-1 h-11 rounded-xl bg-black/[0.05] dark:bg-white/[0.09] text-[15px] font-medium text-black dark:text-white active:brightness-95"
 						onclick={() => (stopping = false)}
 					>
 						{strings.medications.cancel}
 					</button>
 					<button
-						class="flex-1 h-11 rounded-xl bg-[#c2564b] text-white text-[15px] font-medium"
+						class="flex-1 h-11 rounded-xl bg-[#c2564b] text-white text-[15px] font-medium active:brightness-95"
 						onclick={confirmStop}
 					>
 						{strings.medications.stop}

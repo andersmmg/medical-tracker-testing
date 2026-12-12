@@ -210,7 +210,7 @@
 	<div>
 	<div class="flex items-center justify-between px-1 pb-2">
 		<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{sectionTitle}</p>
-		<button type="button" onclick={() => goto('/visits')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
+		<button type="button" onclick={() => goto('/visits')} class="text-[13px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]">{strings.home.seeAll}</button>
 	</div>
 	{#if !ready}
 		<Card class="min-h-[148px] p-3.5" role="status" aria-label={strings.home.loadingNextVisit}>
@@ -291,7 +291,7 @@
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionMedications}</p>
-			<button type="button" onclick={() => goto('/meds')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
+			<button type="button" onclick={() => goto('/meds')} class="text-[13px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]">{strings.home.seeAll}</button>
 		</div>
 		{#if !ready}
 			<Card class="px-3.5 py-3" role="status" aria-label={strings.home.loadingMedications}>
@@ -335,7 +335,7 @@
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionConcerns}</p>
-			<button type="button" onclick={() => goto('/concerns')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
+			<button type="button" onclick={() => goto('/concerns')} class="text-[13px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]">{strings.home.seeAll}</button>
 		</div>
 		{#if !ready}
 			<Card class="px-3.5 py-3" role="status" aria-label={strings.home.loadingConcerns}>
@@ -400,7 +400,7 @@
 	<div>
 		<div class="flex items-center justify-between px-1 pb-2">
 			<p class="text-[11px] font-semibold uppercase tracking-[0.09em] mt-muted">{strings.home.sectionDoctors}</p>
-			<button type="button" onclick={() => goto('/doctors')} class="text-[13px] text-accent">{strings.home.seeAll}</button>
+			<button type="button" onclick={() => goto('/doctors')} class="text-[13px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]">{strings.home.seeAll}</button>
 		</div>
 		{#if !ready}
 			<Card class="px-3.5 py-3" role="status" aria-label={strings.home.loadingDoctors}>

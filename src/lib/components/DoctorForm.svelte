@@ -273,7 +273,7 @@
 				<button
 					type="submit"
 					disabled={saving}
-					class="h-12 w-full rounded-xl bg-accent-fill text-[15px] font-semibold text-white disabled:opacity-50"
+					class="h-12 w-full rounded-xl bg-accent-fill text-[15px] font-semibold text-white active:brightness-95 disabled:opacity-50"
 				>
 					{saving ? strings.common.saving : strings.doctors.save}
 				</button>

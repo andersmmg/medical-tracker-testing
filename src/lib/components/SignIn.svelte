@@ -133,7 +133,7 @@
 				large
 				rounded
 				type="submit"
-				class="w-full mt-2"
+				class="w-full mt-2 active:brightness-95"
 				disabled={busy}
 				onClick={() => {}}
 			>
@@ -148,12 +148,12 @@
 		<p class="mt-6 text-center text-[13px] mt-muted">
 			{#if mode === 'signin'}
 				{strings.auth.newHere}
-				<button class="text-accent font-medium" onclick={() => switchMode('signup')}>
+				<button class="text-accent font-medium active:bg-black/[0.03] dark:active:bg-white/[0.05]" onclick={() => switchMode('signup')}>
 					{strings.auth.createAccountLink}
 				</button>
 			{:else}
 				{strings.auth.alreadyHave}
-				<button class="text-accent font-medium" onclick={() => switchMode('signin')}>
+				<button class="text-accent font-medium active:bg-black/[0.03] dark:active:bg-white/[0.05]" onclick={() => switchMode('signin')}>
 					{strings.auth.signIn}
 				</button>
 			{/if}

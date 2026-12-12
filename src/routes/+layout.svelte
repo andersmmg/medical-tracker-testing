@@ -88,7 +88,7 @@
 			<p class="text-[15px] font-medium text-black dark:text-white">{strings.app.openFailed}</p>
 			<p class="text-[13px] mt-muted max-w-xs">{error.message}</p>
 			<button
-				class="mt-2 rounded-full bg-accent-fill text-white text-[14px] font-medium px-5 py-2.5"
+				class="mt-2 rounded-full bg-accent-fill text-white text-[14px] font-medium px-5 py-2.5 active:brightness-95"
 				onclick={retry}
 			>
 				{strings.app.tryAgain}

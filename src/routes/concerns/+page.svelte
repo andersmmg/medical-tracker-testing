@@ -113,7 +113,7 @@
 	{#if appState.canEdit}
 		<button type="button"
 			onclick={() => goto('/concerns/new')}
-			class="inline-flex items-center gap-1 h-11 px-3.5 rounded-full bg-accent-fill text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-3.5 rounded-full bg-accent-fill text-white text-[14px] font-medium active:brightness-95"
 		>
 			<Icon name="plus" size={16} /> {strings.concerns.newConcern}
 		</button>
@@ -125,8 +125,8 @@
 		<button
 			class="shrink-0 h-10 pl-2.5 pr-3.5 rounded-full text-[13px] font-medium inline-flex items-center gap-1.5 {filter ===
 			category.id
-				? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white'
-				: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60'}"
+				? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white active:bg-black/[0.12] dark:active:bg-white/[0.18]'
+				: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60 active:bg-black/[0.06] dark:active:bg-white/[0.09]'}"
 			onclick={() => (filter = category.id)}
 		>
 			<span class="w-2 h-2 rounded-full" style="background-color: {category.colour}"></span>
@@ -143,8 +143,8 @@
 >
 	<button
 		class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium {filter === 'all'
-			? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white'
-			: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60'}"
+			? 'bg-black/[0.08] dark:bg-white/[0.14] text-black dark:text-white active:bg-black/[0.12] dark:active:bg-white/[0.18]'
+			: 'bg-black/[0.035] dark:bg-white/[0.05] text-black/55 dark:text-white/60 active:bg-black/[0.06] dark:active:bg-white/[0.09]'}"
 		onclick={() => (filter = 'all')}
 	>
 		{strings.concerns.all}
@@ -158,7 +158,7 @@
 	{/if}
 	<button type="button"
 		onclick={() => goto('/concerns/categories')}
-		class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center"
+		class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium text-black/50 dark:text-white/55 inline-flex items-center active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 	>
 		{strings.concerns.categories}
 	</button>
@@ -241,7 +241,7 @@
 
 		{#if closed.length > 0}
 			<button
-				class="w-full flex items-center justify-between px-1 py-2 text-[13px] mt-muted"
+				class="w-full flex items-center justify-between px-1 py-2 text-[13px] mt-muted active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 				onclick={() => (showClosed = !showClosed)}
 			>
 				<span>{strings.concerns.closedGroup(closed.length)}</span>

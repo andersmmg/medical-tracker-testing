@@ -71,7 +71,7 @@
 	{#if appState.canEdit}
 		<button type="button"
 			onclick={() => goto('/doctors/new')}
-			class="inline-flex items-center gap-1 h-11 px-3.5 rounded-full bg-accent-fill text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-3.5 rounded-full bg-accent-fill text-white text-[14px] font-medium active:brightness-95"
 		>
 			<Icon name="plus" size={16} /> {strings.doctors.newDoctor}
 		</button>
@@ -125,7 +125,7 @@
 
 		{#if archived.length > 0}
 			<button
-				class="mt-3 w-full text-center text-[13px] mt-muted py-2"
+				class="mt-3 w-full text-center text-[13px] mt-muted py-2 active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 				onclick={() => (showArchived = !showArchived)}
 			>
 				{strings.doctors.archivedToggle(archived.length, showArchived)}

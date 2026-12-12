@@ -86,7 +86,7 @@
 					</button>
 				{:else if profile}
 					<button
-						class="-ml-2 flex h-11 min-w-0 items-center rounded-full"
+						class="-ml-2 flex h-11 min-w-0 items-center rounded-full active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 						onclick={onSwitchProfile}
 						aria-label={strings.a11y.switchProfile(profile.name)}
 					>
@@ -119,7 +119,7 @@
 			<div class="flex min-w-0 items-center justify-end">
 				{#if nav?.actionLabel}
 					<button
-						class="-mr-1 h-11 px-2 text-[15px] font-semibold text-accent disabled:opacity-40"
+						class="-mr-1 h-11 px-2 text-[15px] font-semibold text-accent active:bg-black/[0.03] disabled:opacity-40 dark:active:bg-white/[0.05]"
 						onclick={() => nav?.action?.()}
 						disabled={nav.actionBusy}
 					>

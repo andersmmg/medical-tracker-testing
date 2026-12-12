@@ -155,7 +155,7 @@
 		<div class="flex items-center justify-between px-5 pt-2 pb-1">
 			{#if view === 'new'}
 				<button
-					class="-ml-2 flex h-11 items-center gap-1 pl-2 pr-1 text-[15px] font-medium text-accent"
+					class="-ml-2 flex h-11 items-center gap-1 pl-2 pr-1 text-[15px] font-medium text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 					onclick={() => (view = 'list')}
 				>
 					<Icon name="back" size={17} /> {strings.a11y.back}
@@ -167,7 +167,7 @@
 				<h2 class="text-[17px] font-semibold text-black dark:text-white">
 					{strings.pharmacies.pick}
 				</h2>
-				<button class="h-11 px-1 text-[15px] font-medium text-accent" onclick={close}>
+				<button class="h-11 px-1 text-[15px] font-medium text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]" onclick={close}>
 					{strings.nav.close}
 				</button>
 			{/if}
@@ -195,7 +195,7 @@
 						{#if query}
 							<button
 								type="button"
-								class="flex h-11 w-11 items-center justify-center text-icon-muted"
+								class="flex h-11 w-11 items-center justify-center text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 								aria-label={strings.a11y.clearField(strings.pharmacies.search)}
 								onclick={() => (query = '')}
 							>
@@ -251,7 +251,7 @@
 			<div class="mt-2 border-t border-black/[0.06] px-4 py-2 dark:border-white/[0.08]">
 				<button
 					type="button"
-					class="flex min-h-12 w-full items-center gap-3 px-1 text-left"
+					class="flex min-h-12 w-full items-center gap-3 px-1 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 					onclick={startNew}
 				>
 					<span

@@ -36,7 +36,7 @@
 	{#if appState.canEdit}
 		<button type="button"
 			onclick={() => goto('/meds/new')}
-			class="inline-flex items-center gap-1 h-11 px-3.5 rounded-full bg-accent-fill text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-3.5 rounded-full bg-accent-fill text-white text-[14px] font-medium active:brightness-95"
 		>
 			<Icon name="plus" size={16} /> {strings.medications.newMedication}
 		</button>
@@ -91,7 +91,7 @@
 
 		{#if stopped.length > 0}
 			<button
-				class="mt-4 w-full flex items-center justify-between px-1 py-2 text-[13px] mt-muted"
+				class="mt-4 w-full flex items-center justify-between px-1 py-2 text-[13px] mt-muted active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 				onclick={() => (showStopped = !showStopped)}
 			>
 				<span>{strings.medications.stoppedToggle(stopped.length)}</span>

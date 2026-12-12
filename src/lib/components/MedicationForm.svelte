@@ -233,8 +233,8 @@
 	function segmentClass(active: boolean): string {
 		return `h-9 rounded-lg text-[13px] font-medium transition-colors ${
 			active
-				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
-				: 'text-black/55 dark:text-white/60'
+				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm active:bg-black/[0.06] dark:active:bg-white/[0.22]'
+				: 'text-black/55 dark:text-white/60 active:bg-black/[0.04] dark:active:bg-white/[0.08]'
 		}`;
 	}
 
@@ -245,8 +245,8 @@
 	function switchClass(active: boolean): string {
 		return `flex h-11 items-center justify-center rounded-xl transition-colors ${
 			active
-				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
-				: 'text-black/55 dark:text-white/60'
+				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm active:bg-black/[0.06] dark:active:bg-white/[0.22]'
+				: 'text-black/55 dark:text-white/60 active:bg-black/[0.04] dark:active:bg-white/[0.08]'
 		}`;
 	}
 </script>
@@ -401,7 +401,7 @@
 				<button
 					type="button"
 					onclick={() => (prescriberSheet = true)}
-					class="mt-1.5 flex min-h-11 w-full items-center gap-2 text-left"
+					class="mt-1.5 flex min-h-11 w-full items-center gap-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 				>
 					<span
 						class="min-w-0 flex-1 truncate text-[16px] {chosenPrescriber
@@ -426,7 +426,7 @@
 					<button
 						type="button"
 						onclick={() => (pharmacySheet = true)}
-						class="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
+						class="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 					>
 						<span
 							class="min-w-0 flex-1 truncate text-[16px] {chosenPharmacy
@@ -440,7 +440,7 @@
 					{#if chosenPharmacy}
 						<button
 							type="button"
-							class="flex h-11 w-11 shrink-0 items-center justify-center text-icon-muted"
+							class="flex h-11 w-11 shrink-0 items-center justify-center text-icon-muted active:bg-black/[0.05] dark:active:bg-white/[0.08]"
 							aria-label={strings.a11y.clearField(strings.medications.pharmacyLabel)}
 							onclick={() => (form.pharmacy_id = '')}
 						>

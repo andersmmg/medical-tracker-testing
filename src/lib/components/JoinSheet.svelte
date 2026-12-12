@@ -100,7 +100,7 @@
 	<div class="flex items-center justify-between px-5 pt-1 pb-3">
 		<h2 class="text-[17px] font-semibold text-black dark:text-white">{strings.profile.joinTitle}</h2>
 		<button
-			class="text-[15px] font-medium text-accent disabled:opacity-50"
+			class="text-[15px] font-medium text-accent active:bg-black/[0.03] disabled:opacity-50 dark:active:bg-white/[0.05]"
 			onclick={close}
 			disabled={busy}
 		>
@@ -138,7 +138,7 @@
 			<p class="mt-3 px-1 text-[13px] text-[#c2564b]" role="alert">{message}</p>
 		{/if}
 
-		<Button large rounded type="submit" class="w-full mt-5" disabled={busy || !ready}>
+		<Button large rounded type="submit" class="w-full mt-5 active:brightness-95" disabled={busy || !ready}>
 			{busy ? strings.profile.joinSubmitting : strings.profile.joinSubmit}
 		</Button>
 	</form>

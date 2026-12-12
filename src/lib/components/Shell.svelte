@@ -465,7 +465,7 @@
 						<button
 							type="button"
 							onclick={() => go(tab.href)}
-							class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium {isActive(
+							class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium active:bg-black/[0.06] dark:active:bg-white/[0.1] {isActive(
 								tab.href
 							)
 								? 'mt-tab-active bg-accent/10 text-accent dark:bg-accent/[0.14]'
@@ -480,7 +480,7 @@
 					<div class="relative flex justify-center">
 						{#if appState.canEdit}
 							<button
-								class="absolute -top-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent-fill text-white shadow-[0_6px_16px_rgba(24,40,38,0.28)] transition-transform active:scale-95"
+								class="absolute -top-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent-fill text-white shadow-[0_6px_16px_rgba(24,40,38,0.28)] transition-transform active:scale-95 active:brightness-95"
 								onclick={() => (addOpen = true)}
 								aria-label={strings.a11y.add}
 								aria-haspopup="dialog"
@@ -491,7 +491,7 @@
 							<!-- View-only: same spot and tap size, but no fill and no shadow. -->
 							<button
 								type="button"
-								class="absolute -top-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#e5e7e5] text-[#9aa1a0] transition-transform active:scale-95 dark:bg-[#222725] dark:text-[#69726f]"
+								class="absolute -top-2.5 flex h-11 w-11 items-center justify-center rounded-full bg-[#e5e7e5] text-[#9aa1a0] transition-transform active:scale-95 active:brightness-95 dark:bg-[#222725] dark:text-[#69726f]"
 								onclick={() => toast.show(strings.errors.viewerAdd)}
 								aria-label={strings.a11y.addUnavailable}
 								aria-disabled="true"
@@ -505,7 +505,7 @@
 						<button
 							type="button"
 							onclick={() => go(tab.href)}
-							class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium {isActive(
+							class="mx-1.5 my-1.5 flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium active:bg-black/[0.06] dark:active:bg-white/[0.1] {isActive(
 								tab.href
 							)
 								? 'mt-tab-active bg-accent/10 text-accent dark:bg-accent/[0.14]'

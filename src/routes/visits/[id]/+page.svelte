@@ -222,7 +222,7 @@
 			{#if doctor}
 				<button type="button"
 					onclick={() => goto(`/doctors/${doctor.id}`)}
-					class="mt-4 flex max-w-full items-center gap-2.5 rounded-xl bg-black/[0.035] px-3 py-2.5 dark:bg-white/[0.06]"
+					class="mt-4 flex max-w-full items-center gap-2.5 rounded-xl bg-black/[0.035] px-3 py-2.5 active:brightness-95 dark:bg-white/[0.06]"
 				>
 					<span
 						class="w-8 h-8 rounded-full shrink-0 bg-accent/10 dark:bg-accent/[0.14] text-accent flex items-center justify-center text-[13px] font-semibold"
@@ -341,7 +341,7 @@
 				{#if appState.canEdit}
 					<button type="button"
 						onclick={() => goto(`/visits/${visit.id}/changes/new`)}
-						class="text-[13px] text-accent"
+						class="text-[13px] text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 					>
 						{strings.visits.addChange}
 					</button>

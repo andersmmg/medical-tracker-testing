@@ -190,7 +190,7 @@
 					{#each CONCERN_COLOURS as option (option)}
 						<button
 							type="button"
-							class="w-9 h-9 rounded-full ring-2 ring-offset-2 ring-offset-white dark:ring-offset-[#1c1f1e] transition-shadow {colour ===
+							class="w-9 h-9 rounded-full ring-2 ring-offset-2 ring-offset-white dark:ring-offset-[#1c1f1e] transition-shadow active:brightness-95 {colour ===
 							option
 								? 'ring-black/60 dark:ring-white/70'
 								: 'ring-transparent'}"

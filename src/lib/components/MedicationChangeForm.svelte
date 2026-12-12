@@ -173,8 +173,8 @@
 	function segmentClass(active: boolean): string {
 		return `h-9 rounded-lg text-[13px] font-medium transition-colors ${
 			active
-				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
-				: 'text-black/55 dark:text-white/60'
+				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm active:bg-black/[0.06] dark:active:bg-white/[0.22]'
+				: 'text-black/55 dark:text-white/60 active:bg-black/[0.04] dark:active:bg-white/[0.08]'
 		}`;
 	}
 </script>
@@ -198,7 +198,7 @@
 		<p class="mt-1 text-[13px] mt-muted">{strings.medications.addFirstMedicationText}</p>
 		<button type="button"
 			onclick={() => goto('/meds/new')}
-			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-accent-fill text-white text-[15px] font-medium"
+			class="mt-5 inline-flex items-center gap-1.5 h-11 px-5 rounded-full bg-accent-fill text-white text-[15px] font-medium active:brightness-95"
 		>
 			<Icon name="plus" size={17} /> {strings.medications.newMedication}
 		</button>

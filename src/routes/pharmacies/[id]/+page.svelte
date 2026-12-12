@@ -109,7 +109,7 @@
 				{#if pharmacy.phone}
 					<a
 						href="tel:{pharmacy.phone}"
-						class="mt-4 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-black/[0.04] text-[13px] font-medium text-black dark:bg-white/[0.08] dark:text-white"
+						class="mt-4 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-black/[0.04] text-[13px] font-medium text-black active:brightness-95 dark:bg-white/[0.08] dark:text-white"
 					>
 						<Icon name="phone" size={16} /> {strings.doctors.call}
 					</a>

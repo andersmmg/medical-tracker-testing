@@ -12,8 +12,8 @@
 			type="button"
 			class="h-[62px] rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors {value ===
 			step.value
-				? 'bg-accent-fill text-white'
-				: 'bg-black/[0.04] dark:bg-white/[0.07] text-black dark:text-white'}"
+				? 'bg-accent-fill text-white active:brightness-95'
+				: 'bg-black/[0.04] dark:bg-white/[0.07] text-black dark:text-white active:bg-black/[0.08] dark:active:bg-white/[0.12]'}"
 			aria-pressed={value === step.value}
 			aria-label={strings.a11y.severityStep(step.value, step.word)}
 			onclick={() => (value = step.value)}

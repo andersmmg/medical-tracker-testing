@@ -147,7 +147,7 @@
 	<div class="flex items-center justify-between px-5 pt-1 pb-3">
 		{#if view === 'new'}
 			<button
-				class="flex items-center gap-1 -ml-1 text-[15px] font-medium text-accent"
+				class="flex items-center gap-1 -ml-1 text-[15px] font-medium text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 				onclick={() => (view = 'list')}
 			>
 				<Icon name="back" size={17} /> {strings.profile.profiles}
@@ -156,7 +156,7 @@
 		{:else}
 			<h2 class="text-[17px] font-semibold text-black dark:text-white">{strings.profile.profiles}</h2>
 			<button
-				class="text-[15px] font-medium text-accent"
+				class="text-[15px] font-medium text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 				onclick={close}
 			>
 				{strings.profile.done}
@@ -171,7 +171,7 @@
 			>
 				{#each appState.profileList as profile (profile.id)}
 					<button
-						class="w-full flex items-center gap-3 px-4 py-3.5 text-left"
+						class="w-full flex items-center gap-3 px-4 py-3.5 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 						onclick={() => choose(profile.id)}
 					>
 						<span
@@ -286,7 +286,7 @@
 				{#each PROFILE_COLOURS as option (option)}
 					<button
 						type="button"
-						class="w-9 h-9 rounded-full flex items-center justify-center"
+						class="w-9 h-9 rounded-full flex items-center justify-center active:brightness-95"
 						style="background-color: {option}"
 						aria-label={strings.profile.colourLabel(option)}
 						aria-pressed={colour === option}
@@ -303,7 +303,7 @@
 				<p class="text-[13px] text-[#c2564b] px-1 mt-4" role="alert">{error}</p>
 			{/if}
 
-			<Button large rounded type="submit" class="w-full mt-5" disabled={busy}>
+			<Button large rounded type="submit" class="w-full mt-5 active:brightness-95" disabled={busy}>
 				{busy ? strings.profile.creating : strings.profile.create}
 			</Button>
 			<p class="text-[11px] mt-muted text-center mt-3">

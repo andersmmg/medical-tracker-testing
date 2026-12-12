@@ -159,7 +159,7 @@
 				<button
 					type="button"
 					class="h-9 rounded-full px-2.5 text-[12px] font-medium {range === item.key
-						? 'bg-accent-fill text-white'
+						? 'bg-accent-fill text-white active:brightness-95'
 						: 'bg-black/[0.04] text-black/70 active:bg-black/[0.07] dark:bg-white/[0.06] dark:text-white/70'}"
 					aria-pressed={range === item.key}
 					onclick={() => (range = item.key)}

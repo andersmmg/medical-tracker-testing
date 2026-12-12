@@ -254,7 +254,7 @@
 					type="button"
 					bind:this={doctorSelect}
 					onclick={() => (doctorSheet = true)}
-					class="mt-1.5 flex min-h-11 w-full items-center gap-2 text-left"
+					class="mt-1.5 flex min-h-11 w-full items-center gap-2 text-left active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 				>
 					<span
 						class="min-w-0 flex-1 truncate text-[16px] {chosenDoctor

@@ -113,7 +113,7 @@
 				{#each PROFILE_COLOURS as option (option)}
 					<button
 						type="button"
-						class="w-9 h-9 rounded-full flex items-center justify-center"
+						class="w-9 h-9 rounded-full flex items-center justify-center active:brightness-95"
 						style="background-color: {option}"
 						aria-label={strings.profile.colourLabel(option)}
 						aria-pressed={colour === option}

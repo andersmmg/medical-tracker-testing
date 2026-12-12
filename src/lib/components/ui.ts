@@ -19,8 +19,8 @@ export const SEGMENT_GROUP_CLASS = 'grid gap-1 p-1 rounded-xl bg-black/[0.04] da
 export function segmentClass(active: boolean, layout = 'h-9'): string {
 	return `${layout} rounded-lg text-[13px] font-medium transition-colors ${
 		active
-			? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
-			: 'text-black/55 dark:text-white/60'
+			? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm active:bg-black/[0.06] dark:active:bg-white/[0.22]'
+			: 'text-black/55 dark:text-white/60 active:bg-black/[0.04] dark:active:bg-white/[0.08]'
 	}`;
 }
 

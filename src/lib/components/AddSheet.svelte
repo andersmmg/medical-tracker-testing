@@ -147,17 +147,17 @@
 		<div class="flex items-center justify-between px-5 pt-3 pb-1">
 			{#if mode === 'main'}
 				<p class="text-[13px] mt-muted">{strings.app.addToProfile(profileName)}</p>
-				<button class="-mr-1 h-11 px-2 text-[15px] font-medium text-accent" onclick={close}>
+				<button class="-mr-1 h-11 px-2 text-[15px] font-medium text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]" onclick={close}>
 					{strings.nav.close}
 				</button>
 			{:else}
 				<button
-					class="-ml-2 flex h-11 items-center gap-1 pl-2 pr-1 text-[15px] font-medium text-accent"
+					class="-ml-2 flex h-11 items-center gap-1 pl-2 pr-1 text-[15px] font-medium text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 					onclick={() => (mode = 'main')}
 				>
 					<Icon name="back" size={17} /> {strings.nav.add}
 				</button>
-				<button class="-mr-1 h-11 px-2 text-[15px] font-medium text-accent" onclick={close}>
+				<button class="-mr-1 h-11 px-2 text-[15px] font-medium text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]" onclick={close}>
 					{strings.nav.close}
 				</button>
 			{/if}
@@ -218,7 +218,7 @@
 							onclick={() => {
 								void leave('/meds/new');
 							}}
-							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent"
+							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 						>
 							<Icon name="plus" size={16} /> {strings.app.addFirstOne}
 						</button>
@@ -260,7 +260,7 @@
 							onclick={() => {
 								void leave('/concerns/new');
 							}}
-							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent"
+							class="mt-2 inline-flex h-11 items-center gap-1.5 text-[14px] font-medium text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 						>
 							<Icon name="plus" size={16} /> {strings.app.addFirstOne}
 						</button>

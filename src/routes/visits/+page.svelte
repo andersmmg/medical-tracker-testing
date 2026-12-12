@@ -163,7 +163,7 @@
 		<button
 			type="button"
 			onclick={() => goto(doctorFilter ? `/visits/new?doctor=${doctorFilter}` : '/visits/new')}
-			class="inline-flex items-center gap-1 h-11 px-3.5 rounded-full bg-accent-fill text-white text-[14px] font-medium"
+			class="inline-flex items-center gap-1 h-11 px-3.5 rounded-full bg-accent-fill text-white text-[14px] font-medium active:brightness-95"
 		>
 			<Icon name="plus" size={16} /> {strings.visits.newVisit}
 		</button>
@@ -175,8 +175,8 @@
 		<button
 			class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
 			null
-				? 'bg-accent-fill text-white'
-				: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08]'}"
+				? 'bg-accent-fill text-white active:brightness-95'
+				: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08] active:bg-black/[0.03] dark:active:bg-white/[0.05]'}"
 			onclick={() => setFilter(null)}
 		>
 			{strings.visits.all}
@@ -186,8 +186,8 @@
 				data-doctor={doctor.id}
 				class="shrink-0 h-10 px-3.5 rounded-full text-[13px] font-medium transition-colors {doctorFilter ===
 				doctor.id
-					? 'bg-accent-fill text-white'
-					: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08]'}"
+					? 'bg-accent-fill text-white active:brightness-95'
+					: 'bg-white dark:bg-white/[0.06] text-black/65 dark:text-white/70 border border-black/[0.05] dark:border-white/[0.08] active:bg-black/[0.03] dark:active:bg-white/[0.05]'}"
 				onclick={() => setFilter(doctorFilter === doctor.id ? null : doctor.id)}
 			>
 				{doctor.name}

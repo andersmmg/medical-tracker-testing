@@ -165,7 +165,7 @@
 				<p class="px-1 pb-2 text-[12px] mt-muted">{strings.doctors.shareFields}</p>
 			{/if}
 			<button
-				class="h-12 w-full rounded-xl bg-accent-fill text-[15px] font-semibold text-white disabled:bg-black/[0.07] disabled:text-black/40 dark:disabled:bg-white/10 dark:disabled:text-white/45"
+				class="h-12 w-full rounded-xl bg-accent-fill text-[15px] font-semibold text-white active:brightness-95 disabled:bg-black/[0.07] disabled:text-black/40 dark:disabled:bg-white/10 dark:disabled:text-white/45"
 				disabled={!selected || busy}
 				onclick={confirm}
 			>
@@ -176,7 +176,7 @@
 						: strings.doctors.shareCopyConfirm}
 			</button>
 			<button
-				class="mt-2 h-12 w-full rounded-xl text-[15px] font-medium text-black dark:text-white"
+				class="mt-2 h-12 w-full rounded-xl text-[15px] font-medium text-black dark:text-white active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 				onclick={close}
 			>
 				{strings.nav.cancel}

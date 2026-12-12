@@ -208,8 +208,8 @@
 	function segmentClass(active: boolean): string {
 		return `h-9 rounded-lg text-[13px] font-medium transition-colors ${
 			active
-				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm'
-				: 'text-black/55 dark:text-white/60'
+				? 'bg-white dark:bg-white/[0.16] text-black dark:text-white shadow-sm active:bg-black/[0.06] dark:active:bg-white/[0.22]'
+				: 'text-black/55 dark:text-white/60 active:bg-black/[0.04] dark:active:bg-white/[0.08]'
 		}`;
 	}
 </script>
@@ -301,7 +301,7 @@
 				<button
 					type="button"
 					onclick={() => (doctorSheet = true)}
-					class="relative -mr-1 -my-1.5 inline-flex h-8 items-center px-1 text-[13px] font-medium text-accent after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']"
+					class="relative -mr-1 -my-1.5 inline-flex h-8 items-center px-1 text-[13px] font-medium text-accent active:bg-black/[0.03] after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] dark:active:bg-white/[0.05]"
 				>
 					{strings.concerns.addDoctors}
 				</button>
@@ -311,7 +311,7 @@
 					{#each selectedDoctors as doctor (doctor.id)}
 						<button
 							type="button"
-							class="inline-flex h-11 items-center gap-1.5 rounded-full border border-black/[0.1] px-3.5 text-[13px] font-medium text-black/70 dark:border-white/[0.14] dark:text-white/75"
+							class="inline-flex h-11 items-center gap-1.5 rounded-full border border-black/[0.1] px-3.5 text-[13px] font-medium text-black/70 active:bg-black/[0.03] dark:border-white/[0.14] dark:text-white/75 dark:active:bg-white/[0.05]"
 							aria-label={strings.concerns.removeDoctor(doctor.name)}
 							onclick={() => toggleDoctor(doctor.id)}
 						>

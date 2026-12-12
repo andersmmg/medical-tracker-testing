@@ -12,7 +12,7 @@
 <button
 	type="button"
 	{onclick}
-	class="mt-2 h-12 w-full rounded-2xl bg-black/[0.04] text-[15px] font-medium text-accent dark:bg-white/[0.07]"
+	class="mt-2 h-12 w-full rounded-2xl bg-black/[0.04] text-[15px] font-medium text-accent active:bg-black/[0.07] dark:bg-white/[0.07] dark:active:bg-white/[0.1]"
 >
 	{strings.app.showMore(Math.min(STEP, hidden))}
 </button>

@@ -374,7 +374,7 @@
 				{#if isOwner}
 					<button
 						type="button"
-						class="-mr-2 flex h-11 shrink-0 items-center gap-1 rounded-full px-2 text-[14px] font-medium text-accent"
+						class="-mr-2 flex h-11 shrink-0 items-center gap-1 rounded-full px-2 text-[14px] font-medium text-accent active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 						onclick={() => ui.editProfile(active.id)}
 					>
 						<Icon name="edit" size={16} /> {strings.profile.edit}
@@ -398,7 +398,7 @@
 						role="switch"
 						aria-checked={picked}
 						aria-label={strings.profile.shareVisits}
-						class="relative mt-1 h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none {picked
+						class="relative mt-1 h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none active:brightness-95 {picked
 							? 'bg-accent-fill'
 							: 'bg-black/15 dark:bg-white/20'}"
 						onclick={() => active && void sharedVisits.setPicked(active.id, !picked)}
@@ -428,7 +428,7 @@
 						role="switch"
 						aria-checked={sharing}
 						aria-label={strings.profile.sharing}
-						class="relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none disabled:opacity-60 {sharing
+						class="relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none active:brightness-95 disabled:opacity-60 {sharing
 							? 'bg-accent-fill'
 							: 'bg-black/15 dark:bg-white/20'}"
 						onclick={() => setSharing(!sharing)}
@@ -453,14 +453,14 @@
 
 					<div class="mt-4 flex gap-2">
 						<button
-							class="flex-1 h-10 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-medium text-black dark:text-white flex items-center justify-center gap-1.5"
+							class="flex-1 h-10 rounded-xl bg-black/[0.04] dark:bg-white/[0.08] text-[14px] font-medium text-black dark:text-white flex items-center justify-center gap-1.5 active:brightness-95"
 							onclick={copyCode}
 						>
 							<Icon name="copy" size={16} />
 							{copied ? strings.profile.copied : strings.profile.copy}
 						</button>
 						<button
-							class="flex-1 h-10 rounded-xl bg-accent-fill text-white text-[14px] font-medium flex items-center justify-center gap-1.5 disabled:opacity-60"
+							class="flex-1 h-10 rounded-xl bg-accent-fill text-white text-[14px] font-medium flex items-center justify-center gap-1.5 active:brightness-95 disabled:opacity-60"
 							onclick={regenerate}
 							disabled={codeBusy}
 						>
@@ -516,8 +516,8 @@
 										<button
 											class="flex-1 h-8 rounded-full text-[13px] font-medium capitalize transition-colors {member.role ===
 											role
-												? 'bg-white text-black shadow-sm dark:bg-white/[0.16] dark:text-white'
-												: 'text-black/55 dark:text-white/60'} disabled:opacity-50"
+												? 'bg-white text-black shadow-sm dark:bg-white/[0.16] dark:text-white active:bg-black/[0.04] dark:active:bg-white/[0.22]'
+												: 'text-black/55 dark:text-white/60 active:bg-black/[0.04] dark:active:bg-white/[0.08]'} disabled:opacity-50"
 											onclick={() => setRole(member.id, role as 'editor' | 'viewer')}
 											disabled={roleBusy === member.id}
 											aria-pressed={member.role === role}
@@ -527,7 +527,7 @@
 									{/each}
 								</div>
 								<button
-									class="flex h-11 shrink-0 items-center gap-1 px-2 text-[13px] font-medium text-[#c2564b] disabled:opacity-50"
+									class="flex h-11 shrink-0 items-center gap-1 px-2 text-[13px] font-medium text-[#c2564b] active:bg-black/[0.03] disabled:opacity-50 dark:active:bg-white/[0.05]"
 									onclick={() => {
 										removing = { id: member.id, name };
 										removeOpen = true;
@@ -661,14 +661,14 @@
 
 				<div class="px-4 pb-6 pt-4">
 					<button
-						class="w-full h-12 rounded-xl bg-accent-fill text-white text-[15px] font-semibold disabled:opacity-60"
+						class="w-full h-12 rounded-xl bg-accent-fill text-white text-[15px] font-semibold active:brightness-95 disabled:opacity-60"
 						onclick={() => void confirmImport()}
 						disabled={importing}
 					>
 						{importing ? strings.profile.importing : strings.profile.importConfirm}
 					</button>
 					<button
-						class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white disabled:opacity-60"
+						class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black active:bg-black/[0.03] disabled:opacity-60 dark:text-white dark:active:bg-white/[0.05]"
 						onclick={closeImport}
 						disabled={importing}
 					>

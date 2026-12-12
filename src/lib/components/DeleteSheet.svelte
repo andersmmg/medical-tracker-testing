@@ -144,7 +144,7 @@
 
 			<div class="px-4 pb-6 pt-4">
 				<button
-					class="w-full h-12 rounded-xl bg-[#c2564b] text-white text-[15px] font-semibold tabular-nums disabled:bg-black/[0.07] disabled:text-black/40 dark:disabled:bg-white/10 dark:disabled:text-white/45"
+					class="w-full h-12 rounded-xl bg-[#c2564b] text-white text-[15px] font-semibold tabular-nums active:brightness-95 disabled:bg-black/[0.07] disabled:text-black/40 dark:disabled:bg-white/10 dark:disabled:text-white/45"
 					onclick={confirm}
 					disabled={blocked}
 				>
@@ -155,7 +155,7 @@
 							: confirmLabel}
 				</button>
 				<button
-					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white"
+					class="mt-2 w-full h-12 rounded-xl text-[15px] font-medium text-black dark:text-white active:bg-black/[0.03] dark:active:bg-white/[0.05]"
 					onclick={cancel}
 				>
 					{cancelLabel}

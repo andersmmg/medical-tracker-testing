@@ -71,7 +71,7 @@
 		<div class="{CARD_CLASS} divide-y divide-black/[0.05] dark:divide-white/[0.07]">
 			{#each rows as category, index (category.id)}
 				<div class="flex items-center gap-2 px-3.5 py-3">
-					<button type="button" onclick={() => goto(`/concerns/categories/${category.id}`)} class="flex items-center gap-3 min-w-0 flex-1 py-1">
+					<button type="button" onclick={() => goto(`/concerns/categories/${category.id}`)} class="flex items-center gap-3 min-w-0 flex-1 py-1 active:bg-black/[0.03] dark:active:bg-white/[0.05]">
 						<span class="w-3 h-3 rounded-full shrink-0" style="background-color: {category.colour}"></span>
 						<span class="min-w-0 flex-1">
 							<span class="block text-[15px] font-medium text-black dark:text-white truncate">
@@ -85,7 +85,7 @@
 					{#if appState.canEdit}
 						<div class="flex items-center gap-1 shrink-0">
 							<button
-								class="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.07] flex items-center justify-center text-icon-muted disabled:text-icon-disabled"
+								class="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.07] flex items-center justify-center text-icon-muted active:bg-black/[0.08] disabled:text-icon-disabled dark:active:bg-white/[0.12]"
 								aria-label={strings.concerns.moveUp(category.name)}
 								disabled={index === 0}
 								onclick={() => move(index, -1)}
@@ -93,7 +93,7 @@
 								<span class="rotate-180 inline-flex"><Icon name="chevron-down" size={16} /></span>
 							</button>
 							<button
-								class="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.07] flex items-center justify-center text-icon-muted disabled:text-icon-disabled"
+								class="w-8 h-8 rounded-lg bg-black/[0.04] dark:bg-white/[0.07] flex items-center justify-center text-icon-muted active:bg-black/[0.08] disabled:text-icon-disabled dark:active:bg-white/[0.12]"
 								aria-label={strings.concerns.moveDown(category.name)}
 								disabled={index === rows.length - 1}
 								onclick={() => move(index, 1)}
